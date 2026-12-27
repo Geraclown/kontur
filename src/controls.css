@@ -30,6 +30,16 @@
 .badge.prop{background:#924000}
 .badge.terrain{background:#536318}
 #terrainProp{flex:1.45}
+#propShape #roundProp{flex:.65}
+#propShape #polyProp{flex:1.15}
+#polyActions{gap:4px;margin:6px 0}
+#polyActions button{height:29px;font-size:12px;padding:0 4px}
+#polyActions .icon{color:var(--sub);width:30px}
+#polyFinish{flex:1}
+#polyFinish:disabled{background:#393a46;color:var(--sub);opacity:1}
+@media(min-width:701px) and (max-width:1100px){
+  #toolOptions #propShape button{font-size:11px;padding:0 2px}
+}
 #objectMode #terrainProp[aria-pressed=true]{background:#404b29;color:#e1f59c}
 #terrainControls{border-radius:8px;padding:10px 12px;background:#181920}
 #terrainControls .tick{margin:0;font-size:14px;color:var(--ink)}

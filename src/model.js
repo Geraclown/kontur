@@ -238,6 +238,7 @@ function decode(str){
            typeof m.title!=="string"||!m.title.trim()||m.title.length>120||!Object.hasOwn(noteIcons,m.icon))throw Error("note");
         noteIds.add(m.uid);
       }
+      if(m.points!==undefined&&(m.kind!=="prop"||m.oval||!validPropPoints(m.points,m.w,m.h)))throw Error("polygon");
       out.marks.push({...m});
     }
     return out;
@@ -295,8 +296,6 @@ function sync(){
   $("cells").textContent=doc.cols+" × "+doc.rows+" клеток";
   $("clear").disabled=!hasArt(layer());
   syncLevels();syncMarkup();
-  $("undo").disabled=!historyBack.length;
-  $("redo").disabled=!historyNext.length;
   $("name").style.width=CSS.supports("field-sizing","content")?"":Math.min(340,doc.name.length*9+20)+"px";
   updateImageUI();
   render();
@@ -319,6 +318,7 @@ function newPlan(next){
 }
 function selectTool(t){
   if(drag)return;
+  draftPoints=[];
   tool=t;aligning=false;hover=null;hand=false;selection=null;repeatMark=null;
   if(planning.includes(t))showMarkup=true;
   syncMarkup();

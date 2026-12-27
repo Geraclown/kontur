@@ -277,6 +277,39 @@ async function check(browser){
   await click("inkMarks");assert.doesNotMatch(await page.inputValue("#prompt"),/Полотняная палатка/);
   await click("sceneTab");assert.match(await page.textContent("#sceneInfo"),/объектов со стенами — 3/);
   assert.deepEqual(await plan(),camp);
+  await page.keyboard.press("Escape");
+
+  await click("new");await click("accept");
+  await click("markTab");await tool("free");await page.click('[data-brush="box"]');await draw(4.5,4.5,11.5,11.5);
+  await tool("prop");await click("terrainProp");await click("polyProp");
+  const verticesL=[[4,4],[12,4],[12,6],[7,6],[7,12],[4,12]];
+  const addNodes=async nodes=>{for(const v of nodes)await page.mouse.click(...await point(...v))};
+  await addNodes([[4,4],[8,8],[4,8],[8,4]]);
+  assert.equal(await page.evaluate(()=>draftPoints.length),3);
+  await page.keyboard.press("Backspace");await click("polyUndo");
+  assert.equal(await page.evaluate(()=>draftPoints.length),1);
+  await page.keyboard.press("Escape");
+  await addNodes([...verticesL,verticesL[0]]);
+  await page.fill("#markText","Скала с выемкой");await click("applyMark");
+  const cliff=await snapshot();
+  assert.equal(cliff.levels[0].free.length,30);
+  assert.ok(cliff.levels[0].free.includes(key(9,9)));
+  const outline=(await plan()).walls;
+  assert.equal(outline.length,6);
+  assert.ok(outline.some(w=>w.c.join()==="700,600,700,1200"&&w.sight===10));
+  await draw(7,6,8,7);
+  assert.deepEqual((await snapshot()).levels[0].marks[0].points[3],[4,3]);
+  await click("undo");assert.deepEqual(await snapshot(),cliff);
+  await click("plainProp");await addNodes([[9,8],[11,8],[10,10]]);await page.keyboard.press("Enter");
+  await page.fill("#markText","Завал");await click("applyMark");
+  assert.deepEqual((await plan()).walls,outline);
+  const shapes=await snapshot();
+  await page.reload();assert.deepEqual(await snapshot(),shapes);
+  await click("export");
+  const shapesPrompt=await page.inputValue("#prompt");
+  assert.ok(shapesPrompt.includes("оливковый контур, многоугольник"));
+  assert.ok(shapesPrompt.includes("оранжевая область, многоугольник"));
+  assert.ok(shapesPrompt.includes("(400, 400) → (1200, 400)"));
   assert.deepEqual(errors,[]);
 }
 (async()=>{

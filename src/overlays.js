@@ -100,12 +100,12 @@ function drawTerrainProps(c,l,p,alpha=1,interactive=false){
   const active=interactive&&drag?.mode==="markup"&&drag.next?drag:null;
   c.save();c.scale(p,p);c.globalAlpha=alpha;
   function outline(m){
-    const points=terrainOutline(m);
+    const points=propOutline(m);
     c.beginPath();c.moveTo(...points[0]);
     for(const v of points.slice(1))c.lineTo(...v);
     c.closePath();c.fillStyle="#b7cd484f";c.fill();
     c.lineJoin="round";c.lineWidth=Math.max(1/p,.07);c.strokeStyle="#526411";c.stroke();
-    if(interactive&&tool==="prop"&&p>=16){
+    if(interactive&&tool==="prop"&&p>=16&&!m.points){
       c.lineWidth=.04;c.fillStyle="#d9f36a";
       for(const v of points){c.beginPath();c.arc(...v,.09,0,TAU);c.fill();c.stroke()}
     }
@@ -147,7 +147,7 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
   if(active&&!active.erase)marks.push(active.next);
   const cell=interactive&&hover&&!hand&&!aligning?cellAt(hover):null;
   c.save();c.scale(p,p);
-  if(interactive&&cell&&!drag&&planning.includes(tool)){
+  if(interactive&&cell&&!drag&&planning.includes(tool)&&!pointTool()){
     const {x,y}=cell;
     const r=["surface","free","rub"].includes(tool)&&brushMode==="paint"?(+$("brushSize").value-1)/2:0;
     c.strokeStyle="#6851d9";c.lineWidth=1.7/p;c.strokeRect(x-r,y-r,1+r*2,1+r*2);
@@ -161,7 +161,10 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
   for(const m of marks){
     if(m.kind!=="prop"||isTerrain(m))continue;
     c.beginPath();
-    if(m.oval)c.ellipse(m.x+m.w/2,m.y+m.h/2,m.w/2-.09,m.h/2-.09,0,0,TAU);
+    if(m.points){
+      const points=propOutline(m);
+      c.moveTo(...points[0]);for(const v of points.slice(1))c.lineTo(...v);c.closePath();
+    }else if(m.oval)c.ellipse(m.x+m.w/2,m.y+m.h/2,m.w/2-.09,m.h/2-.09,0,0,TAU);
     else c.rect(m.x+.09,m.y+.09,m.w-.18,m.h-.18);
     c.fillStyle="#ff9a364d";c.fill();c.lineWidth=.06;c.strokeStyle="#a74804";c.setLineDash([.17,.09]);c.stroke();
   }
@@ -169,6 +172,7 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
   const counts=new Map();
   for(const m of marks){
     let x=m.x+m.w/2,y=m.y+m.h/2;
+    if(m.points){const [a,b]=polygonData(m).label;x=m.x+a;y=m.y+b}
     const k=keyOf(Math.floor(x),Math.floor(y));
     const n=counts.get(k)||0;counts.set(k,n+1);
     if(n){x+=x<doc.cols-1?.37:-.37;y+=n===1?-.35:.35}
@@ -189,6 +193,7 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
   c.restore();
 }
 function markHint(){
+  if(pointTool()&&!hand&&!aligning)return draftPoints.length?"Точек — "+draftPoints.length+" · Enter замкнуть · ПКМ убрать точку · Esc отменить":"Щёлкните по узлам сетки или потяните за вершину объекта";
   if(!hover||!showMarkup||drag)return "";
   const {x,y}=cellAt(hover);
   return layer().marks.filter(m=>covers(m,x,y)).map(m=>markCode(m)+" · "+(isTerrain(m)?"Ландшафтный объект · ":"")+(m.kind==="note"?m.title:m.text)).join("  /  ");

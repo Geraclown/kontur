@@ -187,6 +187,16 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
 .badge.prop{background:#924000}
 .badge.terrain{background:#536318}
 #terrainProp{flex:1.45}
+#propShape #roundProp{flex:.65}
+#propShape #polyProp{flex:1.15}
+#polyActions{gap:4px;margin:6px 0}
+#polyActions button{height:29px;font-size:12px;padding:0 4px}
+#polyActions .icon{color:var(--sub);width:30px}
+#polyFinish{flex:1}
+#polyFinish:disabled{background:#393a46;color:var(--sub);opacity:1}
+@media(min-width:701px) and (max-width:1100px){
+  #toolOptions #propShape button{font-size:11px;padding:0 2px}
+}
 #objectMode #terrainProp[aria-pressed=true]{background:#404b29;color:#e1f59c}
 #terrainControls{border-radius:8px;padding:10px 12px;background:#181920}
 #terrainControls .tick{margin:0;font-size:14px;color:var(--ink)}
@@ -464,7 +474,14 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
             <button id="plainProp">Обычный</button>
             <button id="terrainProp" title="Добавить ландшафтные стены в Foundry">Ландшафтный</button>
           </div>
-          <div class="tabs" role="group" aria-label="Форма объекта"><button id="squareProp">Прямоуг.</button><button id="roundProp">Овал</button></div>
+          <div class="tabs" id="propShape" role="group" aria-label="Форма объекта">
+            <button id="squareProp">Прямоуг.</button><button id="roundProp">Овал</button><button id="polyProp">По точкам</button>
+          </div>
+          <div id="polyActions" class="row" hidden>
+            <button id="polyUndo" class="icon" title="Убрать точку (Backspace)" aria-label="Убрать точку"><i data-icon="undo"></i></button>
+            <button id="polyFinish" class="primary" title="Замкнуть контур (Enter)">Замкнуть</button>
+            <button id="polyCancel" class="icon" title="Отменить контур (Esc)" aria-label="Отменить контур"><i data-icon="x"></i></button>
+          </div>
         </div>
         <div id="noteTools" hidden>
           <h2>На этом этаже</h2>
@@ -696,6 +713,7 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   <h3>3. Разметьте карту</h3>
   <p>На вкладке «Разметка» поставьте номер помещения, протяните рамку объекта или укажите источник света. Щелчок по метке открывает описание, перетаскивание сдвигает её. Выберите образец в списке «Повторить», чтобы расставить копии. Один номер можно дать нескольким комнатам.</p>
   <p>«Объект → Ландшафтный» подходит для палаток, скал и других препятствий. В Foundry по оливковому контуру появятся ландшафтные стены. Сам объект виден, за ним обзор перекрыт. Внутрь войти нельзя. Чтобы изменить тип, щёлкните по объекту инструментом «Объект».</p>
+  <p>«Объект → По точкам» позволяет обвести скалу или завал. Поставьте минимум три точки на узлах сетки. Замкните контур щелчком по первой точке, кнопкой «Замкнуть» или Enter. ПКМ или Backspace убирает последнюю точку, Esc отменяет контур. Чтобы изменить форму, потяните за вершину. Чтобы переместить объект, потяните внутри него.</p>
   <p>«Свободно» оставляет клетки для игроков. Объект снимает штриховку «Свободно» только под собой, сохраняя материал. Кисть, «Зона» и «Залить» пропускают клетки с объектами при разметке проходов. Правая кнопка стирает только выбранный тип разметки.</p>
   <p>В «Материал» → «Свой материал» задайте название, цвет для разметки и по желанию описание фактуры. Карандаш меняет материал сразу на всех этажах. В описании каждого этажа перечисляются только нанесённые на него покрытия.</p>
   <p>«Записка» (J) создаёт заметку ведущего. Щёлкните по клетке, заполните заголовок и текст, выберите значок. Переносите записку мышью. Для правки нажмите на неё или выберите название в списке. Проект .plan.json содержит все записки. В разделе Foundry VTT найдёте макрос для создания записей журнала со ссылками на карте.</p>
@@ -703,7 +721,8 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   <p>Нажмите плюс рядом с названием этажа. Кнопка слева от названия открывает его настройки. Глаз рядом с этажом показывает нижний план для совмещения лестниц. В Foundry 14 все уровни входят в одну сцену.</p>
   <p>В «Экспорт → Для нейросети» опишите обстановку для всех этажей. Описание сохраняется в проекте. «Все этажи» собирает ZIP с отдельными PNG и общим промптом. Распакуйте его и передайте генератору все PNG вместе с текстом. Можно выбрать один этаж в списке и получить его шаблон и промпт.</p>
   <h3>5. Сохраните и сверяйте</h3>
-  <p>Кнопка с дискетой сохраняет редактируемый проект .plan.json. Последний чертёж по возможности сохраняется и в браузере. Загруженный фон остаётся только в открытой вкладке.</p>
+  <p>Дискета (Ctrl+S) сохраняет проект .plan.json. Чтобы продолжить работу, нажмите папку (Ctrl+O) и выберите этот файл. Вернутся этажи, разметка и общее описание. Промпт собирается из проекта заново. Ручные правки в поле промпта и фоны сохраните отдельно.</p>
+  <p>Последний чертёж автоматически сохраняется в этом профиле браузера, если для него хватает места. По обычной ссылке ваши правки другим пользователям не видны.</p>
   <p>В «Экспорте» есть шаблон и промпт, а также сцена для Foundry 14. Генератор может менять пропорции. Загрузите результат через «Сверить с картой», подгоните масштаб и сдвиг.</p>
   <p>Если съехал отдельный угол, включите «Подтянуть». Перетащите его на нужное место. Ближайший участок картинки плавно растянется. Удерживайте Alt для движения без привязки. «Фон PNG» сохраняет только изображение в размере листа, без линий плана. Сами стены остаются на месте.</p>
   <button class="primary wide" id="annotated">Форт с разметкой и двумя этажами</button>
@@ -958,6 +977,7 @@ function decode(str){
            typeof m.title!=="string"||!m.title.trim()||m.title.length>120||!Object.hasOwn(noteIcons,m.icon))throw Error("note");
         noteIds.add(m.uid);
       }
+      if(m.points!==undefined&&(m.kind!=="prop"||m.oval||!validPropPoints(m.points,m.w,m.h)))throw Error("polygon");
       out.marks.push({...m});
     }
     return out;
@@ -1015,8 +1035,6 @@ function sync(){
   $("cells").textContent=doc.cols+" × "+doc.rows+" клеток";
   $("clear").disabled=!hasArt(layer());
   syncLevels();syncMarkup();
-  $("undo").disabled=!historyBack.length;
-  $("redo").disabled=!historyNext.length;
   $("name").style.width=CSS.supports("field-sizing","content")?"":Math.min(340,doc.name.length*9+20)+"px";
   updateImageUI();
   render();
@@ -1039,6 +1057,7 @@ function newPlan(next){
 }
 function selectTool(t){
   if(drag)return;
+  draftPoints=[];
   tool=t;aligning=false;hover=null;hand=false;selection=null;repeatMark=null;
   if(planning.includes(t))showMarkup=true;
   syncMarkup();
@@ -1145,7 +1164,7 @@ function syncLevels(){
   const f=layer();
   if(lastPhoto!==f.photo){
     lastPhoto=f.photo;underlay=f.photo.value||null;aligning=false;
-    repeatMark=null;opacity=.65;$("opacity").value=65;
+    repeatMark=null;draftPoints=[];opacity=.65;$("opacity").value=65;
   }
   $("level").replaceChildren(...doc.levels.map((l,i)=>new Option(l.title,String(i))));
   $("level").value=String(doc.active);
@@ -1479,6 +1498,7 @@ const cellAt=p=>({x:clamp(Math.floor(p.x),0,doc.cols-1),y:clamp(Math.floor(p.y),
 const cellBox=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.y-b.y)+1});
 function covers(m,x,y){
   if(x<m.x||x>=m.x+m.w||y<m.y||y>=m.y+m.h)return false;
+  if(m.points)return polygonData(m).cells.has(keyOf(x-m.x,y-m.y));
   return !m.oval||((x+.5-m.x)*2/m.w-1)**2+((y+.5-m.y)*2/m.h-1)**2<=1.00001;
 }
 function eachCell(m,fn){
@@ -1528,10 +1548,11 @@ function enclosed(start){
   }
   return {cells,open,box:cellBox({x:x1,y:y1},{x:x2,y:y2})};
 }
-let brushMode="paint",oval=false,terrainMode=false,editing;
+let brushMode="paint",propShape="rect",terrainMode=false,editing;
 const isTerrain=m=>m.kind==="prop"&&m.terrain===true;
 // Share the exact contour between the template and Foundry's straight wall segments.
-function terrainOutline({x,y,w,h,oval}){
+function propOutline({x,y,w,h,oval,points}){
+  if(points)return points.map(([a,b])=>[x+a,y+b]);
   if(!oval)return [[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
   const n=4*Math.ceil(Math.sqrt(2*Math.max(w,h)));
   return Array.from({length:n},(_,i)=>{
@@ -1540,7 +1561,7 @@ function terrainOutline({x,y,w,h,oval}){
   });
 }
 function usePropStyle(m){
-  oval=!!m.oval;
+  propShape=m.points?"polygon":m.oval?"oval":"rect";
   terrainMode=isTerrain(m);
 }
 function markCode(m){
@@ -1557,7 +1578,7 @@ function nextNumber(kind){
   return n;
 }
 function templateKey(m){
-  return m.kind==="room"?m.num:JSON.stringify([m.text,m.color,m.radius,m.game,m.oval,m.w,m.h,isTerrain(m)]);
+  return m.kind==="room"?m.num:JSON.stringify([m.text,m.color,m.radius,m.game,m.oval,m.w,m.h,isTerrain(m),m.points]);
 }
 function syncMarkup(){
   const plan=!planning.includes(tool),brush=["free","surface","rub"].includes(tool);
@@ -1573,7 +1594,9 @@ function syncMarkup(){
   syncMaterials();
   $("objectMode").hidden=tool!=="prop";
   $("plainProp").setAttribute("aria-pressed",!terrainMode);$("terrainProp").setAttribute("aria-pressed",terrainMode);
-  $("squareProp").setAttribute("aria-pressed",!oval);$("roundProp").setAttribute("aria-pressed",oval);
+  $("squareProp").setAttribute("aria-pressed",propShape==="rect");$("roundProp").setAttribute("aria-pressed",propShape==="oval");
+  $("polyProp").setAttribute("aria-pressed",propShape==="polygon");
+  syncPointControls();
   const list=$("presetList");list.replaceChildren();
   syncNotes();
   const seen=new Set();
@@ -1588,11 +1611,12 @@ function syncMarkup(){
     badge.className="badge "+(isTerrain(m)?"terrain":m.kind);badge.textContent=source===layer()?markCode(m):"+";label.textContent=m.text;
     b.append(badge,label);b.title="Повторить · "+(isTerrain(m)?"Ландшафтный объект · ":"")+m.text+" · "+source.title;
     b.setAttribute("aria-pressed",repeatMark===m);
-    b.onclick=()=>{repeatMark=repeatMark===m?null:m;if(repeatMark&&tool==="prop")usePropStyle(m);syncMarkup();render()};
+    b.onclick=()=>{draftPoints=[];repeatMark=repeatMark===m?null:m;if(repeatMark&&tool==="prop")usePropStyle(m);syncMarkup();render()};
     list.append(b);
   }
   $("presets").hidden=!seen.size;$("stopRepeat").hidden=!repeatMark;
-  $("optionsHint").textContent=brush?"":repeatMark?"Ставьте копии щелчком. Esc завершает повтор.":({
+  $("optionsHint").textContent=brush?"":repeatMark?"Ставьте копии щелчком. Esc завершает повтор.":pointTool()?
+    "Щёлкайте по узлам сетки. Первая точка или Enter замыкает контур. ПКМ убирает точку. Готовые вершины можно перетаскивать.":({
     room:"Один номер может обозначать несколько комнат. Щёлкните по метке для правки.",
     light:"Поставьте точку и опишите любой светильник. Шаблон можно повторять.",
     note:"Записки хранятся в проекте. Перенос в журнал — через «Экспорт → Foundry VTT». В PNG и промпт они не попадут.",
@@ -1603,8 +1627,9 @@ $("stopRepeat").onclick=()=>{repeatMark=null;syncMarkup();render()};
 $("brushSize").oninput=syncMarkup;
 $("plainProp").onclick=()=>{terrainMode=false;syncMarkup()};
 $("terrainProp").onclick=()=>{terrainMode=true;syncMarkup()};
-$("squareProp").onclick=()=>{oval=false;syncMarkup()};
-$("roundProp").onclick=()=>{oval=true;syncMarkup()};
+$("squareProp").onclick=()=>choosePropShape("rect");
+$("roundProp").onclick=()=>choosePropShape("oval");
+$("polyProp").onclick=()=>choosePropShape("polygon");
 document.querySelectorAll("[data-brush]").forEach(b=>b.onclick=()=>{brushMode=b.dataset.brush;syncMarkup()});
 function syncTerrainDialog(){
   const enabled=$("terrainMark").checked;
@@ -1627,6 +1652,7 @@ function openMark(m,index){
   $("markText").value=m.text||"";$("markText").setCustomValidity("");
   $("deleteMark").hidden=index===-1;
   $("markHelp").textContent=(room?"У одинаковых номеров на этаже одно описание.":light?"«Повторить» сохранит точку и включит расстановку копий.":"Зона "+m.w+" × "+m.h+" кл. Размеры попадут в промпт.")+" Ctrl+Enter сохраняет.";
+  if(m.points)$("markHelp").textContent="Вершин — "+m.points.length+" · Размер "+m.w+" × "+m.h+" кл. После сохранения можно потянуть за любую вершину.";
   $("markBox").showModal();$("markText").focus();
 }
 $("roomNum").oninput=()=>{
@@ -1681,13 +1707,20 @@ function beginMarkup(d,p,erase){
       for(const m of layer().marks)if(m.kind==="prop")eachCell(m,k=>d.blocked.add(k));
     }
   }else{
-    d.index=layer().marks.findIndex(m=>m.kind===tool&&covers(m,d.first.x,d.first.y));
+    const hit=!erase&&propVertexAt(p);
+    if(hit)d.vertex=hit.vertex;
+    d.index=hit?.index??layer().marks.findIndex(m=>m.kind===tool&&(m.points?polygonHit(m,p):covers(m,d.first.x,d.first.y)));
+    if(pointTool()&&(draftPoints.length||!erase&&d.index===-1)){
+      d.point=true;d.node=nodeOf(p);return;
+    }
     d.mark=layer().marks[d.index]||{...repeatMark,kind:tool,num:tool==="room"&&repeatMark?repeatMark.num:nextNumber(tool),
       ...d.first,w:1,h:1};
   }
   moveMarkup(d,p);
 }
 function moveMarkup(d,p){
+  if(d.point){d.node=nodeOf(p);return}
+  if(d.vertex!==undefined){dragPropVertex(d,p);return}
   const c=cellAt(p);
   if(d.cells){
     if(brushMode==="paint"){
@@ -1702,12 +1735,25 @@ function moveMarkup(d,p){
   const m=d.mark;
   if(d.index!==-1)d.next={...m,x:clamp(m.x+c.x-d.first.x,0,doc.cols-m.w),y:clamp(m.y+c.y-d.first.y,0,doc.rows-m.h)};
   else if(tool==="prop"){
+    if(repeatMark?.points){
+      const {w,h}=repeatMark;
+      d.next={...m,x:Math.min(c.x,doc.cols-w),y:Math.min(c.y,doc.rows-h),w,h,terrain:terrainMode};
+      return;
+    }
     const b=repeatMark&&c.x===d.first.x&&c.y===d.first.y?
       {x:Math.min(c.x,doc.cols-repeatMark.w),y:Math.min(c.y,doc.rows-repeatMark.h),w:repeatMark.w,h:repeatMark.h}:cellBox(d.first,c);
-    d.next={...m,...b,oval,terrain:terrainMode};
+    d.next={...m,...b,oval:propShape==="oval",terrain:terrainMode};
   }else d.next={...m,...c};
 }
+function markOccupied(m,index){
+  const others=layer().marks.filter((a,i)=>i!==index&&a.kind===m.kind);
+  let occupied=false;
+  eachCell(m,(k,x,y)=>{if(!occupied&&others.some(a=>covers(a,x,y)))occupied=true});
+  return occupied;
+}
 function finishMarkup(d){
+  if(d.point){if(d.erase)undoPoint();else addPropPoint(d.node);return}
+  if(d.invalid){notify("Стороны контура не должны пересекаться.");return}
   const l=layer();
   if(d.cells){
     const free=new Set(l.free),materials=new Map(l.materials);
@@ -1733,14 +1779,200 @@ function finishMarkup(d){
     if(index!==-1){repeatMark=null;editLayer({marks:l.marks.filter((_,i)=>i!==index)})}
     return;
   }
-  if(index!==-1&&m.x===d.mark.x&&m.y===d.mark.y){openMark(m,index);return}
-  let occupied=false;
-  eachCell(m,(k,x,y)=>{
-    if(l.marks.some((a,i)=>i!==index&&a.kind===m.kind&&covers(a,x,y)))occupied=true;
-  });
-  if(occupied){notify("Здесь уже есть такая метка.");return}
+  if(index!==-1&&(d.vertex!==undefined?!d.changed:m.x===d.mark.x&&m.y===d.mark.y)){openMark(m,index);return}
+  if(markOccupied(m,index)){notify("Здесь уже есть такая метка.");return}
   if(index!==-1||repeatMark)placeMark(m,index,!!repeatMark);
   else openMark(m,index);
+}
+
+// Vertex coordinates are local to the prop, so moving a mark or stamping a
+// copy keeps its shape. The editor and exported walls use the same grid nodes.
+function sameNode(a,b){return a[0]===b[0]&&a[1]===b[1]}
+function turnAt(a,b,c){
+  return (b[0]-a[0])*(c[1]-a[1])-(b[1]-a[1])*(c[0]-a[0]);
+}
+function segmentsMeet(a,b,c,d){
+  for(let k=0;k<2;k++){
+    if(Math.max(a[k],b[k])<Math.min(c[k],d[k])||Math.max(c[k],d[k])<Math.min(a[k],b[k]))return false;
+  }
+  return turnAt(a,b,c)*turnAt(a,b,d)<=0&&turnAt(c,d,a)*turnAt(c,d,b)<=0;
+}
+function backtracks(a,b,c){
+  return turnAt(a,b,c)===0&&(b[0]-a[0])*(c[0]-b[0])+(b[1]-a[1])*(c[1]-b[1])<=0;
+}
+// An open chain can be extended without testing all its earlier pairs again.
+function canLink(points,p,closing=false){
+  const n=points.length;
+  if(!n)return true;
+  if(sameNode(points[n-1],p)||n>1&&backtracks(points[n-2],points[n-1],p))return false;
+  if(closing&&(n<3||backtracks(points[n-1],p,points[1])))return false;
+  for(let i=closing?1:0;i<n-2;i++)if(segmentsMeet(points[i],points[i+1],points[n-1],p))return false;
+  return true;
+}
+function simplePolygon(points){
+  const chain=[];
+  for(const v of points){
+    if(!canLink(chain,v))return false;
+    chain.push(v);
+  }
+  return points.length>=3&&canLink(points,points[0],true);
+}
+function validPropPoints(points,w,h){
+  if(!Array.isArray(points)||points.length<3||points.length>(w+1)*(h+1))return false;
+  const coord=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
+  if(!points.every(v=>Array.isArray(v)&&v.length===2&&coord(v[0],w)&&coord(v[1],h)))return false;
+  return points.some(v=>v[0]===0)&&points.some(v=>v[1]===0)&&points.some(v=>v[0]===w)&&points.some(v=>v[1]===h)&&simplePolygon(points);
+}
+function polygonMark(m,vertices){
+  const xs=vertices.map(v=>v[0]),ys=vertices.map(v=>v[1]);
+  const x=Math.min(...xs),y=Math.min(...ys);
+  return {...m,x,y,w:Math.max(...xs)-x,h:Math.max(...ys)-y,oval:false,points:vertices.map(([a,b])=>[a-x,b-y])};
+}
+function polygonHit(m,p){
+  const x=p.x-m.x,y=p.y-m.y;
+  if(x<0||y<0||x>m.w||y>m.h)return false;
+  let inside=false;
+  for(let i=0,j=m.points.length-1;i<m.points.length;j=i++){
+    const [a,b]=m.points[j],[u,v]=m.points[i];
+    if((b>y)!==(v>y)&&x<a+(u-a)*(y-b)/(v-b))inside=!inside;
+  }
+  return inside;
+}
+// Cross the outline at cell-centre height. A concave polygon can have several
+// disjoint spans in one row. Keep the label inside a wide part of the shape.
+const polygonCache=new WeakMap();
+function polygonData(m){
+  const points=m.points,cached=polygonCache.get(points);
+  if(cached)return cached;
+  const cells=new Set();
+  let best=-Infinity,label;
+  for(let row=0;row<m.h;row++){
+    const y=row+.5,cuts=[];
+    for(let i=0,j=points.length-1;i<points.length;j=i++){
+      const [a,b]=points[j],[u,v]=points[i];
+      if((b>y)!==(v>y))cuts.push(a+(u-a)*(y-b)/(v-b));
+    }
+    cuts.sort((a,b)=>a-b);
+    for(let i=1;i<cuts.length;i+=2){
+      const left=cuts[i-1],right=cuts[i],x=(left+right)/2;
+      for(let col=Math.ceil(left-.5000001);col+.5<=right+1e-7;col++)cells.add(keyOf(col,row));
+      let clearance=(right-left)/2;
+      for(let j=0,k=points.length-1;j<points.length;k=j++){
+        const [a,b]=points[k],[u,v]=points[j],dx=u-a,dy=v-b;
+        const t=clamp(((x-a)*dx+(y-b)*dy)/(dx*dx+dy*dy),0,1);
+        clearance=Math.min(clearance,Math.hypot(x-a-t*dx,y-b-t*dy));
+      }
+      const score=clearance-.001*Math.hypot(x-m.w/2,y-m.h/2);
+      if(score>best){label=[x,y];best=score}
+    }
+  }
+  // A thin triangle can pass between all cell centres.
+  if(!cells.size)cells.add(keyOf(Math.floor(label[0]),Math.floor(label[1])));
+  const result={cells,label};
+  polygonCache.set(points,result);
+  return result;
+}
+
+let draftPoints=[];
+const pointTool=()=>tool==="prop"&&propShape==="polygon"&&!repeatMark;
+function choosePropShape(shape){
+  draftPoints=[];
+  if(propShape!==shape||shape==="polygon")repeatMark=null;
+  propShape=shape;syncMarkup();render();
+}
+function syncPointControls(){
+  if(draftPoints.some(([x,y])=>x>doc.cols||y>doc.rows))draftPoints=[];
+  const n=draftPoints.length;
+  $("polyActions").hidden=!n;
+  $("polyFinish").disabled=n<3;
+  $("polyFinish").textContent="Замкнуть · "+n;
+  $("undo").disabled=!n&&!historyBack.length;
+  $("redo").disabled=!!n||!historyNext.length;
+}
+function resetPoints(){
+  draftPoints=[];syncPointControls();render();
+}
+function undoPoint(){
+  draftPoints.pop();syncPointControls();render();
+}
+function closePolygon(){
+  if(draftPoints.length<3){notify("Поставьте минимум три точки.");return}
+  if(!canLink(draftPoints,draftPoints[0],true)){
+    notify("Контур пересекает сам себя. Уберите последнюю точку или добавьте ещё одну.");return;
+  }
+  const m=polygonMark({kind:"prop",num:nextNumber("prop"),terrain:terrainMode},draftPoints);
+  if(markOccupied(m,-1)){notify("Внутри контура уже есть другой объект.");return}
+  resetPoints();openMark(m,-1);
+}
+function addPropPoint(node){
+  if(draftPoints.length&&sameNode(draftPoints[0],node)){closePolygon();return}
+  if(!canLink(draftPoints,node)){notify("Выберите другую точку. Стороны контура не должны пересекаться.");return}
+  draftPoints.push(node);syncPointControls();render();
+}
+function propVertexAt(p){
+  if(!p||!pointTool()||draftPoints.length)return null;
+  let best=null,dist=Math.min(.34,9/layout.cell);
+  layer().marks.forEach((m,index)=>{
+    if(!m.points)return;
+    m.points.forEach(([x,y],vertex)=>{
+      const d=Math.hypot(m.x+x-p.x,m.y+y-p.y);
+      if(d<dist){dist=d;best={index,vertex}}
+    });
+  });
+  return best;
+}
+function dragPropVertex(d,p){
+  const points=propOutline(d.mark),next=nodeOf(p);
+  d.changed=!sameNode(points[d.vertex],next);
+  points[d.vertex]=next;
+  d.invalid=d.changed&&!simplePolygon(points);
+  d.next=d.changed&&!d.invalid?polygonMark(d.mark,points):d.mark;
+}
+$("polyUndo").onclick=undoPoint;
+$("polyCancel").onclick=resetPoints;
+$("polyFinish").onclick=closePolygon;
+
+function drawPointTool(c,l,p){
+  if(!pointTool()||aligning||hand||space||!showMarkup)return;
+  const active=drag?.mode==="markup"?drag:null;
+  const node=hover&&(!drag||active?.point||active?.invalid)?nodeOf(hover):null;
+  const points=draftPoints,first=points[0],last=points.at(-1);
+  const hit=propVertexAt(hover);
+  const ink=terrainMode?"#526411":"#ae4904";
+  const radius=clamp(p*.125,3,5);
+  c.save();c.lineJoin="round";c.lineCap="round";
+  function dot([x,y],color,r=radius){
+    c.beginPath();c.arc(x*p,y*p,r,0,TAU);
+    c.fillStyle=color;c.fill();c.lineWidth=1.6;c.strokeStyle="white";c.stroke();
+  }
+  if(!first){
+    l.marks.forEach((m,i)=>{
+      if(i===active?.index)m=active.next||m;
+      if(!m.points)return;
+      propOutline(m).forEach((v,j)=>dot(v,i===hit?.index&&j===hit.vertex?"#7660eb":isTerrain(m)?"#526411":"#ae4904"));
+    });
+    if(node&&!hit)dot(node,active?.invalid?"#d32842":"#7660eb");
+  }else{
+    const closing=node&&sameNode(node,first);
+    const ok=!node||sameNode(last,node)||canLink(points,node,closing);
+    c.beginPath();c.moveTo(first[0]*p,first[1]*p);
+    for(const [x,y] of points.slice(1))c.lineTo(x*p,y*p);
+    c.strokeStyle=ink;c.lineWidth=2.6;c.stroke();
+    if(node)c.lineTo(node[0]*p,node[1]*p);
+    c.fillStyle=terrainMode?"#b7cd484f":"#ff9a364d";c.fill();
+    c.beginPath();c.moveTo(last[0]*p,last[1]*p);
+    if(node)c.lineTo(node[0]*p,node[1]*p);
+    c.lineWidth=2;c.strokeStyle=ok?ink:"#d32842";c.stroke();
+    if(!closing&&points.length>1){
+      c.beginPath();c.moveTo((node||last)[0]*p,(node||last)[1]*p);
+      c.lineTo(first[0]*p,first[1]*p);c.setLineDash([5,5]);c.strokeStyle=ink;c.stroke();c.setLineDash([]);
+    }
+    for(const v of points)dot(v,ink);
+    if(node&&!closing&&!sameNode(node,last))dot(node,ok?"#7660eb":"#d32842");
+    dot(first,"#6952d5",radius+2);
+    if(closing)dot(first,"white",radius-2);
+  }
+  c.restore();
 }
 
 const inBox=(b,x,y)=>x>=b.x&&y>=b.y&&x<=b.x+b.w&&y<=b.y+b.h;
@@ -1772,6 +2004,7 @@ function getSelection(b){
   const cells=new Set();
   eachCell(b,(k,x,y)=>{if(inCells(b,x,y))cells.add(k)});
   const marks=new Set(l.marks.filter(m=>{
+    if(m.points&&(!inBox(b,m.x,m.y)||!inBox(b,m.x+m.w,m.y+m.h)))return false;
     let ok=true;eachCell(m,k=>{if(!cells.has(k))ok=false});return ok;
   }));
   const round=[...edges.values()].some(e=>e.s.length===5);
@@ -1873,15 +2106,23 @@ function transformSelection(s,b){
     if(l.free.has(src))free.add(k);
     if(l.materials.has(src))materials.set(k,l.materials.get(src));
   });
+  let conflict="";
   for(const m of s.marks){
     const point=m.kind!=="prop";
     const x=clamp(point?Math.floor(b.x+(m.x-s.x+.5)*sx):X(m.x),b.x,b.x+b.w-1);
     const y=clamp(point?Math.floor(b.y+(m.y-s.y+.5)*sy):Y(m.y),b.y,b.y+b.h-1);
     const next={...m,x,y,w:point?1:Math.max(1,X(m.x+m.w)-x),h:point?1:Math.max(1,Y(m.y+m.h)-y)};
+    if(m.points&&(sx!==1||sy!==1)){
+      const vertices=m.points.map(([u,v])=>[X(m.x+u)-x,Y(m.y+v)-y]);
+      if(!validPropPoints(vertices,next.w,next.h)){
+        conflict="При таком размере вершины совпадают или стороны пересекаются.";
+        marks.push(m);continue;
+      }
+      next.points=vertices;
+    }
     movedMarks.add(next);marks.push(next);
   }
   const used={prop:new Set(),light:new Set(),room:new Set(),note:new Set()};
-  let conflict="";
   for(const m of marks)eachCell(m,k=>{
     if(used[m.kind].has(k))conflict="Метки накладываются друг на друга.";
     if(m.kind==="prop"&&free.has(k)){
@@ -2035,12 +2276,12 @@ function drawTerrainProps(c,l,p,alpha=1,interactive=false){
   const active=interactive&&drag?.mode==="markup"&&drag.next?drag:null;
   c.save();c.scale(p,p);c.globalAlpha=alpha;
   function outline(m){
-    const points=terrainOutline(m);
+    const points=propOutline(m);
     c.beginPath();c.moveTo(...points[0]);
     for(const v of points.slice(1))c.lineTo(...v);
     c.closePath();c.fillStyle="#b7cd484f";c.fill();
     c.lineJoin="round";c.lineWidth=Math.max(1/p,.07);c.strokeStyle="#526411";c.stroke();
-    if(interactive&&tool==="prop"&&p>=16){
+    if(interactive&&tool==="prop"&&p>=16&&!m.points){
       c.lineWidth=.04;c.fillStyle="#d9f36a";
       for(const v of points){c.beginPath();c.arc(...v,.09,0,TAU);c.fill();c.stroke()}
     }
@@ -2082,7 +2323,7 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
   if(active&&!active.erase)marks.push(active.next);
   const cell=interactive&&hover&&!hand&&!aligning?cellAt(hover):null;
   c.save();c.scale(p,p);
-  if(interactive&&cell&&!drag&&planning.includes(tool)){
+  if(interactive&&cell&&!drag&&planning.includes(tool)&&!pointTool()){
     const {x,y}=cell;
     const r=["surface","free","rub"].includes(tool)&&brushMode==="paint"?(+$("brushSize").value-1)/2:0;
     c.strokeStyle="#6851d9";c.lineWidth=1.7/p;c.strokeRect(x-r,y-r,1+r*2,1+r*2);
@@ -2096,7 +2337,10 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
   for(const m of marks){
     if(m.kind!=="prop"||isTerrain(m))continue;
     c.beginPath();
-    if(m.oval)c.ellipse(m.x+m.w/2,m.y+m.h/2,m.w/2-.09,m.h/2-.09,0,0,TAU);
+    if(m.points){
+      const points=propOutline(m);
+      c.moveTo(...points[0]);for(const v of points.slice(1))c.lineTo(...v);c.closePath();
+    }else if(m.oval)c.ellipse(m.x+m.w/2,m.y+m.h/2,m.w/2-.09,m.h/2-.09,0,0,TAU);
     else c.rect(m.x+.09,m.y+.09,m.w-.18,m.h-.18);
     c.fillStyle="#ff9a364d";c.fill();c.lineWidth=.06;c.strokeStyle="#a74804";c.setLineDash([.17,.09]);c.stroke();
   }
@@ -2104,6 +2348,7 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
   const counts=new Map();
   for(const m of marks){
     let x=m.x+m.w/2,y=m.y+m.h/2;
+    if(m.points){const [a,b]=polygonData(m).label;x=m.x+a;y=m.y+b}
     const k=keyOf(Math.floor(x),Math.floor(y));
     const n=counts.get(k)||0;counts.set(k,n+1);
     if(n){x+=x<doc.cols-1?.37:-.37;y+=n===1?-.35:.35}
@@ -2124,6 +2369,7 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
   c.restore();
 }
 function markHint(){
+  if(pointTool()&&!hand&&!aligning)return draftPoints.length?"Точек — "+draftPoints.length+" · Enter замкнуть · ПКМ убрать точку · Esc отменить":"Щёлкните по узлам сетки или потяните за вершину объекта";
   if(!hover||!showMarkup||drag)return "";
   const {x,y}=cellAt(hover);
   return layer().marks.filter(m=>covers(m,x,y)).map(m=>markCode(m)+" · "+(isTerrain(m)?"Ландшафтный объект · ":"")+(m.kind==="note"?m.title:m.text)).join("  /  ");
@@ -2251,12 +2497,16 @@ function drawBoard(){
     const [x,y]=drag?.end||nodeOf(hover);
     c.beginPath();c.arc(left+x*p,top+y*p,4.5,0,TAU);c.fillStyle="#7660eb";c.fill();c.lineWidth=1.5;c.strokeStyle="white";c.stroke();
   }
+  if(pointTool()){
+    c.save();c.translate(left,top);drawPointTool(c,f,p);c.restore();
+  }
   drawSelection(c,p);
   $("coords").textContent=hover?"X "+Math.min(doc.cols,Math.floor(hover.x)+1)+"   Y "+Math.min(doc.rows,Math.floor(hover.y)+1):"X —   Y —";
   $("zoom").textContent=Math.round(view.zoom*100)+"%";
   $("minus").disabled=view.zoom<=.4;$("plus").disabled=view.zoom>=32;
   const pan=space||hand||drag?.mode==="pan";
   board.style.cursor=pan?(drag?"grabbing":"grab"):aligning==="align"?"move":"crosshair";
+  if(!pan&&!aligning&&propVertexAt(hover))board.style.cursor="move";
   if(!pan&&!aligning&&selection){
     const corner=handleAt(selection,hover);
     if(corner>=0)board.style.cursor=corner%2?"nesw-resize":"nwse-resize";
@@ -2615,7 +2865,7 @@ $("zoom").onclick=$("fit").onclick=fit;
 $("hand").onclick=()=>{hand=!hand;hover=null;updateImageUI();render()};
 $("plus").onclick=()=>zoomAt(1.25);
 $("minus").onclick=()=>zoomAt(.8);
-$("undo").onclick=()=>stepHistory(historyBack,historyNext);
+$("undo").onclick=()=>draftPoints.length?undoPoint():stepHistory(historyBack,historyNext);
 $("redo").onclick=()=>stepHistory(historyNext,historyBack);
 $("toggleGrid").onclick=()=>{gridVisible=!gridVisible;syncGrid();render()};
 $("clear").onclick=()=>ask("Очистить этаж?","Стены, проёмы и разметка текущего этажа будут удалены. Размер сетки сохранится.","Очистить",()=>editLayer({edges:new Map(),marks:[],free:new Set(),materials:new Map()}));
@@ -2650,10 +2900,13 @@ window.addEventListener("keydown",e=>{
     if(!mod||!["KeyS","KeyO"].includes(e.code))return;
     e.target.blur();
   }
-  if(e.code==="Escape"){release();selection=null;repeatMark=null;syncMarkup();aligning=false;hand=false;updateImageUI();render();return}
+  if(e.code==="Escape"){release();draftPoints=[];selection=null;repeatMark=null;syncMarkup();aligning=false;hand=false;updateImageUI();render();return}
   if(drag){
     if(e.key==="Shift"&&drag.mode==="draw"&&!e.repeat){moveStroke(drag.pointer,true);render()}
     return;
+  }
+  if(draftPoints.length&&["Enter","NumpadEnter","Backspace"].includes(e.code)){
+    e.preventDefault();if(e.code==="Backspace")undoPoint();else closePolygon();return;
   }
   if(mod){
     if(aligning&&e.code==="KeyZ"&&!e.shiftKey){
@@ -2906,7 +3159,10 @@ function promptGuide(f){
   for(const m of f.marks){
     if(m.kind==="prop"){
       const area=isTerrain(m)?"ландшафтный объект, оливковый контур":"оранжевая область";
-      lines.push(markCode(m)+" · "+area+", "+(m.oval?"овал":"прямоугольник")+" "+m.w+" × "+m.h+" кл., верхний левый угол "+pos(m)+" — "+m.text+". В пределах указанной области.");
+      if(m.points){
+        const pixels=propOutline(m).map(([x,y])=>"("+x*doc.px+", "+y*doc.px+")").join(" → ");
+        lines.push(markCode(m)+" · "+area+", многоугольник — "+m.text+". Вершины по порядку в пикселях от левого верхнего угла изображения (X вправо, Y вниз) — "+pixels+". Сохрани точный силуэт и все выемки. Оставь пространство за контуром свободным от этого объекта.");
+      }else lines.push(markCode(m)+" · "+area+", "+(m.oval?"овал":"прямоугольник")+" "+m.w+" × "+m.h+" кл., верхний левый угол "+pos(m)+" — "+m.text+". В пределах указанной области.");
     }
     if(m.kind==="light")lines.push(markCode(m)+" · жёлтый значок в клетке "+pos(m)+" — "+m.text+". Оттенок света "+m.color+", радиус около "+m.radius+" кл. Сохрани проходимость пола.");
   }
@@ -3080,8 +3336,11 @@ function emitTerrainWalls(f,emit){
   const straight=new Map();
   for(const m of f.marks){
     if(!isTerrain(m))continue;
-    if(m.oval){
-      const points=terrainOutline(m);
+    if(m.points){
+      const points=propOutline(m);
+      points.forEach((v,i)=>paint(straight,line(...v,...points[(i+1)%points.length]),"terrain"));
+    }else if(m.oval){
+      const points=propOutline(m);
       points.forEach((v,i)=>emit("terrain",[...v,...points[(i+1)%points.length]]));
     }else{
       // Shared rectangle sides need one wall. Keep hand-drawn walls and openings intact.

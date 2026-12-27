@@ -27,6 +27,7 @@ function getSelection(b){
   const cells=new Set();
   eachCell(b,(k,x,y)=>{if(inCells(b,x,y))cells.add(k)});
   const marks=new Set(l.marks.filter(m=>{
+    if(m.points&&(!inBox(b,m.x,m.y)||!inBox(b,m.x+m.w,m.y+m.h)))return false;
     let ok=true;eachCell(m,k=>{if(!cells.has(k))ok=false});return ok;
   }));
   const round=[...edges.values()].some(e=>e.s.length===5);
@@ -128,15 +129,23 @@ function transformSelection(s,b){
     if(l.free.has(src))free.add(k);
     if(l.materials.has(src))materials.set(k,l.materials.get(src));
   });
+  let conflict="";
   for(const m of s.marks){
     const point=m.kind!=="prop";
     const x=clamp(point?Math.floor(b.x+(m.x-s.x+.5)*sx):X(m.x),b.x,b.x+b.w-1);
     const y=clamp(point?Math.floor(b.y+(m.y-s.y+.5)*sy):Y(m.y),b.y,b.y+b.h-1);
     const next={...m,x,y,w:point?1:Math.max(1,X(m.x+m.w)-x),h:point?1:Math.max(1,Y(m.y+m.h)-y)};
+    if(m.points&&(sx!==1||sy!==1)){
+      const vertices=m.points.map(([u,v])=>[X(m.x+u)-x,Y(m.y+v)-y]);
+      if(!validPropPoints(vertices,next.w,next.h)){
+        conflict="При таком размере вершины совпадают или стороны пересекаются.";
+        marks.push(m);continue;
+      }
+      next.points=vertices;
+    }
     movedMarks.add(next);marks.push(next);
   }
   const used={prop:new Set(),light:new Set(),room:new Set(),note:new Set()};
-  let conflict="";
   for(const m of marks)eachCell(m,k=>{
     if(used[m.kind].has(k))conflict="Метки накладываются друг на друга.";
     if(m.kind==="prop"&&free.has(k)){

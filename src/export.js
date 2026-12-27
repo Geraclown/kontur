@@ -78,7 +78,10 @@ function promptGuide(f){
   for(const m of f.marks){
     if(m.kind==="prop"){
       const area=isTerrain(m)?"ландшафтный объект, оливковый контур":"оранжевая область";
-      lines.push(markCode(m)+" · "+area+", "+(m.oval?"овал":"прямоугольник")+" "+m.w+" × "+m.h+" кл., верхний левый угол "+pos(m)+" — "+m.text+". В пределах указанной области.");
+      if(m.points){
+        const pixels=propOutline(m).map(([x,y])=>"("+x*doc.px+", "+y*doc.px+")").join(" → ");
+        lines.push(markCode(m)+" · "+area+", многоугольник — "+m.text+". Вершины по порядку в пикселях от левого верхнего угла изображения (X вправо, Y вниз) — "+pixels+". Сохрани точный силуэт и все выемки. Оставь пространство за контуром свободным от этого объекта.");
+      }else lines.push(markCode(m)+" · "+area+", "+(m.oval?"овал":"прямоугольник")+" "+m.w+" × "+m.h+" кл., верхний левый угол "+pos(m)+" — "+m.text+". В пределах указанной области.");
     }
     if(m.kind==="light")lines.push(markCode(m)+" · жёлтый значок в клетке "+pos(m)+" — "+m.text+". Оттенок света "+m.color+", радиус около "+m.radius+" кл. Сохрани проходимость пола.");
   }
@@ -252,8 +255,11 @@ function emitTerrainWalls(f,emit){
   const straight=new Map();
   for(const m of f.marks){
     if(!isTerrain(m))continue;
-    if(m.oval){
-      const points=terrainOutline(m);
+    if(m.points){
+      const points=propOutline(m);
+      points.forEach((v,i)=>paint(straight,line(...v,...points[(i+1)%points.length]),"terrain"));
+    }else if(m.oval){
+      const points=propOutline(m);
       points.forEach((v,i)=>emit("terrain",[...v,...points[(i+1)%points.length]]));
     }else{
       // Shared rectangle sides need one wall. Keep hand-drawn walls and openings intact.

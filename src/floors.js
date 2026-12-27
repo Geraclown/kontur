@@ -4,7 +4,7 @@ function syncLevels(){
   const f=layer();
   if(lastPhoto!==f.photo){
     lastPhoto=f.photo;underlay=f.photo.value||null;aligning=false;
-    repeatMark=null;opacity=.65;$("opacity").value=65;
+    repeatMark=null;draftPoints=[];opacity=.65;$("opacity").value=65;
   }
   $("level").replaceChildren(...doc.levels.map((l,i)=>new Option(l.title,String(i))));
   $("level").value=String(doc.active);

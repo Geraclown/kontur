@@ -182,7 +182,7 @@ $("zoom").onclick=$("fit").onclick=fit;
 $("hand").onclick=()=>{hand=!hand;hover=null;updateImageUI();render()};
 $("plus").onclick=()=>zoomAt(1.25);
 $("minus").onclick=()=>zoomAt(.8);
-$("undo").onclick=()=>stepHistory(historyBack,historyNext);
+$("undo").onclick=()=>draftPoints.length?undoPoint():stepHistory(historyBack,historyNext);
 $("redo").onclick=()=>stepHistory(historyNext,historyBack);
 $("toggleGrid").onclick=()=>{gridVisible=!gridVisible;syncGrid();render()};
 $("clear").onclick=()=>ask("Очистить этаж?","Стены, проёмы и разметка текущего этажа будут удалены. Размер сетки сохранится.","Очистить",()=>editLayer({edges:new Map(),marks:[],free:new Set(),materials:new Map()}));
@@ -217,10 +217,13 @@ window.addEventListener("keydown",e=>{
     if(!mod||!["KeyS","KeyO"].includes(e.code))return;
     e.target.blur();
   }
-  if(e.code==="Escape"){release();selection=null;repeatMark=null;syncMarkup();aligning=false;hand=false;updateImageUI();render();return}
+  if(e.code==="Escape"){release();draftPoints=[];selection=null;repeatMark=null;syncMarkup();aligning=false;hand=false;updateImageUI();render();return}
   if(drag){
     if(e.key==="Shift"&&drag.mode==="draw"&&!e.repeat){moveStroke(drag.pointer,true);render()}
     return;
+  }
+  if(draftPoints.length&&["Enter","NumpadEnter","Backspace"].includes(e.code)){
+    e.preventDefault();if(e.code==="Backspace")undoPoint();else closePolygon();return;
   }
   if(mod){
     if(aligning&&e.code==="KeyZ"&&!e.shiftKey){

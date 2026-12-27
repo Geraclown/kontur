@@ -120,12 +120,16 @@ function drawBoard(){
     const [x,y]=drag?.end||nodeOf(hover);
     c.beginPath();c.arc(left+x*p,top+y*p,4.5,0,TAU);c.fillStyle="#7660eb";c.fill();c.lineWidth=1.5;c.strokeStyle="white";c.stroke();
   }
+  if(pointTool()){
+    c.save();c.translate(left,top);drawPointTool(c,f,p);c.restore();
+  }
   drawSelection(c,p);
   $("coords").textContent=hover?"X "+Math.min(doc.cols,Math.floor(hover.x)+1)+"   Y "+Math.min(doc.rows,Math.floor(hover.y)+1):"X —   Y —";
   $("zoom").textContent=Math.round(view.zoom*100)+"%";
   $("minus").disabled=view.zoom<=.4;$("plus").disabled=view.zoom>=32;
   const pan=space||hand||drag?.mode==="pan";
   board.style.cursor=pan?(drag?"grabbing":"grab"):aligning==="align"?"move":"crosshair";
+  if(!pan&&!aligning&&propVertexAt(hover))board.style.cursor="move";
   if(!pan&&!aligning&&selection){
     const corner=handleAt(selection,hover);
     if(corner>=0)board.style.cursor=corner%2?"nesw-resize":"nwse-resize";
