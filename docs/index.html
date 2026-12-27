@@ -163,6 +163,15 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
 #toolList,#markTools{display:flex;flex-direction:column;gap:2px}
 .tool{height:38px}
 #toolList .rule{margin:4px 8px}
+.tool[data-tool="semi"]{gap:8px}
+#semiOptions{margin:9px 4px 0}
+#semiSides{margin:0}
+#semiSides button{padding:0 4px;min-width:0;height:31px}
+#semiSides [data-side="auto"]{flex:1.5;font-size:12px}
+#semiSides [data-side="right"] svg{transform:rotate(90deg)}
+#semiSides [data-side="down"] svg{transform:rotate(180deg)}
+#semiSides [data-side="left"] svg{transform:rotate(-90deg)}
+#semiHelp{color:var(--sub);font-size:12px;margin:7px 2px 0}
 #toolOptions{margin:12px 6px 0}
 #toolOptions p,#exportLevel{font-size:12px;color:var(--sub);margin:9px 0 2px}
 #toolOptions p:empty,#exportLevel:empty{display:none}
@@ -292,7 +301,10 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   .levelGroup .icon{height:26px}
   .tools{padding:4px 3px}
   #toolList,#markTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
-  #toolList{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #toolList{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #semiOptions{margin:4px 6px 0}
+  #semiSides button{height:25px}
+  #semiHelp{margin:3px 0;font-size:11px;text-align:center}
   .tooltabs{margin:0 5px 3px;padding:2px}
   .tooltabs button{height:26px}
   .tool{height:42px;gap:2px;font-size:10px}
@@ -360,6 +372,16 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
     <section class="tools">
       <div class="tabs tooltabs"><button id="planTab" aria-pressed="true">Чертёж</button><button id="markTab" aria-pressed="false">Разметка</button></div>
       <div id="toolList"></div>
+      <div id="semiOptions" hidden>
+        <div class="tabs" id="semiSides" role="group" aria-label="Сторона дуги">
+          <button data-side="auto" aria-pressed="true" title="Сторона дуги по движению курсора">Авто</button>
+          <button data-side="up" aria-pressed="false" aria-label="Дуга вверх" title="Дуга вверх"><i data-icon="semi"></i></button>
+          <button data-side="right" aria-pressed="false" aria-label="Дуга вправо" title="Дуга вправо"><i data-icon="semi"></i></button>
+          <button data-side="down" aria-pressed="false" aria-label="Дуга вниз" title="Дуга вниз"><i data-icon="semi"></i></button>
+          <button data-side="left" aria-pressed="false" aria-label="Дуга влево" title="Дуга влево"><i data-icon="semi"></i></button>
+        </div>
+        <p id="semiHelp">Протяните основание. Сместите курсор в сторону дуги.</p>
+      </div>
       <div id="markTools" hidden></div>
       <div id="toolOptions" hidden>
         <div id="brushControls" hidden>
@@ -569,7 +591,8 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   <h3>1. Задайте сетку</h3>
   <p>«Новый лист» убирает пример, сохраняя размер листа. Числа слева задают ширину и высоту в клетках. Например, 32 × 20 при 100 px дают файл 3200 × 2000 px. Начало сетки в левом верхнем углу.</p>
   <h3>2. Нарисуйте план</h3>
-  <p>Выберите инструмент мышью или клавишами 1–8. Потяните от узла до узла. Для произвольной диагонали стены зажмите Shift. Круг вписывается в квадрат от угла до угла.</p>
+  <p>Выберите инструмент мышью или клавишами 1–9. «Стена» соединяет любые два узла, включая диагонали. С Shift можно вести стену по горизонтали, вертикали или под углом 45°. Круг вписывается в квадрат от угла до угла.</p>
+  <p>«Полукруглая комната» (9) строится от прямой стены. Потяните вдоль неё и слегка сместите курсор в сторону дуги. Можно заранее выбрать направление под инструментами. Shift отражает дугу. Поверх готовой стены сохраняются двери и окна.</p>
   <p>Щёлкните по стене, чтобы поставить дверь или окно. Протяните по прямой для широкого проёма. Ластик или правая кнопка стирают участки. Инструмент «Стена» вернёт обычную стену на месте проёма. Тайная дверь видна розовым в редакторе и скрыта под обычной стеной на шаблоне PNG.</p>
   <p>Колесо меняет масштаб. Чтобы переместить лист, выберите руку или удерживайте пробел. F вписывает план в окно, G скрывает сетку. Ctrl+Z отменяет последнее действие, Ctrl+Y повторяет.</p>
   <p>«Выделить» распознаёт замкнутую комнату по щелчку. Для сложного участка протяните рамку. Тяните за середину для переноса, за углы для изменения размера. Клавиша Esc снимает выделение.</p>
@@ -602,7 +625,7 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const TAU=Math.PI*2;
 const colors={wall:"#000000",door:"#00b95a",window:"#9041ed",secret:"#e44169"};
 const toolData=[
-  ["wall","Стена","Потяните между узлами сетки · Shift для диагонали"],
+  ["wall","Стена","Соедините любые два узла сетки · Shift для направлений через 45°"],
   ["door","Дверь","Щёлкните по стене или протяните вдоль неё"],
   ["window","Окно","Щёлкните по стене или протяните вдоль неё"],
   ["rect","Комната","Потяните от одного угла комнаты к другому"],
@@ -610,6 +633,7 @@ const toolData=[
   ["erase","Ластик","Щёлкните по участку или проведите вдоль стены"],
   ["secret","Тайная дверь","Поставьте дверь на стену · На PNG она скрыта"],
   ["select","Выделить","Щёлкните в комнате или обведите область · Тяните за углы для изменения размера"],
+  ["semi","Полукруглая","Протяните прямую стену и сместите курсор в сторону дуги · Shift отражает дугу"],
   ["room","Номер комнаты","Щёлкните внутри помещения · Повторите номер для одинаковых комнат"],
   ["prop","Объект","Протяните область в клетках и опишите объект"],
   ["free","Свободно","Красьте клетки без препятствий · ПКМ стирает только проходы"],
@@ -638,6 +662,7 @@ const symbols={
   window:"M4 4h16v16H4zM12 4v16M4 12h16M2 20h20",
   rect:"M3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4zM7 5h10M7 19h10M5 7v10M19 7v10",
   round:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM10 12h4m-2-2v4",
+  semi:"M2 17a10 10 0 0 1 20 0ZM12 17v-3m0-3V9",
   erase:"m3 12 9-9q1-1 2 0l7 7q1 1 0 2l-9 9H9l-6-6q-1.5-1.5 0-3Zm4-4 10 10M11 21h10",
   eye:"M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
   off:"M3 3l18 18M9 5.5a9 9 0 0 1 3-.5c6.5 0 10 7 10 7a14 14 0 0 1-3 4M5 7.5Q3 9 1.5 12S6 19 12 19q2 0 4-1M10 10a3 3 0 0 0 4 4",
@@ -657,7 +682,8 @@ const symbols={
 symbols.rub=symbols.erase;
 const icon=name=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+symbols[name]+'"/></svg>';
 document.querySelectorAll("[data-icon]").forEach(el=>el.outerHTML=icon(el.dataset.icon));
-const architecture=["wall","door","window","secret","rect","round","select","erase"];
+const architecture=["wall","door","window","secret","rect","round","semi","select","erase"];
+const isRoom=t=>["rect","round","semi"].includes(t);
 const planning=["room","prop","free","surface","light","note","rub"];
 const markKeys=["N","P","B","M","L","J","E"];
 const noteIcons={book:"Книга",chest:"Сундук",trap:"Ловушка",skull:"Опасность","mystery-man":"Персонаж",castle:"Место"};
@@ -670,11 +696,12 @@ for(const type of [...architecture,...planning]){
   if(["rect","select"].includes(type))list.insertAdjacentHTML("beforeend",'<div class="rule"></div>');
   const button=document.createElement("button");
   button.className="tool";button.dataset.tool=type;
-  const txt=type==="round"?"Круглая комната":title;
-  const hot=i<8?i+1:markKeys[i-8];
+  const curved=type==="round"||type==="semi";
+  const txt=curved?title+" комната":title;
+  const hot=i<architecture.length?i+1:markKeys[i-architecture.length];
   button.title=txt+" ("+hot+")";button.setAttribute("aria-label",txt);
   const dot=colors[type]?'<span class="swatch '+type+'" style="background:'+colors[type]+'"></span>':"";
-  const desc=type==="round"?'<span class="moreTitle"> комната</span>':"";
+  const desc=curved?'<span class="moreTitle"> комната</span>':"";
   button.innerHTML=icon(type)+'<span>'+title+desc+'</span><span class="grow"></span>'+dot+'<kbd>'+hot+'</kbd>';
   button.onclick=()=>selectTool(type);
   list.append(button);
@@ -695,14 +722,18 @@ function circle(x,y,r){
   return Array.from({length:n},(_,i)=>[x,y,r,i,n]);
 }
 function pointAt([x,y,r,i,n],fraction){
+  // Quadrants land exactly on the same nodes as the straight sides.
+  const quadrant=4*(i+fraction)/n;
+  if(Number.isInteger(quadrant))return [x+r*[1,0,-1,0][quadrant%4],y+r*[0,1,0,-1][quadrant%4]];
   const a=TAU*(i+fraction)/n;
   return [x+r*Math.cos(a),y+r*Math.sin(a)];
 }
 function endpoints(s){return s.length===4?s:[...pointAt(s,0),...pointAt(s,1)]}
 function fits(s,w,h){
   const [a,b,c,d,n]=s;
-  return n ? a>=c&&b>=c&&a+c<=w&&b+c<=h :
-    Math.min(a,b,c,d)>=0&&Math.max(a,c)<=w&&Math.max(b,d)<=h;
+  // Each arc stays within one quadrant. Its bounding box is set by its endpoints.
+  if(n)return fits(endpoints(s),w,h);
+  return Math.min(a,b,c,d)>=0&&Math.max(a,c)<=w&&Math.max(b,d)<=h;
 }
 function paint(map,segments,type,keep=false){
   for(const s of segments){
@@ -803,8 +834,10 @@ function decode(str){
       const [x,y,u,v,n]=s;
       if(s.length===4){
         if(!s.every(Number.isInteger)||gcd(Math.abs(x-u),Math.abs(y-v))!==1)throw Error("line");
-      }else if(s.length!==5||!valid(n,8,640)||!valid(v,0,n-1)||u<.5||
-        !Number.isInteger(u*2)||!Number.isInteger(x-u)||!Number.isInteger(y-u)||
+      }else if(s.length!==5||!valid(n,8,640)||!valid(v,0,n-1)||u<.5||u>100||
+        !Number.isInteger(u*2)||!Number.isInteger(x*2)||!Number.isInteger(y*2)||
+        !(Number.isInteger(x-u)&&Number.isInteger(y)||Number.isInteger(x)&&Number.isInteger(y-u)||
+          Number.isInteger(x-u)&&Number.isInteger(y-u))||
         n!==4*Math.max(2,Math.round(TAU*u/4)))throw Error("circle");
       paint(out.edges,[s],t);
     }
@@ -929,6 +962,75 @@ function changeGrid(k){
   });
   if(clipped)ask("Уменьшить лист?","За новыми границами останутся стены или разметка. Они будут удалены на всех этажах. Действие можно отменить.","Уменьшить",()=>commit(next,true));
   else commit(next,true);
+}
+
+// Directions refer to the curved side. A semicircle reuses the regular circle's
+// arc keys and ordinary grid edges along the diameter, including existing openings.
+const halfMasks={up:12,right:9,down:3,left:6};
+const oppositeSide={up:"down",right:"left",down:"up",left:"right"};
+const across=side=>side==="up"||side==="down";
+const quadrantBit=s=>1<<Math.floor(4*s[3]/s[4]);
+let semiSide="auto";
+for(const button of $("semiSides").children)button.onclick=()=>{
+  semiSide=button.dataset.side;
+  for(const option of $("semiSides").children)option.setAttribute("aria-pressed",option===button);
+  $("semiHelp").textContent=semiSide==="auto"?"Протяните основание. Сместите курсор в сторону дуги.":
+    "Протяните основание по "+(across(semiSide)?"горизонтали":"вертикали")+". Shift отражает дугу.";
+};
+function semicircle(x,y,u,v,flip){
+  const auto=semiSide==="auto",horizontal=auto?Math.abs(u-x)>=Math.abs(v-y):across(semiSide);
+  const delta=horizontal?u-x:v-y,cross=horizontal?v-y:u-x;
+  const room={up:y,right:doc.cols-x,down:doc.rows-y,left:x};
+  let side=auto?(horizontal?(cross>0?"down":"up"):(cross<0?"left":"right")):semiSide;
+  if(auto&&(!cross||!room[side])&&room[side]*2<Math.abs(delta)&&room[oppositeSide[side]]>room[side])side=oppositeSide[side];
+  if(flip)side=oppositeSide[side];
+  const diameter=Math.min(Math.abs(delta),2*room[side]),d=diameter*Math.sign(delta);
+  u=horizontal?x+d:x;v=horizontal?y:y+d;
+  const r=diameter/2,cx=(x+u)/2,cy=(y+v)/2;
+  const arcs=r?circle(cx,cy,r).filter(s=>quadrantBit(s)&halfMasks[side]):[];
+  return {side,cx,cy,r,end:[u,v],segments:[...arcs,...line(x,y,u,v)]};
+}
+// Integer bounds of the cells touched by each half. An odd diameter reaches
+// the middle of the last row or column.
+function curveFrame(cx,cy,r,side){
+  const x=side==="right"?cx:Math.floor(cx-r),y=side==="down"?cy:Math.floor(cy-r);
+  const right=side==="left"?cx:Math.ceil(cx+r),bottom=side==="up"?cy:Math.ceil(cy+r);
+  return {x,y,w:right-x,h:bottom-y,cx,cy,r,side};
+}
+function sameBounds(a,b){return a.x===b.x&&a.y===b.y&&a.w===b.w&&a.h===b.h}
+function curveGroups(edges){
+  const rings=new Map(),groups=[];
+  for(const edge of edges.values()){
+    const [x,y,r,,n]=edge.s;
+    if(!n)continue;
+    const id=[x,y,r].join(",");
+    if(!rings.has(id))rings.set(id,{x,y,r,n,parts:[],mask:0});
+    const ring=rings.get(id);ring.parts.push(edge);ring.mask|=quadrantBit(edge.s);
+  }
+  for(const {x,y,r,n,parts,mask} of rings.values()){
+    const base=horizontal=>{
+      const coords=horizontal?[x-r,y,x+r,y]:[x,y-r,x,y+r];
+      return coords.every(Number.isInteger)&&line(...coords).every(s=>edges.has(s.join(",")));
+    };
+    const add=(side,arcs)=>{
+      if(arcs.length)groups.push({...curveFrame(x,y,r,side),arcs,complete:arcs.length===(side?n/2:n)});
+    };
+    // A shared diameter divides a full ring into two selectable halves.
+    const pair=base(true)?["up","down"]:base(false)?["left","right"]:null;
+    if(pair){
+      for(const side of pair)add(side,parts.filter(e=>quadrantBit(e.s)&halfMasks[side]));
+    }else{
+      const side=Object.keys(halfMasks).find(k=>halfMasks[k]===mask);
+      add(side,parts);
+    }
+  }
+  return groups;
+}
+function curveCenter(frame,side,diameter){
+  const r=diameter/2;
+  const cx=side==="left"?frame.x+frame.w:side==="right"?frame.x:frame.x+r;
+  const cy=side==="up"?frame.y+frame.h:side==="down"?frame.y:frame.y+r;
+  return {cx,cy,r};
 }
 
 let showLower=true,addingLevel=false,selection=null,showMarkup=true,repeatMark=null;
@@ -1270,7 +1372,7 @@ function eachCell(m,fn){
   for(let y=m.y;y<m.y+m.h;y++)for(let x=m.x;x<m.x+m.w;x++)if(covers(m,x,y))fn(keyOf(x,y),x,y);
 }
 // Intersect wall segments with the links between adjacent cell centres.
-// Doors and windows bound a room too. Sample arcs more finely than one cell.
+// Doors and windows bound a room too.
 function enclosed(start){
   const blocked=new Set(),stride=201;
   const block=(x,y,vertical)=>2*(y*stride+x)+vertical;
@@ -1278,16 +1380,27 @@ function enclosed(start){
     if(x===u)return;
     if(x>u){[x,u]=[u,x];[y,v]=[v,y]}
     for(let a=Math.ceil(x-.5);a+.5<u;a++){
-      const b=Math.round(y+(v-y)*(a+.5-x)/(u-x));
+      // A cell centred on a diagonal belongs to the upper side of that
+      // line. Use the same tie-break when intersecting in either direction.
+      const bias=vertical&&v>y?-1e-7:1e-7;
+      const b=Math.round(y+(v-y)*(a+.5-x)/(u-x)+bias);
       blocked.add(vertical?block(b,a,1):block(a,b,0));
     }
   }
-  for(const {s} of layer().edges.values()){
-    const parts=s.length===5?8:1;
-    for(let j=0;j<parts;j++){
-      const [x,y,u,v]=parts===1?s:[...pointAt(s,j/parts),...pointAt(s,(j+1)/parts)];
-      cross(x,y,u,v,false);cross(y,x,v,u,true);
+  // Exact intersections keep an odd-diameter semicircle closed where the
+  // apex touches a cell centre. Count centres on the curve as inside.
+  function arcCross(a,b,c,d,r,sign,vertical){
+    for(let i=Math.ceil(Math.min(a,b)-.5000001);i+.5<=Math.max(a,b)+1e-7;i++){
+      const j=Math.round(d+sign*(Math.sqrt(Math.max(0,r*r-(i+.5-c)**2))+1e-7));
+      blocked.add(vertical?block(j,i,1):block(i,j,0));
     }
+  }
+  for(const {s} of layer().edges.values()){
+    const [x,y,u,v]=endpoints(s);
+    if(s.length===4){cross(x,y,u,v,false);cross(y,x,v,u,true);continue}
+    const [cx,cy,r]=s;
+    arcCross(x,u,cx,cy,r,Math.sign(y+v-2*cy),false);
+    arcCross(y,v,cy,cx,r,Math.sign(x+u-2*cx),true);
   }
   const cells=new Set([keyOf(start.x,start.y)]);
   let open=false,x1=start.x,x2=x1,y1=start.y,y2=y1;
@@ -1323,6 +1436,7 @@ function syncMarkup(){
   const plan=!planning.includes(tool),brush=["free","surface","rub"].includes(tool);
   $("planTab").setAttribute("aria-pressed",plan);$("markTab").setAttribute("aria-pressed",!plan);
   $("markTools").hidden=plan;$("toolList").hidden=!plan;$("toolOptions").hidden=plan;
+  $("semiOptions").hidden=tool!=="semi";
   $("showMarks").setAttribute("aria-pressed",showMarkup);$("showMarks").innerHTML=icon(showMarkup?"eye":"off");
   $("materialTools").hidden=tool!=="surface";$("brushControls").hidden=!brush;
   $("brushSizeRow").hidden=brushMode!=="paint";
@@ -1492,7 +1606,7 @@ function handleAt(b,p){
 }
 function containsEdge(b,s){
   const [x,y,u,v,n]=s;
-  if(n)return inBox(b,x-u,y-u)&&inBox(b,x+u,y+u)&&(!b.mask||b.mask.has(keyOf(Math.floor(x),Math.floor(y))));
+  if(n)return false; // Select groups of arcs as a unit below.
   if(!inBox(b,x,y)||!inBox(b,u,v))return false;
   if(!b.mask)return true;
   const a=(x+u)/2,c=(y+v)/2;
@@ -1500,6 +1614,15 @@ function containsEdge(b,s){
 }
 function getSelection(b){
   const l=layer(),edges=new Map([...l.edges].filter(([,e])=>containsEdge(b,e.s)));
+  let shape=null;
+  for(const group of curveGroups(l.edges)){
+    const {x,y,w,h,cx,cy}=group;
+    if(!inBox(b,x,y)||!inBox(b,x+w,y+h))continue;
+    const i=clamp(Math.floor(cx),x,x+w-1),j=clamp(Math.floor(cy),y,y+h-1);
+    if(!inCells(b,i,j))continue;
+    for(const e of group.arcs)edges.set(e.s.join(","),e);
+    if(sameBounds(group,b))shape=group;
+  }
   const cells=new Set();
   eachCell(b,(k,x,y)=>{if(inCells(b,x,y))cells.add(k)});
   const marks=new Set(l.marks.filter(m=>{
@@ -1507,7 +1630,7 @@ function getSelection(b){
   }));
   const round=[...edges.values()].some(e=>e.s.length===5);
   if(!edges.size&&!marks.size&&![...cells].some(k=>l.free.has(k)||l.materials.has(k)))return null;
-  return {...b,edges,marks,cells,round};
+  return {...b,edges,marks,cells,round,shape};
 }
 function beginSelection(d,p){
   d.mode="selection";
@@ -1530,7 +1653,13 @@ function moveSelection(d,p){
     const [x,y]=d.anchor,dx=[1,2].includes(d.corner)?1:-1,dy=d.corner>1?1:-1;
     const maxW=dx>0?doc.cols-x:x,maxH=dy>0?doc.rows-y:y;
     let w=clamp((a-x)*dx,1,maxW),h=clamp((b-y)*dy,1,maxH);
-    if(s.round){
+    if(s.shape?.side){
+      const horizontal=across(s.shape.side);
+      const long=horizontal?w:h,short=horizontal?h:w,diam=s.shape.r*2;
+      const size=clamp(Math.abs(long-diam)>=Math.abs(short-Math.ceil(diam/2))*2?long:2*short,
+        1,horizontal?Math.min(maxW,2*maxH):Math.min(maxH,2*maxW));
+      w=horizontal?size:Math.ceil(size/2);h=horizontal?Math.ceil(size/2):size;
+    }else if(s.round){
       const factor=Math.min(maxW/s.w,maxH/s.h,Math.max(w/s.w,h/s.h));
       w=Math.max(1,Math.round(s.w*factor));h=Math.max(1,Math.round(s.h*factor));
     }
@@ -1551,16 +1680,25 @@ function transformSelection(s,b){
   const sx=b.w/s.w,sy=b.h/s.h;
   const X=x=>b.x+Math.round((x-s.x)*sx),Y=y=>b.y+Math.round((y-s.y)*sy);
   const moved=new Map(),circles=new Map();
+  let nextShape=null;
+  for(const group of curveGroups(s.edges)){
+    const {r,side}=group;
+    const bounds={x:X(group.x),y:Y(group.y),w:X(group.x+group.w)-X(group.x),h:Y(group.y+group.h)-Y(group.y)};
+    const horizontal=across(side);
+    let diam=side?(horizontal?bounds.w:bounds.h):Math.round(2*r*Math.min(sx,sy));
+    const maxD=side?(horizontal?Math.min(b.w,2*b.h):Math.min(b.h,2*b.w)):Math.min(b.w,b.h);
+    diam=clamp(diam,1,maxD);
+    const width=side&&!horizontal?Math.ceil(diam/2):diam,height=side&&horizontal?Math.ceil(diam/2):diam;
+    const frame={x:clamp(bounds.x,b.x,b.x+b.w-width),y:clamp(bounds.y,b.y,b.y+b.h-height),w:width,h:height};
+    const center=curveCenter(frame,side,diam);
+    if(s.shape&&sameBounds(s,group))nextShape={...frame,...center,side};
+    const circleParts=circle(center.cx,center.cy,center.r);
+    for(const edge of group.arcs)circles.set(edge.s,circleParts);
+  }
   for(const {s:segment,t} of runs(s.edges).sort((a,b)=>(a.t!=="wall")-(b.t!=="wall"))){
     const [x,y,u,v,n]=segment;
     if(n){
-      const id=[x,y,u].join(",");
-      if(!circles.has(id)){
-        const diam=Math.min(b.w,b.h,Math.max(1,Math.round(u*2*Math.min(sx,sy))));
-        const cx=clamp(X(x-u),b.x,b.x+b.w-diam)+diam/2,cy=clamp(Y(y-u),b.y,b.y+b.h-diam)+diam/2;
-        circles.set(id,circle(cx,cy,diam/2));
-      }
-      const seg=circles.get(id),i=Math.round(v*seg.length/n),j=Math.round((v+1)*seg.length/n);
+      const seg=circles.get(segment),i=Math.round(v*seg.length/n),j=Math.round((v+1)*seg.length/n);
       const parts=seg.slice(i,j);
       if(!parts.length&&t!=="wall")parts.push(seg[Math.floor((v+.5)*seg.length/n)]);
       paint(moved,parts,t);
@@ -1574,14 +1712,14 @@ function transformSelection(s,b){
     }
   }
   for(const {s:seg,t} of moved.values())paint(edges,[seg],t,t==="wall");
-  const mask=new Set(),roundRoom=s.round&&s.w===s.h&&[...s.edges.values()].some(({s:seg})=>seg.length===5&&seg[2]*2===s.w&&seg[0]-seg[2]===s.x&&seg[1]-seg[2]===s.y)&&s.mask;
+  const mask=new Set(),roundRoom=s.mask&&nextShape;
   const movedMarks=new Set();
   eachCell(b,(k,x,y)=>{
     const ox=s.x+Math.floor((x-b.x+.5)/sx),oy=s.y+Math.floor((y-b.y+.5)/sy);
     let src=keyOf(ox,oy);
-    if(roundRoom&&Math.hypot(x+.5-b.x-b.w/2,y+.5-b.y-b.h/2)>b.w/2)return;
+    if(roundRoom&&Math.hypot(x+.5-nextShape.cx,y+.5-nextShape.cy)>nextShape.r+1e-7)return;
     if(roundRoom&&!s.cells.has(src)){
-      const stepX=Math.sign(s.x+s.w/2-ox-.5),stepY=Math.sign(s.y+s.h/2-oy-.5);
+      const stepX=Math.sign(s.shape.cx-ox-.5),stepY=Math.sign(s.shape.cy-oy-.5);
       src=[keyOf(ox+stepX,oy),keyOf(ox,oy+stepY),keyOf(ox+stepX,oy+stepY)].find(k=>s.cells.has(k));
     }
     if(!s.cells.has(src))return;
@@ -1602,7 +1740,7 @@ function transformSelection(s,b){
     if(used[m.kind].has(k)||m.kind==="prop"&&free.has(k))conflict=true;
     used[m.kind].add(k);
   });
-  return {edges,free,materials,marks,mask,moved,movedMarks,conflict};
+  return {edges,free,materials,marks,mask,moved,movedMarks,conflict,nextShape};
 }
 function finishSelection(d){
   if(d.action==="box"){
@@ -1615,11 +1753,11 @@ function finishSelection(d){
     selection=getSelection(b);
     if(!selection)notify("В этой области нет целых стен или разметки.");
   }else if(d.changed){
-    const {mask,moved,movedMarks,conflict,...patch}=d.ghost;
+    const {mask,moved,movedMarks,conflict,nextShape,...patch}=d.ghost;
     if(conflict){notify("Метки накладываются друг на друга или объект закрывает проход. Выберите другое место или размер.");return}
-    const round=selection.round;
+    const round=selection.round,masked=!!selection.mask;
     editLayer(patch);
-    selection={...d.box,mask,cells:mask,marks:movedMarks,edges:moved,round};
+    selection={...d.box,mask:masked?mask:null,cells:mask,marks:movedMarks,edges:moved,round,shape:nextShape};
   }
   render();
 }
@@ -1648,23 +1786,19 @@ $("endSel").onclick=()=>{selection=null;render()};
 // Paint the two sides of a curved wall separately in cells crossed by it.
 // The saved material still belongs to the side containing the centre of the cell.
 function materialBorders(edges){
-  const arcs=new Map(),bounds=new Map();
-  for(const {s} of edges.values()){
-    if(s.length!==5)continue;
-    const key=s.slice(0,3).join(",");
-    if(!arcs.has(key))arcs.set(key,{s,count:0});
-    arcs.get(key).count++;
-  }
-  for(const {s:[a,b,r,,n],count} of arcs.values()){
-    if(count!==n)continue;
-    const inside=(x,y)=>Math.hypot(x+.5-a,y+.5-b)<r;
-    for(let y=b-r;y<b+r;y++)for(let x=a-r;x<a+r;x++){
+  const bounds=new Map();
+  for(const shape of curveGroups(edges)){
+    if(!shape.complete)continue;
+    const {cx:a,cy:b,r}=shape;
+    const inside=(x,y)=>Math.hypot(x+.5-a,y+.5-b)<=r+1e-7;
+    for(let y=shape.y;y<shape.y+shape.h;y++)for(let x=shape.x;x<shape.x+shape.w;x++){
       const dx=Math.abs(x+.5-a),dy=Math.abs(y+.5-b);
       if(Math.hypot(dx+.5,dy+.5)<=r||Math.hypot(Math.max(0,dx-.5),Math.max(0,dy-.5))>=r)continue;
       const k=keyOf(x,y),center=inside(x,y);
       let near=null,dist=Infinity;
       for(let i=x-1;i<=x+1;i++)for(let j=y-1;j<=y+1;j++){
         if(i<0||i>=doc.cols||j<0||j>=doc.rows||inside(i,j)===center)continue;
+        if(shape.side&&(across(shape.side)?j<shape.y||j>=shape.y+shape.h:i<shape.x||i>=shape.x+shape.w))continue;
         const d=Math.hypot(i-x,j-y)+Math.abs(Math.hypot(i+.5-a,j+.5-b)-r)*.1;
         if(d<dist){near=keyOf(i,j);dist=d}
       }
@@ -1673,17 +1807,68 @@ function materialBorders(edges){
   }
   return bounds;
 }
+// A sloping wall cuts through cells. Clip the paint on each side to the
+// actual wall, sampling the closest cell centre on that side of the line.
+function diagonalBorders(edges){
+  const cuts=new Map();
+  for(const {s} of edges.values()){
+    const [a,b,u,v]=s;
+    if(s.length!==4||a===u||b===v)continue;
+    const height=x=>b+(x-a)*(v-b)/(u-a);
+    const side=(x,y)=>(y-b)*(u-a)-(x-a)*(v-b);
+    for(let x=a;x<u;x++){
+      const y1=height(x),y2=height(x+1);
+      for(let y=Math.floor(Math.min(y1,y2));y<Math.ceil(Math.max(y1,y2));y++){
+        const k=keyOf(x,y);
+        if(!cuts.has(k))cuts.set(k,[]);
+        cuts.get(k).push(side);
+      }
+    }
+  }
+  return cuts;
+}
+function drawCutCell(c,data,k,cuts){
+  const x=k%200,y=Math.floor(k/200);
+  let pieces=[{points:[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],samples:[]}];
+  for(let j=Math.max(0,y-1);j<=Math.min(doc.rows-1,y+1);j++)
+    for(let i=Math.max(0,x-1);i<=Math.min(doc.cols-1,x+1);i++)
+      pieces[0].samples.push({i,j,d:(i-x)**2+(j-y)**2});
+  pieces[0].samples.sort((a,b)=>a.d-b.d);
+  for(const side of cuts){
+    const next=[];
+    for(const {points,samples} of pieces)for(const upper of [true,false]){
+      const candidates=samples.filter(({i,j})=>(side(i+.5,j+.5)<=0)===upper);
+      if(!candidates.length)continue;
+      const poly=[];
+      for(let i=0;i<points.length;i++){
+        const a=points[i],b=points[(i+1)%points.length],s=side(...a),t=side(...b);
+        if(upper?s<=0:s>=0)poly.push(a);
+        if(s*t<0)poly.push([a[0]+(b[0]-a[0])*s/(s-t),a[1]+(b[1]-a[1])*s/(s-t)]);
+      }
+      if(poly.length>=3)next.push({points:poly,samples:candidates});
+    }
+    pieces=next;
+  }
+  for(const {points,samples:[{i,j}]} of pieces){
+    const value=data.get(keyOf(i,j));
+    if(!value)continue;
+    c.beginPath();c.moveTo(...points[0]);
+    for(let q=1;q<points.length;q++)c.lineTo(...points[q]);
+    c.fillStyle=materialFor(value).color;c.fill();
+  }
+}
 function drawTerrain(c,l,stroke){
   const painting=stroke&&tool!=="free";
   if(!l.materials.size&&!painting)return;
   const data=painting?new Map(l.materials):l.materials;
   if(painting)for(const k of stroke.cells)stroke.erase?data.delete(k):data.set(k,material);
-  const bounds=materialBorders(l.edges);
+  const bounds=materialBorders(l.edges),cuts=diagonalBorders(l.edges);
   for(const [k,v] of data){
-    if(bounds.has(k))continue;
+    if(bounds.has(k)||cuts.has(k))continue;
     c.fillStyle=materialFor(v).color;
     c.fillRect(k%200,Math.floor(k/200),1.001,1.001);
   }
+  for(const [k,sides] of cuts)if(!bounds.has(k))drawCutCell(c,data,k,sides);
   for(const [k,{a,b,r,inner,outer}] of bounds){
     const x=k%200,y=Math.floor(k/200);
     for(const side of [outer,inner]){
@@ -1871,7 +2056,13 @@ function drawBoard(){
       const [x,y,r]=drag.preview[0];
       c.strokeStyle="#7862db";c.setLineDash([5,5]);c.strokeRect((x-r)*p,(y-r)*p,r*2*p,r*2*p);c.setLineDash([]);
     }
-    drawWalls(c,drag.preview.map(s=>({s,t:drag.type==="rect"||drag.type==="round"?"wall":drag.type})),p,.84,true);
+    if(drag.half?.r){
+      const {cx,cy}=drag.half;
+      c.beginPath();c.arc(cx*p,cy*p,3,0,TAU);c.fillStyle="#7862db";c.fill();
+    }
+    const room=isRoom(drag.type);
+    const visible=room?drag.preview.filter(s=>!f.edges.has(s.join(","))):drag.preview;
+    drawWalls(c,visible.map(s=>({s,t:room?"wall":drag.type})),p,.84,true);
   }else if(drag?.mode==="pull"&&drag.target){
     drawPull(c,drag,p);
   }else if(hover&&!aligning&&!space&&!hand&&["door","window","secret","erase"].includes(tool)){
@@ -1879,7 +2070,7 @@ function drawBoard(){
     if(hit)drawWalls(c,[{s:hit,t:tool}],p,.68,true);
   }
   c.restore();
-  if(hover&&(!drag||drag.mode==="draw")&&!aligning&&!space&&!hand&&["wall","rect","round"].includes(drag?.type||tool)){
+  if(hover&&(!drag||drag.mode==="draw")&&!aligning&&!space&&!hand&&["wall","rect","round","semi"].includes(drag?.type||tool)){
     const [x,y]=drag?.end||nodeOf(hover);
     c.beginPath();c.arc(left+x*p,top+y*p,4.5,0,TAU);c.fillStyle="#7660eb";c.fill();c.lineWidth=1.5;c.strokeStyle="white";c.stroke();
   }
@@ -1986,6 +2177,7 @@ function addStroke(d,p){
 }
 function moveStroke(p,shift){
   const d=drag;
+  d.pointer=p;
   const [x,y]=d.start;
   let [u,v]=nodeOf(p);
   let label="";
@@ -2002,8 +2194,24 @@ function moveStroke(p,shift){
     u=x+side*sx;v=y+side*sy;
     d.preview=side?circle((x+u)/2,(y+v)/2,side/2):[];
     label="Ø "+side;
+  }else if(d.type==="semi"){
+    const half=semicircle(x,y,u,v,shift);
+    d.preview=half.segments;d.half=half;
+    [u,v]=half.end;
+    if(half.r)label="Ø "+half.r*2+" · R "+half.r;
+    else if(dx||dy)label="Нет места для дуги";
   }else{
-    if(!shift){if(dx>=dy)v=y;else u=x}
+    if(d.type==="wall"){
+      if(shift){
+        const threshold=Math.SQRT2-1;
+        if(dy<=dx*threshold)v=y;
+        else if(dx<=dy*threshold)u=x;
+        else{
+          const size=Math.min(Math.round((dx+dy)/2),u>x?doc.cols-x:x,v>y?doc.rows-y:y);
+          u=x+Math.sign(u-x)*size;v=y+Math.sign(v-y)*size;
+        }
+      }
+    }else if(!shift){if(dx>=dy)v=y;else u=x}
     d.preview=line(x,y,u,v);
     if(!d.preview.length){
       const s=nearest(d.origin);
@@ -2077,7 +2285,7 @@ board.addEventListener("pointerup",e=>{
   }
   if(d.mode!=="draw"||!d.preview.length)return;
   const edges=new Map(layer().edges);
-  const room=d.type==="rect"||d.type==="round";
+  const room=isRoom(d.type);
   paint(edges,d.preview,room?"wall":d.type,room);
   if(d.preview.some(s=>edges.get(s.join(","))?.t!==layer().edges.get(s.join(","))?.t))editLayer({edges});
 });
@@ -2130,7 +2338,10 @@ window.addEventListener("keydown",e=>{
     e.target.blur();
   }
   if(e.code==="Escape"){release();selection=null;repeatMark=null;syncMarkup();aligning=false;hand=false;updateImageUI();render();return}
-  if(drag)return;
+  if(drag){
+    if(e.key==="Shift"&&drag.mode==="draw"&&!e.repeat){moveStroke(drag.pointer,true);render()}
+    return;
+  }
   if(mod){
     if(aligning&&e.code==="KeyZ"&&!e.shiftKey){
       e.preventDefault();$("revert").click();return;
@@ -2145,7 +2356,7 @@ window.addEventListener("keydown",e=>{
   if(selection&&e.code==="Delete")$("delSel").click();
   const hot=markKeys.indexOf(e.code.replace(/^Key/,""));
   if(hot>=0)selectTool(planning[hot]);
-  if(/^Digit[1-8]$/.test(e.code))selectTool(toolData[Number(e.code.at(-1))-1][0]);
+  if(/^Digit[1-9]$/.test(e.code))selectTool(toolData[Number(e.code.at(-1))-1][0]);
   if(aligning==="align"&&e.code.startsWith("Arrow")){
     e.preventDefault();const n=(e.shiftKey?10:1)/doc.px;
     if(!e.repeat)recordAdjustment(currentTransform());
@@ -2154,7 +2365,10 @@ window.addEventListener("keydown",e=>{
     updateImageUI();render();
   }
 });
-window.addEventListener("keyup",e=>{if(e.code==="Space"){space=false;render()}});
+window.addEventListener("keyup",e=>{
+  if(e.code==="Space"){space=false;render()}
+  if(e.key==="Shift"&&drag?.mode==="draw"){moveStroke(drag.pointer,false);render()}
+});
 window.addEventListener("blur",()=>{space=false;release();render()});
 
 function currentTransform(){
@@ -2313,7 +2527,7 @@ function makePrompt(){
   const f=layer();
   return "Создай игровую карту для виртуального стола по приложенному чертежу. Строгая ортографическая проекция, камера точно вертикально вниз, 90° к плоскости пола. Крыши сняты. Видны горизонтальные срезы стен. Исключи перспективу, наклон, изометрию, фасады и видимые боковые плоскости стен.\n\n"+
   "Сохрани весь кадр, поля и пропорции "+doc.cols+":"+doc.rows+" ("+dimensions()+"). Сетка "+doc.cols+" × "+doc.rows+" клеток, шаг "+doc.px+" px. Начало в левом верхнем углу. Чёрные линии задают оси стен, зелёные — дверные проёмы, фиолетовые — окна. "+($("inkGrid").checked?gridPrompt:"")+
-  "Сохрани точные положения, длины и толщину стен, форму кругов, ширину проходов и все проёмы. Не добавляй комнаты и не сдвигай их. Не обрезай края.\n\n"+
+  "Сохрани точные положения, длины и толщину стен, наклон диагоналей, форму кругов и полукругов, ширину проходов и все проёмы. Не достраивай дуги до полных окружностей. Не добавляй комнаты и не сдвигай их. Не обрезай края.\n\n"+
   "Цвета чертежа служат только для указания типа объекта. Полностью убери их с готовой карты. На месте каждого зелёного отрезка изобрази дверь из подходящего для локации материала. На месте каждого фиолетового отрезка изобрази окно с обычным бесцветным стеклом в тонкой раме. Без зелёной краски на дверях и фиолетовых стёкол. Не рисуй сетку, подписи, легенду, рамку, персонажей или жетоны. Декор не должен перекрывать двери и проходы.\n\n"+
   (doc.name==="Северный форт"?"Средневековая крепость из серого камня, трава и грунт снаружи.":doc.name==="Новый план"?"Подбери обстановку по назначению помещений.":"Локация «"+doc.name+"».")+
   (doc.levels.length>1?" Покажи только уровень «"+f.title+"».":"")+

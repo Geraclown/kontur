@@ -6,6 +6,15 @@
 #toolList,#markTools{display:flex;flex-direction:column;gap:2px}
 .tool{height:38px}
 #toolList .rule{margin:4px 8px}
+.tool[data-tool="semi"]{gap:8px}
+#semiOptions{margin:9px 4px 0}
+#semiSides{margin:0}
+#semiSides button{padding:0 4px;min-width:0;height:31px}
+#semiSides [data-side="auto"]{flex:1.5;font-size:12px}
+#semiSides [data-side="right"] svg{transform:rotate(90deg)}
+#semiSides [data-side="down"] svg{transform:rotate(180deg)}
+#semiSides [data-side="left"] svg{transform:rotate(-90deg)}
+#semiHelp{color:var(--sub);font-size:12px;margin:7px 2px 0}
 #toolOptions{margin:12px 6px 0}
 #toolOptions p,#exportLevel{font-size:12px;color:var(--sub);margin:9px 0 2px}
 #toolOptions p:empty,#exportLevel:empty{display:none}
@@ -135,7 +144,10 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   .levelGroup .icon{height:26px}
   .tools{padding:4px 3px}
   #toolList,#markTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
-  #toolList{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #toolList{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #semiOptions{margin:4px 6px 0}
+  #semiSides button{height:25px}
+  #semiHelp{margin:3px 0;font-size:11px;text-align:center}
   .tooltabs{margin:0 5px 3px;padding:2px}
   .tooltabs button{height:26px}
   .tool{height:42px;gap:2px;font-size:10px}

@@ -10,7 +10,7 @@ function eachCell(m,fn){
   for(let y=m.y;y<m.y+m.h;y++)for(let x=m.x;x<m.x+m.w;x++)if(covers(m,x,y))fn(keyOf(x,y),x,y);
 }
 // Intersect wall segments with the links between adjacent cell centres.
-// Doors and windows bound a room too. Sample arcs more finely than one cell.
+// Doors and windows bound a room too.
 function enclosed(start){
   const blocked=new Set(),stride=201;
   const block=(x,y,vertical)=>2*(y*stride+x)+vertical;
@@ -18,16 +18,27 @@ function enclosed(start){
     if(x===u)return;
     if(x>u){[x,u]=[u,x];[y,v]=[v,y]}
     for(let a=Math.ceil(x-.5);a+.5<u;a++){
-      const b=Math.round(y+(v-y)*(a+.5-x)/(u-x));
+      // A cell centred on a diagonal belongs to the upper side of that
+      // line. Use the same tie-break when intersecting in either direction.
+      const bias=vertical&&v>y?-1e-7:1e-7;
+      const b=Math.round(y+(v-y)*(a+.5-x)/(u-x)+bias);
       blocked.add(vertical?block(b,a,1):block(a,b,0));
     }
   }
-  for(const {s} of layer().edges.values()){
-    const parts=s.length===5?8:1;
-    for(let j=0;j<parts;j++){
-      const [x,y,u,v]=parts===1?s:[...pointAt(s,j/parts),...pointAt(s,(j+1)/parts)];
-      cross(x,y,u,v,false);cross(y,x,v,u,true);
+  // Exact intersections keep an odd-diameter semicircle closed where the
+  // apex touches a cell centre. Count centres on the curve as inside.
+  function arcCross(a,b,c,d,r,sign,vertical){
+    for(let i=Math.ceil(Math.min(a,b)-.5000001);i+.5<=Math.max(a,b)+1e-7;i++){
+      const j=Math.round(d+sign*(Math.sqrt(Math.max(0,r*r-(i+.5-c)**2))+1e-7));
+      blocked.add(vertical?block(j,i,1):block(i,j,0));
     }
+  }
+  for(const {s} of layer().edges.values()){
+    const [x,y,u,v]=endpoints(s);
+    if(s.length===4){cross(x,y,u,v,false);cross(y,x,v,u,true);continue}
+    const [cx,cy,r]=s;
+    arcCross(x,u,cx,cy,r,Math.sign(y+v-2*cy),false);
+    arcCross(y,v,cy,cx,r,Math.sign(x+u-2*cx),true);
   }
   const cells=new Set([keyOf(start.x,start.y)]);
   let open=false,x1=start.x,x2=x1,y1=start.y,y2=y1;
@@ -63,6 +74,7 @@ function syncMarkup(){
   const plan=!planning.includes(tool),brush=["free","surface","rub"].includes(tool);
   $("planTab").setAttribute("aria-pressed",plan);$("markTab").setAttribute("aria-pressed",!plan);
   $("markTools").hidden=plan;$("toolList").hidden=!plan;$("toolOptions").hidden=plan;
+  $("semiOptions").hidden=tool!=="semi";
   $("showMarks").setAttribute("aria-pressed",showMarkup);$("showMarks").innerHTML=icon(showMarkup?"eye":"off");
   $("materialTools").hidden=tool!=="surface";$("brushControls").hidden=!brush;
   $("brushSizeRow").hidden=brushMode!=="paint";

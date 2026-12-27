@@ -1,23 +1,19 @@
 // Paint the two sides of a curved wall separately in cells crossed by it.
 // The saved material still belongs to the side containing the centre of the cell.
 function materialBorders(edges){
-  const arcs=new Map(),bounds=new Map();
-  for(const {s} of edges.values()){
-    if(s.length!==5)continue;
-    const key=s.slice(0,3).join(",");
-    if(!arcs.has(key))arcs.set(key,{s,count:0});
-    arcs.get(key).count++;
-  }
-  for(const {s:[a,b,r,,n],count} of arcs.values()){
-    if(count!==n)continue;
-    const inside=(x,y)=>Math.hypot(x+.5-a,y+.5-b)<r;
-    for(let y=b-r;y<b+r;y++)for(let x=a-r;x<a+r;x++){
+  const bounds=new Map();
+  for(const shape of curveGroups(edges)){
+    if(!shape.complete)continue;
+    const {cx:a,cy:b,r}=shape;
+    const inside=(x,y)=>Math.hypot(x+.5-a,y+.5-b)<=r+1e-7;
+    for(let y=shape.y;y<shape.y+shape.h;y++)for(let x=shape.x;x<shape.x+shape.w;x++){
       const dx=Math.abs(x+.5-a),dy=Math.abs(y+.5-b);
       if(Math.hypot(dx+.5,dy+.5)<=r||Math.hypot(Math.max(0,dx-.5),Math.max(0,dy-.5))>=r)continue;
       const k=keyOf(x,y),center=inside(x,y);
       let near=null,dist=Infinity;
       for(let i=x-1;i<=x+1;i++)for(let j=y-1;j<=y+1;j++){
         if(i<0||i>=doc.cols||j<0||j>=doc.rows||inside(i,j)===center)continue;
+        if(shape.side&&(across(shape.side)?j<shape.y||j>=shape.y+shape.h:i<shape.x||i>=shape.x+shape.w))continue;
         const d=Math.hypot(i-x,j-y)+Math.abs(Math.hypot(i+.5-a,j+.5-b)-r)*.1;
         if(d<dist){near=keyOf(i,j);dist=d}
       }
@@ -26,17 +22,68 @@ function materialBorders(edges){
   }
   return bounds;
 }
+// A sloping wall cuts through cells. Clip the paint on each side to the
+// actual wall, sampling the closest cell centre on that side of the line.
+function diagonalBorders(edges){
+  const cuts=new Map();
+  for(const {s} of edges.values()){
+    const [a,b,u,v]=s;
+    if(s.length!==4||a===u||b===v)continue;
+    const height=x=>b+(x-a)*(v-b)/(u-a);
+    const side=(x,y)=>(y-b)*(u-a)-(x-a)*(v-b);
+    for(let x=a;x<u;x++){
+      const y1=height(x),y2=height(x+1);
+      for(let y=Math.floor(Math.min(y1,y2));y<Math.ceil(Math.max(y1,y2));y++){
+        const k=keyOf(x,y);
+        if(!cuts.has(k))cuts.set(k,[]);
+        cuts.get(k).push(side);
+      }
+    }
+  }
+  return cuts;
+}
+function drawCutCell(c,data,k,cuts){
+  const x=k%200,y=Math.floor(k/200);
+  let pieces=[{points:[[x,y],[x+1,y],[x+1,y+1],[x,y+1]],samples:[]}];
+  for(let j=Math.max(0,y-1);j<=Math.min(doc.rows-1,y+1);j++)
+    for(let i=Math.max(0,x-1);i<=Math.min(doc.cols-1,x+1);i++)
+      pieces[0].samples.push({i,j,d:(i-x)**2+(j-y)**2});
+  pieces[0].samples.sort((a,b)=>a.d-b.d);
+  for(const side of cuts){
+    const next=[];
+    for(const {points,samples} of pieces)for(const upper of [true,false]){
+      const candidates=samples.filter(({i,j})=>(side(i+.5,j+.5)<=0)===upper);
+      if(!candidates.length)continue;
+      const poly=[];
+      for(let i=0;i<points.length;i++){
+        const a=points[i],b=points[(i+1)%points.length],s=side(...a),t=side(...b);
+        if(upper?s<=0:s>=0)poly.push(a);
+        if(s*t<0)poly.push([a[0]+(b[0]-a[0])*s/(s-t),a[1]+(b[1]-a[1])*s/(s-t)]);
+      }
+      if(poly.length>=3)next.push({points:poly,samples:candidates});
+    }
+    pieces=next;
+  }
+  for(const {points,samples:[{i,j}]} of pieces){
+    const value=data.get(keyOf(i,j));
+    if(!value)continue;
+    c.beginPath();c.moveTo(...points[0]);
+    for(let q=1;q<points.length;q++)c.lineTo(...points[q]);
+    c.fillStyle=materialFor(value).color;c.fill();
+  }
+}
 function drawTerrain(c,l,stroke){
   const painting=stroke&&tool!=="free";
   if(!l.materials.size&&!painting)return;
   const data=painting?new Map(l.materials):l.materials;
   if(painting)for(const k of stroke.cells)stroke.erase?data.delete(k):data.set(k,material);
-  const bounds=materialBorders(l.edges);
+  const bounds=materialBorders(l.edges),cuts=diagonalBorders(l.edges);
   for(const [k,v] of data){
-    if(bounds.has(k))continue;
+    if(bounds.has(k)||cuts.has(k))continue;
     c.fillStyle=materialFor(v).color;
     c.fillRect(k%200,Math.floor(k/200),1.001,1.001);
   }
+  for(const [k,sides] of cuts)if(!bounds.has(k))drawCutCell(c,data,k,sides);
   for(const [k,{a,b,r,inner,outer}] of bounds){
     const x=k%200,y=Math.floor(k/200);
     for(const side of [outer,inner]){

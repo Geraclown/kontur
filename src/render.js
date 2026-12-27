@@ -99,7 +99,13 @@ function drawBoard(){
       const [x,y,r]=drag.preview[0];
       c.strokeStyle="#7862db";c.setLineDash([5,5]);c.strokeRect((x-r)*p,(y-r)*p,r*2*p,r*2*p);c.setLineDash([]);
     }
-    drawWalls(c,drag.preview.map(s=>({s,t:drag.type==="rect"||drag.type==="round"?"wall":drag.type})),p,.84,true);
+    if(drag.half?.r){
+      const {cx,cy}=drag.half;
+      c.beginPath();c.arc(cx*p,cy*p,3,0,TAU);c.fillStyle="#7862db";c.fill();
+    }
+    const room=isRoom(drag.type);
+    const visible=room?drag.preview.filter(s=>!f.edges.has(s.join(","))):drag.preview;
+    drawWalls(c,visible.map(s=>({s,t:room?"wall":drag.type})),p,.84,true);
   }else if(drag?.mode==="pull"&&drag.target){
     drawPull(c,drag,p);
   }else if(hover&&!aligning&&!space&&!hand&&["door","window","secret","erase"].includes(tool)){
@@ -107,7 +113,7 @@ function drawBoard(){
     if(hit)drawWalls(c,[{s:hit,t:tool}],p,.68,true);
   }
   c.restore();
-  if(hover&&(!drag||drag.mode==="draw")&&!aligning&&!space&&!hand&&["wall","rect","round"].includes(drag?.type||tool)){
+  if(hover&&(!drag||drag.mode==="draw")&&!aligning&&!space&&!hand&&["wall","rect","round","semi"].includes(drag?.type||tool)){
     const [x,y]=drag?.end||nodeOf(hover);
     c.beginPath();c.arc(left+x*p,top+y*p,4.5,0,TAU);c.fillStyle="#7660eb";c.fill();c.lineWidth=1.5;c.strokeStyle="white";c.stroke();
   }

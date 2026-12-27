@@ -4,7 +4,7 @@ const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const TAU=Math.PI*2;
 const colors={wall:"#000000",door:"#00b95a",window:"#9041ed",secret:"#e44169"};
 const toolData=[
-  ["wall","Стена","Потяните между узлами сетки · Shift для диагонали"],
+  ["wall","Стена","Соедините любые два узла сетки · Shift для направлений через 45°"],
   ["door","Дверь","Щёлкните по стене или протяните вдоль неё"],
   ["window","Окно","Щёлкните по стене или протяните вдоль неё"],
   ["rect","Комната","Потяните от одного угла комнаты к другому"],
@@ -12,6 +12,7 @@ const toolData=[
   ["erase","Ластик","Щёлкните по участку или проведите вдоль стены"],
   ["secret","Тайная дверь","Поставьте дверь на стену · На PNG она скрыта"],
   ["select","Выделить","Щёлкните в комнате или обведите область · Тяните за углы для изменения размера"],
+  ["semi","Полукруглая","Протяните прямую стену и сместите курсор в сторону дуги · Shift отражает дугу"],
   ["room","Номер комнаты","Щёлкните внутри помещения · Повторите номер для одинаковых комнат"],
   ["prop","Объект","Протяните область в клетках и опишите объект"],
   ["free","Свободно","Красьте клетки без препятствий · ПКМ стирает только проходы"],
@@ -40,6 +41,7 @@ const symbols={
   window:"M4 4h16v16H4zM12 4v16M4 12h16M2 20h20",
   rect:"M3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4zM7 5h10M7 19h10M5 7v10M19 7v10",
   round:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM10 12h4m-2-2v4",
+  semi:"M2 17a10 10 0 0 1 20 0ZM12 17v-3m0-3V9",
   erase:"m3 12 9-9q1-1 2 0l7 7q1 1 0 2l-9 9H9l-6-6q-1.5-1.5 0-3Zm4-4 10 10M11 21h10",
   eye:"M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
   off:"M3 3l18 18M9 5.5a9 9 0 0 1 3-.5c6.5 0 10 7 10 7a14 14 0 0 1-3 4M5 7.5Q3 9 1.5 12S6 19 12 19q2 0 4-1M10 10a3 3 0 0 0 4 4",
@@ -59,7 +61,8 @@ const symbols={
 symbols.rub=symbols.erase;
 const icon=name=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+symbols[name]+'"/></svg>';
 document.querySelectorAll("[data-icon]").forEach(el=>el.outerHTML=icon(el.dataset.icon));
-const architecture=["wall","door","window","secret","rect","round","select","erase"];
+const architecture=["wall","door","window","secret","rect","round","semi","select","erase"];
+const isRoom=t=>["rect","round","semi"].includes(t);
 const planning=["room","prop","free","surface","light","note","rub"];
 const markKeys=["N","P","B","M","L","J","E"];
 const noteIcons={book:"Книга",chest:"Сундук",trap:"Ловушка",skull:"Опасность","mystery-man":"Персонаж",castle:"Место"};
@@ -72,11 +75,12 @@ for(const type of [...architecture,...planning]){
   if(["rect","select"].includes(type))list.insertAdjacentHTML("beforeend",'<div class="rule"></div>');
   const button=document.createElement("button");
   button.className="tool";button.dataset.tool=type;
-  const txt=type==="round"?"Круглая комната":title;
-  const hot=i<8?i+1:markKeys[i-8];
+  const curved=type==="round"||type==="semi";
+  const txt=curved?title+" комната":title;
+  const hot=i<architecture.length?i+1:markKeys[i-architecture.length];
   button.title=txt+" ("+hot+")";button.setAttribute("aria-label",txt);
   const dot=colors[type]?'<span class="swatch '+type+'" style="background:'+colors[type]+'"></span>':"";
-  const desc=type==="round"?'<span class="moreTitle"> комната</span>':"";
+  const desc=curved?'<span class="moreTitle"> комната</span>':"";
   button.innerHTML=icon(type)+'<span>'+title+desc+'</span><span class="grow"></span>'+dot+'<kbd>'+hot+'</kbd>';
   button.onclick=()=>selectTool(type);
   list.append(button);
@@ -97,14 +101,18 @@ function circle(x,y,r){
   return Array.from({length:n},(_,i)=>[x,y,r,i,n]);
 }
 function pointAt([x,y,r,i,n],fraction){
+  // Quadrants land exactly on the same nodes as the straight sides.
+  const quadrant=4*(i+fraction)/n;
+  if(Number.isInteger(quadrant))return [x+r*[1,0,-1,0][quadrant%4],y+r*[0,1,0,-1][quadrant%4]];
   const a=TAU*(i+fraction)/n;
   return [x+r*Math.cos(a),y+r*Math.sin(a)];
 }
 function endpoints(s){return s.length===4?s:[...pointAt(s,0),...pointAt(s,1)]}
 function fits(s,w,h){
   const [a,b,c,d,n]=s;
-  return n ? a>=c&&b>=c&&a+c<=w&&b+c<=h :
-    Math.min(a,b,c,d)>=0&&Math.max(a,c)<=w&&Math.max(b,d)<=h;
+  // Each arc stays within one quadrant. Its bounding box is set by its endpoints.
+  if(n)return fits(endpoints(s),w,h);
+  return Math.min(a,b,c,d)>=0&&Math.max(a,c)<=w&&Math.max(b,d)<=h;
 }
 function paint(map,segments,type,keep=false){
   for(const s of segments){
@@ -205,8 +213,10 @@ function decode(str){
       const [x,y,u,v,n]=s;
       if(s.length===4){
         if(!s.every(Number.isInteger)||gcd(Math.abs(x-u),Math.abs(y-v))!==1)throw Error("line");
-      }else if(s.length!==5||!valid(n,8,640)||!valid(v,0,n-1)||u<.5||
-        !Number.isInteger(u*2)||!Number.isInteger(x-u)||!Number.isInteger(y-u)||
+      }else if(s.length!==5||!valid(n,8,640)||!valid(v,0,n-1)||u<.5||u>100||
+        !Number.isInteger(u*2)||!Number.isInteger(x*2)||!Number.isInteger(y*2)||
+        !(Number.isInteger(x-u)&&Number.isInteger(y)||Number.isInteger(x)&&Number.isInteger(y-u)||
+          Number.isInteger(x-u)&&Number.isInteger(y-u))||
         n!==4*Math.max(2,Math.round(TAU*u/4)))throw Error("circle");
       paint(out.edges,[s],t);
     }

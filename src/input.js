@@ -57,6 +57,7 @@ function addStroke(d,p){
 }
 function moveStroke(p,shift){
   const d=drag;
+  d.pointer=p;
   const [x,y]=d.start;
   let [u,v]=nodeOf(p);
   let label="";
@@ -73,8 +74,24 @@ function moveStroke(p,shift){
     u=x+side*sx;v=y+side*sy;
     d.preview=side?circle((x+u)/2,(y+v)/2,side/2):[];
     label="Ø "+side;
+  }else if(d.type==="semi"){
+    const half=semicircle(x,y,u,v,shift);
+    d.preview=half.segments;d.half=half;
+    [u,v]=half.end;
+    if(half.r)label="Ø "+half.r*2+" · R "+half.r;
+    else if(dx||dy)label="Нет места для дуги";
   }else{
-    if(!shift){if(dx>=dy)v=y;else u=x}
+    if(d.type==="wall"){
+      if(shift){
+        const threshold=Math.SQRT2-1;
+        if(dy<=dx*threshold)v=y;
+        else if(dx<=dy*threshold)u=x;
+        else{
+          const size=Math.min(Math.round((dx+dy)/2),u>x?doc.cols-x:x,v>y?doc.rows-y:y);
+          u=x+Math.sign(u-x)*size;v=y+Math.sign(v-y)*size;
+        }
+      }
+    }else if(!shift){if(dx>=dy)v=y;else u=x}
     d.preview=line(x,y,u,v);
     if(!d.preview.length){
       const s=nearest(d.origin);
@@ -148,7 +165,7 @@ board.addEventListener("pointerup",e=>{
   }
   if(d.mode!=="draw"||!d.preview.length)return;
   const edges=new Map(layer().edges);
-  const room=d.type==="rect"||d.type==="round";
+  const room=isRoom(d.type);
   paint(edges,d.preview,room?"wall":d.type,room);
   if(d.preview.some(s=>edges.get(s.join(","))?.t!==layer().edges.get(s.join(","))?.t))editLayer({edges});
 });
@@ -201,7 +218,10 @@ window.addEventListener("keydown",e=>{
     e.target.blur();
   }
   if(e.code==="Escape"){release();selection=null;repeatMark=null;syncMarkup();aligning=false;hand=false;updateImageUI();render();return}
-  if(drag)return;
+  if(drag){
+    if(e.key==="Shift"&&drag.mode==="draw"&&!e.repeat){moveStroke(drag.pointer,true);render()}
+    return;
+  }
   if(mod){
     if(aligning&&e.code==="KeyZ"&&!e.shiftKey){
       e.preventDefault();$("revert").click();return;
@@ -216,7 +236,7 @@ window.addEventListener("keydown",e=>{
   if(selection&&e.code==="Delete")$("delSel").click();
   const hot=markKeys.indexOf(e.code.replace(/^Key/,""));
   if(hot>=0)selectTool(planning[hot]);
-  if(/^Digit[1-8]$/.test(e.code))selectTool(toolData[Number(e.code.at(-1))-1][0]);
+  if(/^Digit[1-9]$/.test(e.code))selectTool(toolData[Number(e.code.at(-1))-1][0]);
   if(aligning==="align"&&e.code.startsWith("Arrow")){
     e.preventDefault();const n=(e.shiftKey?10:1)/doc.px;
     if(!e.repeat)recordAdjustment(currentTransform());
@@ -225,5 +245,8 @@ window.addEventListener("keydown",e=>{
     updateImageUI();render();
   }
 });
-window.addEventListener("keyup",e=>{if(e.code==="Space"){space=false;render()}});
+window.addEventListener("keyup",e=>{
+  if(e.code==="Space"){space=false;render()}
+  if(e.key==="Shift"&&drag?.mode==="draw"){moveStroke(drag.pointer,false);render()}
+});
 window.addEventListener("blur",()=>{space=false;release();render()});

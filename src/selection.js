@@ -7,7 +7,7 @@ function handleAt(b,p){
 }
 function containsEdge(b,s){
   const [x,y,u,v,n]=s;
-  if(n)return inBox(b,x-u,y-u)&&inBox(b,x+u,y+u)&&(!b.mask||b.mask.has(keyOf(Math.floor(x),Math.floor(y))));
+  if(n)return false; // Select groups of arcs as a unit below.
   if(!inBox(b,x,y)||!inBox(b,u,v))return false;
   if(!b.mask)return true;
   const a=(x+u)/2,c=(y+v)/2;
@@ -15,6 +15,15 @@ function containsEdge(b,s){
 }
 function getSelection(b){
   const l=layer(),edges=new Map([...l.edges].filter(([,e])=>containsEdge(b,e.s)));
+  let shape=null;
+  for(const group of curveGroups(l.edges)){
+    const {x,y,w,h,cx,cy}=group;
+    if(!inBox(b,x,y)||!inBox(b,x+w,y+h))continue;
+    const i=clamp(Math.floor(cx),x,x+w-1),j=clamp(Math.floor(cy),y,y+h-1);
+    if(!inCells(b,i,j))continue;
+    for(const e of group.arcs)edges.set(e.s.join(","),e);
+    if(sameBounds(group,b))shape=group;
+  }
   const cells=new Set();
   eachCell(b,(k,x,y)=>{if(inCells(b,x,y))cells.add(k)});
   const marks=new Set(l.marks.filter(m=>{
@@ -22,7 +31,7 @@ function getSelection(b){
   }));
   const round=[...edges.values()].some(e=>e.s.length===5);
   if(!edges.size&&!marks.size&&![...cells].some(k=>l.free.has(k)||l.materials.has(k)))return null;
-  return {...b,edges,marks,cells,round};
+  return {...b,edges,marks,cells,round,shape};
 }
 function beginSelection(d,p){
   d.mode="selection";
@@ -45,7 +54,13 @@ function moveSelection(d,p){
     const [x,y]=d.anchor,dx=[1,2].includes(d.corner)?1:-1,dy=d.corner>1?1:-1;
     const maxW=dx>0?doc.cols-x:x,maxH=dy>0?doc.rows-y:y;
     let w=clamp((a-x)*dx,1,maxW),h=clamp((b-y)*dy,1,maxH);
-    if(s.round){
+    if(s.shape?.side){
+      const horizontal=across(s.shape.side);
+      const long=horizontal?w:h,short=horizontal?h:w,diam=s.shape.r*2;
+      const size=clamp(Math.abs(long-diam)>=Math.abs(short-Math.ceil(diam/2))*2?long:2*short,
+        1,horizontal?Math.min(maxW,2*maxH):Math.min(maxH,2*maxW));
+      w=horizontal?size:Math.ceil(size/2);h=horizontal?Math.ceil(size/2):size;
+    }else if(s.round){
       const factor=Math.min(maxW/s.w,maxH/s.h,Math.max(w/s.w,h/s.h));
       w=Math.max(1,Math.round(s.w*factor));h=Math.max(1,Math.round(s.h*factor));
     }
@@ -66,16 +81,25 @@ function transformSelection(s,b){
   const sx=b.w/s.w,sy=b.h/s.h;
   const X=x=>b.x+Math.round((x-s.x)*sx),Y=y=>b.y+Math.round((y-s.y)*sy);
   const moved=new Map(),circles=new Map();
+  let nextShape=null;
+  for(const group of curveGroups(s.edges)){
+    const {r,side}=group;
+    const bounds={x:X(group.x),y:Y(group.y),w:X(group.x+group.w)-X(group.x),h:Y(group.y+group.h)-Y(group.y)};
+    const horizontal=across(side);
+    let diam=side?(horizontal?bounds.w:bounds.h):Math.round(2*r*Math.min(sx,sy));
+    const maxD=side?(horizontal?Math.min(b.w,2*b.h):Math.min(b.h,2*b.w)):Math.min(b.w,b.h);
+    diam=clamp(diam,1,maxD);
+    const width=side&&!horizontal?Math.ceil(diam/2):diam,height=side&&horizontal?Math.ceil(diam/2):diam;
+    const frame={x:clamp(bounds.x,b.x,b.x+b.w-width),y:clamp(bounds.y,b.y,b.y+b.h-height),w:width,h:height};
+    const center=curveCenter(frame,side,diam);
+    if(s.shape&&sameBounds(s,group))nextShape={...frame,...center,side};
+    const circleParts=circle(center.cx,center.cy,center.r);
+    for(const edge of group.arcs)circles.set(edge.s,circleParts);
+  }
   for(const {s:segment,t} of runs(s.edges).sort((a,b)=>(a.t!=="wall")-(b.t!=="wall"))){
     const [x,y,u,v,n]=segment;
     if(n){
-      const id=[x,y,u].join(",");
-      if(!circles.has(id)){
-        const diam=Math.min(b.w,b.h,Math.max(1,Math.round(u*2*Math.min(sx,sy))));
-        const cx=clamp(X(x-u),b.x,b.x+b.w-diam)+diam/2,cy=clamp(Y(y-u),b.y,b.y+b.h-diam)+diam/2;
-        circles.set(id,circle(cx,cy,diam/2));
-      }
-      const seg=circles.get(id),i=Math.round(v*seg.length/n),j=Math.round((v+1)*seg.length/n);
+      const seg=circles.get(segment),i=Math.round(v*seg.length/n),j=Math.round((v+1)*seg.length/n);
       const parts=seg.slice(i,j);
       if(!parts.length&&t!=="wall")parts.push(seg[Math.floor((v+.5)*seg.length/n)]);
       paint(moved,parts,t);
@@ -89,14 +113,14 @@ function transformSelection(s,b){
     }
   }
   for(const {s:seg,t} of moved.values())paint(edges,[seg],t,t==="wall");
-  const mask=new Set(),roundRoom=s.round&&s.w===s.h&&[...s.edges.values()].some(({s:seg})=>seg.length===5&&seg[2]*2===s.w&&seg[0]-seg[2]===s.x&&seg[1]-seg[2]===s.y)&&s.mask;
+  const mask=new Set(),roundRoom=s.mask&&nextShape;
   const movedMarks=new Set();
   eachCell(b,(k,x,y)=>{
     const ox=s.x+Math.floor((x-b.x+.5)/sx),oy=s.y+Math.floor((y-b.y+.5)/sy);
     let src=keyOf(ox,oy);
-    if(roundRoom&&Math.hypot(x+.5-b.x-b.w/2,y+.5-b.y-b.h/2)>b.w/2)return;
+    if(roundRoom&&Math.hypot(x+.5-nextShape.cx,y+.5-nextShape.cy)>nextShape.r+1e-7)return;
     if(roundRoom&&!s.cells.has(src)){
-      const stepX=Math.sign(s.x+s.w/2-ox-.5),stepY=Math.sign(s.y+s.h/2-oy-.5);
+      const stepX=Math.sign(s.shape.cx-ox-.5),stepY=Math.sign(s.shape.cy-oy-.5);
       src=[keyOf(ox+stepX,oy),keyOf(ox,oy+stepY),keyOf(ox+stepX,oy+stepY)].find(k=>s.cells.has(k));
     }
     if(!s.cells.has(src))return;
@@ -117,7 +141,7 @@ function transformSelection(s,b){
     if(used[m.kind].has(k)||m.kind==="prop"&&free.has(k))conflict=true;
     used[m.kind].add(k);
   });
-  return {edges,free,materials,marks,mask,moved,movedMarks,conflict};
+  return {edges,free,materials,marks,mask,moved,movedMarks,conflict,nextShape};
 }
 function finishSelection(d){
   if(d.action==="box"){
@@ -130,11 +154,11 @@ function finishSelection(d){
     selection=getSelection(b);
     if(!selection)notify("В этой области нет целых стен или разметки.");
   }else if(d.changed){
-    const {mask,moved,movedMarks,conflict,...patch}=d.ghost;
+    const {mask,moved,movedMarks,conflict,nextShape,...patch}=d.ghost;
     if(conflict){notify("Метки накладываются друг на друга или объект закрывает проход. Выберите другое место или размер.");return}
-    const round=selection.round;
+    const round=selection.round,masked=!!selection.mask;
     editLayer(patch);
-    selection={...d.box,mask,cells:mask,marks:movedMarks,edges:moved,round};
+    selection={...d.box,mask:masked?mask:null,cells:mask,marks:movedMarks,edges:moved,round,shape:nextShape};
   }
   render();
 }

@@ -122,6 +122,25 @@ async function check(browser){
   assert.doesNotMatch(macro,/Тайник|держит ключ/);
   assert.match(macro,/JournalEntry\.create/);
   assert.match(macro,/createEmbeddedDocuments\("Note"/);
+  await page.keyboard.press("Escape");
+  await click("new");await click("accept");
+  await draw(2,9,7,12);
+  assert.ok((await plan()).walls.some(w=>w.c.join()==="200,900,700,1200"));
+  await tool("door");await draw(6.5,1);
+  await page.keyboard.press("9");await page.click('[data-side="down"]');
+  await draw(3,1,10,1);
+  const half=await snapshot();
+  assert.ok(half.levels[0].edges.some(e=>e.join()==="door,6,1,7,1"));
+  assert.equal(half.levels[0].edges.filter(e=>e.length===6).length,10);
+  await page.reload();assert.deepEqual(await snapshot(),half);
+  await tool("select");await draw(6.5,2.5);
+  assert.deepEqual(await page.evaluate(()=>[selection.w,selection.h,selection.shape.side]),[7,4,"down"]);
+  await draw(6.5,2.5,7.5,3.5);
+  assert.ok((await plan()).walls.some(w=>w.door===1&&w.c.join()==="700,200,800,200"));
+  await page.keyboard.press("Escape");await tool("semi");await draw(13,6,19,5);
+  assert.ok(await page.evaluate(()=>curveGroups(layer().edges).some(g=>g.side==="up"&&g.complete)));
+  await tool("rect");await draw(15,10,21,16);await tool("wall");await draw(15,10,21,16);
+  assert.deepEqual(await page.evaluate(()=>[enclosed({x:16,y:14}).cells.size,enclosed({x:19,y:11}).cells.size]),[15,21]);
   assert.deepEqual(errors,[]);
 }
 (async()=>{
