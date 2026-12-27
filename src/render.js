@@ -21,16 +21,16 @@ function gridLayer(c,p,alpha=1,output=false){
   for(let j=1;j<doc.rows;j++){const y=pos(j*p);c.moveTo(0,y);c.lineTo(w,y)}
   c.stroke();c.restore();
 }
-function drawWalls(c,edges,p,alpha=1,preview=false){
+function drawWalls(c,edges,p,alpha=1,preview=false,hideSecret=false){
   c.save();c.scale(p,p);c.globalAlpha=alpha;
-  for(const t of ["wall","door","window","erase"]){
+  for(const t of ["wall","door","window","secret","erase"]){
     c.beginPath();c.lineWidth=Math.max(1/p,t==="wall"?.176:.255);
     c.lineCap=t==="wall"?"square":"butt";
     c.strokeStyle=preview&&t==="wall"?"#6150d3":t==="erase"?"#fd4b52":colors[t];
     for(const edge of edges.values()){
-      if(edge.t!==t)continue;
+      if((hideSecret&&edge.t==="secret"?"wall":edge.t)!==t)continue;
       const s=edge.s;
-      if(s.length===5&&t!=="door"){
+      if(s.length===5&&t!=="door"&&t!=="secret"){
         const [x,y,r,i,n]=s;
         c.moveTo(...pointAt(s,0));c.arc(x,y,r,TAU*i/n,TAU*(i+1)/n);
       }else{
@@ -85,11 +85,15 @@ function drawBoard(){
   c.beginPath();c.rect(0,0,width,height);c.clip();
   if(underlay)drawImage(c,p,underlay);
   const alpha=underlay?opacity:1;
+  const f=drag?.ghost||layer();
+  if(showMarkup)drawCells(c,f,p,alpha,true);
+  if(showLower&&doc.active)drawWalls(c,doc.levels[doc.active-1].edges,p,.16*alpha);
   if(gridVisible)gridLayer(c,p,alpha);
   if(underlay&&alpha>0){
     c.save();c.shadowColor="white";c.shadowBlur=3;
-    drawWalls(c,doc.edges,p,alpha);c.restore();
-  }else drawWalls(c,doc.edges,p,alpha);
+    drawWalls(c,f.edges,p,alpha);c.restore();
+  }else drawWalls(c,f.edges,p,alpha);
+  if(showMarkup)drawMarks(c,f,p,alpha,true);
   if(drag?.mode==="draw"){
     if(drag.type==="round"&&drag.preview.length){
       const [x,y,r]=drag.preview[0];
@@ -98,7 +102,7 @@ function drawBoard(){
     drawWalls(c,drag.preview.map(s=>({s,t:drag.type==="rect"||drag.type==="round"?"wall":drag.type})),p,.84,true);
   }else if(drag?.mode==="pull"&&drag.target){
     drawPull(c,drag,p);
-  }else if(hover&&!aligning&&!space&&!hand&&["door","window","erase"].includes(tool)){
+  }else if(hover&&!aligning&&!space&&!hand&&["door","window","secret","erase"].includes(tool)){
     const hit=nearest(hover)|| (tool!=="erase"?closestSide(hover):null);
     if(hit)drawWalls(c,[{s:hit,t:tool}],p,.68,true);
   }
@@ -107,12 +111,18 @@ function drawBoard(){
     const [x,y]=drag?.end||nodeOf(hover);
     c.beginPath();c.arc(left+x*p,top+y*p,4.5,0,TAU);c.fillStyle="#7660eb";c.fill();c.lineWidth=1.5;c.strokeStyle="white";c.stroke();
   }
+  drawSelection(c,p);
   $("coords").textContent=hover?"X "+Math.min(doc.cols,Math.floor(hover.x)+1)+"   Y "+Math.min(doc.rows,Math.floor(hover.y)+1):"X —   Y —";
   $("zoom").textContent=Math.round(view.zoom*100)+"%";
   $("minus").disabled=view.zoom<=.4;$("plus").disabled=view.zoom>=32;
   const pan=space||hand||drag?.mode==="pan";
   board.style.cursor=pan?(drag?"grabbing":"grab"):aligning==="align"?"move":"crosshair";
-  $("hint").textContent=pan?"Перетащите лист":aligning==="pull"?"Потяните угол фона к узлу · Alt без привязки":aligning?"Перетащите фон · Стрелки для сдвига на 1 px":toolData.find(t=>t[0]===tool)[2];
+  if(!pan&&!aligning&&selection){
+    const corner=handleAt(selection,hover);
+    if(corner>=0)board.style.cursor=corner%2?"nesw-resize":"nwse-resize";
+    else if(hover&&inBox(selection,hover.x,hover.y))board.style.cursor="move";
+  }
+  $("hint").textContent=pan?"Перетащите лист":aligning==="pull"?"Потяните угол фона к узлу · Alt без привязки":aligning?"Перетащите фон · Стрелки для сдвига на 1 px":markHint()||toolData.find(t=>t[0]===tool)[2];
 }
 function outputCanvas(kind,target){
   const preview=!!target;
@@ -125,8 +135,10 @@ function outputCanvas(kind,target){
   g.fillStyle="#fff";g.fillRect(0,0,w,h);
   if(kind==="map")drawImage(g,p,underlay);
   else{
+    if($("inkMarks").checked)drawCells(g,layer(),p);
     if($("inkGrid").checked)gridLayer(g,p,1,true);
-    drawWalls(g,doc.edges,p);
+    drawWalls(g,layer().edges,p,1,false,true);
+    if($("inkMarks").checked)drawMarks(g,layer(),p);
   }
   return c;
 }

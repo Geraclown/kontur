@@ -2,16 +2,32 @@
 const $=id=>document.getElementById(id);
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const TAU=Math.PI*2;
-const colors={wall:"#000000",door:"#00b95a",window:"#9041ed"};
+const colors={wall:"#000000",door:"#00b95a",window:"#9041ed",secret:"#e44169"};
 const toolData=[
   ["wall","Стена","Потяните между узлами сетки · Shift для диагонали"],
   ["door","Дверь","Щёлкните по стене или протяните вдоль неё"],
   ["window","Окно","Щёлкните по стене или протяните вдоль неё"],
   ["rect","Комната","Потяните от одного угла комнаты к другому"],
   ["round","Круглая","Потяните от угла до угла квадрата вокруг комнаты"],
-  ["erase","Ластик","Щёлкните по участку или проведите вдоль стены"]
+  ["erase","Ластик","Щёлкните по участку или проведите вдоль стены"],
+  ["secret","Тайная дверь","Поставьте дверь на стену · На PNG она скрыта"],
+  ["select","Выделить","Щёлкните в комнате или обведите область · Тяните за углы для изменения размера"],
+  ["room","Номер комнаты","Щёлкните внутри помещения · Повторите номер для одинаковых комнат"],
+  ["prop","Объект","Протяните область в клетках и опишите объект"],
+  ["free","Свободно","Красьте клетки без препятствий · ПКМ стирает только проходы"],
+  ["surface","Материал","Выберите материал и покрасьте клетки · ПКМ стирает покрытие"],
+  ["light","Источник света","Щёлкните на плане, чтобы разместить источник света"],
+  ["rub","Ластик","Стирает разметку, сохраняя стены. Чтобы стереть один слой, используйте ПКМ его инструментом"]
 ];
 const symbols={
+  layers:"M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
+  select:"M3 8V3h5m8 0h5v5M3 16v5h5m13-5v5h-5M8 12h8m-4-4v8",
+  secret:"M5 21V4h14v17M2 21h20M10 11a2 2 0 1 1 4 0q0 1.2-2 2v2m0 2v.1",
+  room:"M5 8h16M3 16h16M10 3 6 21M18 3l-4 18",
+  prop:"M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l9 5",
+  free:"M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M7 12l3 3 7-7",
+  surface:"M3 14l9-9 7 7-8 8H8zM6 2l8 8M6 11h12M20 15q-4 6 0 6t0-6z",
+  light:"M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM9 20h6M11 23h2",
   hand:"M8 12V4.7a1.5 1.5 0 1 1 3 0V11m0-6V3a1.5 1.5 0 1 1 3 0v8m0-6a1.5 1.5 0 1 1 3 0v7m0-4a1.5 1.5 0 1 1 3 0v6.5c0 4.5-2.8 7.5-7 7.5-3.4 0-5-1.6-6.5-4L3 12.5q-.5-1.3.8-2 1-.6 2 .4L8 14v-3",
   plus:"M12 5v14M5 12h14",minus:"M5 12h14",x:"M6 6l12 12M18 6 6 18",
   folder:"M3 17V5a1 1 0 0 1 1-1h5l2 3h8a1 1 0 0 1 1 1v2M3 19l2.8-8h16L19 20H4q-1 0-1-1Z",
@@ -38,19 +54,25 @@ const symbols={
   move:"M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3M9 19l3 3 3-3M19 9l3 3-3 3",
   reset:"M3 11a9 9 0 1 1 2 7M3 4v7h7"
 };
+symbols.rub=symbols.erase;
 const icon=name=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+symbols[name]+'"/></svg>';
 document.querySelectorAll("[data-icon]").forEach(el=>el.outerHTML=icon(el.dataset.icon));
-for(const [i,[type,title]] of toolData.entries()){
-  if(i===3||i===5)$("toolList").insertAdjacentHTML("beforeend",'<div class="rule"></div>');
+const architecture=["wall","door","window","secret","rect","round","select","erase"];
+const planning=["room","prop","free","surface","light","rub"];
+for(const type of [...architecture,...planning]){
+  const i=toolData.findIndex(t=>t[0]===type),title=toolData[i][1];
+  const list=$(planning.includes(type)?"markTools":"toolList");
+  if(["rect","select"].includes(type))list.insertAdjacentHTML("beforeend",'<div class="rule"></div>');
   const button=document.createElement("button");
   button.className="tool";button.dataset.tool=type;
   const txt=type==="round"?"Круглая комната":title;
-  button.title=txt+" ("+(i+1)+")";button.setAttribute("aria-label",txt);
+  const hot=i<8?i+1:["N","P","B","M","L","E"][i-8];
+  button.title=txt+" ("+hot+")";button.setAttribute("aria-label",txt);
   const dot=colors[type]?'<span class="swatch '+type+'" style="background:'+colors[type]+'"></span>':"";
   const desc=type==="round"?'<span class="moreTitle"> комната</span>':"";
-  button.innerHTML=icon(type)+'<span>'+title+desc+'</span><span class="grow"></span>'+dot+'<kbd>'+(i+1)+'</kbd>';
+  button.innerHTML=icon(type)+'<span>'+title+desc+'</span><span class="grow"></span>'+dot+'<kbd>'+hot+'</kbd>';
   button.onclick=()=>selectTool(type);
-  $("toolList").append(button);
+  list.append(button);
 }
 
 // One straight edge per lattice interval. Arc = [cx, cy, radius, index, count].
@@ -84,9 +106,19 @@ function paint(map,segments,type,keep=false){
     else if(!keep||!map.has(key))map.set(key,{s,t:type});
   }
 }
-const blank=(cols=32,rows=20,px=100)=>({name:"Новый план",cols,rows,px,distance:5,units:"ft",edges:new Map()});
+function emptyLayer(title="Этаж 1"){
+  return {title,height:4,edges:new Map(),marks:[],free:new Set(),materials:new Map(),photo:{}};
+}
+const blank=(cols=32,rows=20,px=100)=>({name:"Новый план",cols,rows,px,distance:5,units:"ft",active:0,levels:[emptyLayer()]});
+function layer(d=doc){return d.levels[d.active]}
+function editLayer(changes){
+  const levels=doc.levels.slice();
+  levels[doc.active]={...layer(),...changes};
+  commit({...doc,levels});
+}
+function hasArt(l){return l.edges.size||l.marks.length||l.free.size||l.materials.size}
 function demo(){
-  const d=blank(),m=d.edges;
+  const d=blank(),m=layer(d).edges;
   d.name="Северный форт";
   const l=(...v)=>paint(m,line(...v),"wall");
   const chain=(...p)=>{for(let i=2;i<p.length;i+=2)l(p[i-2],p[i-1],p[i],p[i+1])};
@@ -113,29 +145,85 @@ function demo(){
   win(9,17,10,17);win(22,17,23,17);
   return d;
 }
+function annotatedDemo(){
+  const d=demo(),ground=layer(d),upper=emptyLayer("Этаж 2 · Башни");
+  d.levels.push(upper);
+  const mark=(kind,num,x,y,text,extra={})=>({kind,num,x,y,w:1,h:1,text,...extra});
+  for(const x of [5,27]){
+    ground.marks.push(mark("room",1,x-1,4,"Круглая башня с винтовой лестницей в центре на второй этаж"));
+    upper.marks.push(mark("room",1,x-1,4,"Дозорная башня с открытой винтовой лестницей вниз в центре"));
+    const ring=circle(x,5,3);
+    paint(upper.edges,ring,"wall");
+    paint(upper.edges,[ring[0],ring[5],ring[10],ring[15]],"window");
+    for(let i=x-3;i<x+3;i++)for(let j=2;j<8;j++){
+      if(Math.hypot(i+.5-x,j+.5-5)>=3)continue;
+      ground.materials.set(j*200+i,"stone");upper.materials.set(j*200+i,"wood");
+    }
+  }
+  ground.marks.push(mark("room",2,15,4,"Оружейная с двумя окнами. Вдоль боковых стен стойки с копьями и щитами"),
+    mark("room",3,4,14,"Потайной склад с сундуками"),mark("room",4,27,14,"Караульная с лавками у стен"),
+    mark("prop",1,12,8,"Каменный алтарь со свечами",{w:2,h:2}),
+    mark("prop",2,18,8,"Завал из обломков кладки",{w:2,h:2,oval:true}));
+  paint(ground.edges,line(7,14,7,15),"secret");
+  for(let x=12;x<20;x++)for(let y=2;y<7;y++)ground.materials.set(y*200+x,"wood");
+  for(let y=6;y<18;y++)for(const x of [15,16])ground.free.add(y*200+x);
+  for(let x=10;x<=21;x++)ground.free.add(11*200+x);
+  for(const [i,x] of [14,17].entries()){
+    ground.marks.push(mark("light",i+1,x,6,"Подвесная масляная лампа",{color:"#ffb961",radius:4,game:true}));
+    upper.marks.push(mark("light",i+1,i?28:3,5,"Кристалл в бронзовой оправе",{color:"#7bc7ff",radius:3,game:true}));
+  }
+  return d;
+}
 function encode(d){
-  return JSON.stringify({...d,format:"kontur-1",edges:Array.from(d.edges.values(),({s,t})=>[t,...s])});
+  const levels=d.levels.map(({title,height,edges,marks,free,materials})=>({
+    title,height,edges:Array.from(edges.values(),({s,t})=>[t,...s]),marks,free:[...free],materials:[...materials]
+  }));
+  return JSON.stringify({...d,format:"kontur-2",levels});
 }
 function decode(str){
   const data=JSON.parse(str),{cols,rows,px,distance,units,name}=data;
   const valid=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
-  if(data.format!=="kontur-1"||!valid(cols,2,200)||!valid(rows,2,200)||!valid(px,20,500)||
-    !Array.isArray(data.edges)||data.edges.length>100000||typeof name!=="string"||
-    !Number.isFinite(distance)||distance<=0||typeof units!=="string")throw Error("format");
-  const out={...blank(cols,rows,px),name:name.slice(0,48),distance,units:units.slice(0,16)};
-  for(const [t,...s] of data.edges){
-    if(!Object.hasOwn(colors,t)||!s.every(Number.isFinite)||!fits(s,cols,rows))throw Error("bounds");
-    const [x,y,u,v,n]=s;
-    if(s.length===4){
-      if(!s.every(Number.isInteger)||gcd(Math.abs(x-u),Math.abs(y-v))!==1)throw Error("line");
-    }else if(s.length!==5||!valid(n,8,640)||!valid(v,0,n-1)||u<.5||
-      !Number.isInteger(u*2)||!Number.isInteger(x-u)||!Number.isInteger(y-u)||
-      n!==4*Math.max(2,Math.round(TAU*u/4)))throw Error("circle");
-    paint(out.edges,[s],t);
-  }
-  return out;
+  if(!["kontur-1","kontur-2"].includes(data.format)||!valid(cols,2,200)||!valid(rows,2,200)||!valid(px,20,500)||
+    typeof name!=="string"||!Number.isFinite(distance)||distance<=0||typeof units!=="string")throw Error("format");
+  const src=data.format==="kontur-1"?[{title:"Этаж 1",height:4,edges:data.edges,marks:[],free:[],materials:[]}]:data.levels;
+  if(!Array.isArray(src)||!valid(src.length,1,100))throw Error("levels");
+  const levels=src.map(l=>{
+    if(typeof l.title!=="string"||!l.title.trim()||!valid(l.height,1,200)||!Array.isArray(l.edges)||l.edges.length>100000||
+       !Array.isArray(l.marks)||!Array.isArray(l.free)||!Array.isArray(l.materials))throw Error("level");
+    const out={...emptyLayer(l.title.slice(0,50)),height:l.height};
+    for(const [t,...s] of l.edges){
+      if(!Object.hasOwn(colors,t)||!s.every(Number.isFinite)||!fits(s,cols,rows))throw Error("bounds");
+      const [x,y,u,v,n]=s;
+      if(s.length===4){
+        if(!s.every(Number.isInteger)||gcd(Math.abs(x-u),Math.abs(y-v))!==1)throw Error("line");
+      }else if(s.length!==5||!valid(n,8,640)||!valid(v,0,n-1)||u<.5||
+        !Number.isInteger(u*2)||!Number.isInteger(x-u)||!Number.isInteger(y-u)||
+        n!==4*Math.max(2,Math.round(TAU*u/4)))throw Error("circle");
+      paint(out.edges,[s],t);
+    }
+    const cellOK=k=>valid(k,0,39999)&&k%200<cols&&Math.floor(k/200)<rows;
+    for(const k of l.free){if(!cellOK(k))throw Error("free");out.free.add(k)}
+    for(const [k,v] of l.materials){
+      if(!cellOK(k)||!Object.hasOwn(palette,v))throw Error("material");
+      out.materials.set(k,v);
+    }
+    for(const m of l.marks){
+      if(!["room","prop","light"].includes(m.kind)||!valid(m.x,0,cols-1)||!valid(m.y,0,rows-1)||
+        !valid(m.w,1,cols-m.x)||!valid(m.h,1,rows-m.y)||!valid(m.num,1,9999)||
+        typeof m.text!=="string"||m.text.length>600||!m.text.trim()||
+        (m.kind==="light"&&(!/^#[0-9a-f]{6}$/i.test(m.color)||!valid(m.radius,1,100))))throw Error("mark");
+      out.marks.push({...m});
+    }
+    return out;
+  });
+  return {cols,rows,px,name:name.slice(0,48),distance,units:units.slice(0,16),levels,active:valid(data.active,0,levels.length-1)?data.active:0};
 }
 const storageKey="kontur-plan-v1";
+const palette={
+  stone:["Камень","#bfc4ce"],wood:["Дерево","#d6a16b"],sand:["Песок","#f4d986"],
+  grass:["Трава","#a2cf84"],water:["Вода","#779cee"],lava:["Лава","#f98264"],
+  dirt:["Земля","#ab8170"],ice:["Лёд","#b7e9f1"],tile:["Плитка","#eeadbd"]
+};
 let doc;
 try{doc=decode(localStorage.getItem(storageKey))}catch{doc=demo()}
 let historyBack=[],historyNext=[],toastTimer;
@@ -160,7 +248,8 @@ function sync(){
   for(const k of ["cols","rows","px","name","units","distance"])$(k).value=doc[k];
   $("dimensions").textContent=dimensions();
   $("cells").textContent=doc.cols+" × "+doc.rows+" клеток";
-  $("clear").disabled=!doc.edges.size;
+  $("clear").disabled=!hasArt(layer());
+  syncLevels();syncMarkup();
   $("undo").disabled=!historyBack.length;
   $("redo").disabled=!historyNext.length;
   $("name").style.width=CSS.supports("field-sizing","content")?"":Math.min(340,doc.name.length*9+20)+"px";
@@ -169,7 +258,7 @@ function sync(){
 }
 function commit(next,reset=false){
   historyBack.push(doc);if(historyBack.length>80)historyBack.shift();
-  historyNext=[];doc=next;hover=null;
+  historyNext=[];doc=next;hover=null;selection=null;
   if(reset)view={zoom:1,dx:0,dy:0};
   remember();sync();
 }
@@ -177,7 +266,7 @@ function stepHistory(from,to){
   if(!from.length||drag)return;
   to.push(doc);const next=from.pop();
   if(next.cols!==doc.cols||next.rows!==doc.rows)view={zoom:1,dx:0,dy:0};
-  doc=next;hover=null;remember();sync();
+  doc=next;hover=null;selection=null;remember();sync();
 }
 function newPlan(next){
   underlay=null;aligning=false;selectTool("wall");
@@ -185,7 +274,9 @@ function newPlan(next){
 }
 function selectTool(t){
   if(drag)return;
-  tool=t;aligning=false;hover=null;hand=false;
+  tool=t;aligning=false;hover=null;hand=false;selection=null;repeatMark=null;
+  if(planning.includes(t))showMarkup=true;
+  syncMarkup();
   updateImageUI();render();
 }
 function syncGrid(){
@@ -201,8 +292,15 @@ function changeGrid(k){
   if(v===doc[k])return;
   const next={...doc,[k]:v};
   if(k==="px"){commit(next);return}
-  next.edges=new Map([...doc.edges].filter(([,e])=>fits(e.s,next.cols,next.rows)));
-  if(next.edges.size!==doc.edges.size){
-    ask("Уменьшить лист?","За новыми границами останется часть плана. Эти участки и обрезанные круги будут удалены. Действие можно отменить.","Уменьшить",()=>commit(next,true));
-  }else commit(next,true);
+  let clipped=false;
+  next.levels=doc.levels.map(l=>{
+    const edges=new Map([...l.edges].filter(([,e])=>fits(e.s,next.cols,next.rows)));
+    const fitsCell=k=>k%200<next.cols&&Math.floor(k/200)<next.rows;
+    const marks=l.marks.filter(m=>m.x+m.w<=next.cols&&m.y+m.h<=next.rows);
+    const free=new Set([...l.free].filter(fitsCell)),materials=new Map([...l.materials].filter(([k])=>fitsCell(k)));
+    if(edges.size<l.edges.size||marks.length<l.marks.length||free.size<l.free.size||materials.size<l.materials.size)clipped=true;
+    return {...l,edges,marks,free,materials};
+  });
+  if(clipped)ask("Уменьшить лист?","За новыми границами останутся стены или разметка. Они будут удалены на всех этажах. Действие можно отменить.","Уменьшить",()=>commit(next,true));
+  else commit(next,true);
 }

@@ -1,0 +1,161 @@
+const inBox=(b,x,y)=>x>=b.x&&y>=b.y&&x<=b.x+b.w&&y<=b.y+b.h;
+const inCells=(b,x,y)=>covers(b,x,y)&&(!b.mask||b.mask.has(keyOf(x,y)));
+const corners=b=>[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]];
+function handleAt(b,p){
+  if(!b||!p)return -1;
+  return corners(b).findIndex(([x,y])=>Math.hypot(p.x-x,p.y-y)*layout.cell<=10);
+}
+function containsEdge(b,s){
+  const [x,y,u,v,n]=s;
+  if(n)return inBox(b,x-u,y-u)&&inBox(b,x+u,y+u)&&(!b.mask||b.mask.has(keyOf(Math.floor(x),Math.floor(y))));
+  if(!inBox(b,x,y)||!inBox(b,u,v))return false;
+  if(!b.mask)return true;
+  const a=(x+u)/2,c=(y+v)/2;
+  return [Math.floor(a),Math.ceil(a)-1].some(i=>[Math.floor(c),Math.ceil(c)-1].some(j=>inCells(b,i,j)));
+}
+function getSelection(b){
+  const l=layer(),edges=new Map([...l.edges].filter(([,e])=>containsEdge(b,e.s)));
+  const cells=new Set();
+  eachCell(b,(k,x,y)=>{if(inCells(b,x,y))cells.add(k)});
+  const marks=new Set(l.marks.filter(m=>{
+    let ok=true;eachCell(m,k=>{if(!cells.has(k))ok=false});return ok;
+  }));
+  const round=[...edges.values()].some(e=>e.s.length===5);
+  if(!edges.size&&!marks.size&&![...cells].some(k=>l.free.has(k)||l.materials.has(k)))return null;
+  return {...b,edges,marks,cells,round};
+}
+function beginSelection(d,p){
+  d.mode="selection";
+  const corner=handleAt(selection,p);
+  if(corner!==-1){d.action="resize";d.anchor=corners(selection)[(corner+2)%4];d.corner=corner}
+  else if(selection&&inBox(selection,p.x,p.y))d.action="move";
+  else {selection=null;d.action="box"}
+  moveSelection(d,p);
+}
+function moveSelection(d,p){
+  const [a,b]=nodeOf(p),s=selection;
+  if(d.action==="box"){
+    const [x,y]=d.start;
+    d.box={x:Math.min(x,a),y:Math.min(y,b),w:Math.abs(a-x),h:Math.abs(b-y)};
+    return;
+  }
+  if(d.action==="move"){
+    d.box={x:clamp(s.x+Math.round(p.x-d.origin.x),0,doc.cols-s.w),y:clamp(s.y+Math.round(p.y-d.origin.y),0,doc.rows-s.h),w:s.w,h:s.h};
+  }else{
+    const [x,y]=d.anchor,dx=[1,2].includes(d.corner)?1:-1,dy=d.corner>1?1:-1;
+    const maxW=dx>0?doc.cols-x:x,maxH=dy>0?doc.rows-y:y;
+    let w=clamp((a-x)*dx,1,maxW),h=clamp((b-y)*dy,1,maxH);
+    if(s.round){
+      const factor=Math.min(maxW/s.w,maxH/s.h,Math.max(w/s.w,h/s.h));
+      w=Math.max(1,Math.round(s.w*factor));h=Math.max(1,Math.round(s.h*factor));
+    }
+    d.box={x:dx>0?x:x-w,y:dy>0?y:y-h,w,h};
+  }
+  const k=[d.box.x,d.box.y,d.box.w,d.box.h].join(",");
+  if(k!==d.key){
+    d.key=k;d.changed=k!==[s.x,s.y,s.w,s.h].join(",");
+    d.ghost=d.changed?transformSelection(s,d.box):null;
+  }
+}
+function transformSelection(s,b){
+  const l=layer(),edges=new Map(l.edges),free=new Set(l.free),materials=new Map(l.materials);
+  const marks=l.marks.filter(m=>!s.marks.has(m));
+  for(const k of s.edges.keys())edges.delete(k);
+  for(const k of s.cells){free.delete(k);materials.delete(k)}
+  if(!b)return {edges,free,materials,marks};
+  const sx=b.w/s.w,sy=b.h/s.h;
+  const X=x=>b.x+Math.round((x-s.x)*sx),Y=y=>b.y+Math.round((y-s.y)*sy);
+  const moved=new Map(),circles=new Map();
+  for(const {s:segment,t} of runs(s.edges).sort((a,b)=>(a.t!=="wall")-(b.t!=="wall"))){
+    const [x,y,u,v,n]=segment;
+    if(n){
+      const id=[x,y,u].join(",");
+      if(!circles.has(id)){
+        const diam=Math.min(b.w,b.h,Math.max(1,Math.round(u*2*Math.min(sx,sy))));
+        const cx=clamp(X(x-u),b.x,b.x+b.w-diam)+diam/2,cy=clamp(Y(y-u),b.y,b.y+b.h-diam)+diam/2;
+        circles.set(id,circle(cx,cy,diam/2));
+      }
+      const seg=circles.get(id),i=Math.round(v*seg.length/n),j=Math.round((v+1)*seg.length/n);
+      const parts=seg.slice(i,j);
+      if(!parts.length&&t!=="wall")parts.push(seg[Math.floor((v+.5)*seg.length/n)]);
+      paint(moved,parts,t);
+    }else{
+      let a=X(x),c=Y(y),z=X(u),f=Y(v);
+      if(t!=="wall"&&z===a&&c===f){
+        if(x!==u)z+=a===b.x+b.w?-1:1;
+        else f+=c===b.y+b.h?-1:1;
+      }
+      paint(moved,line(a,c,z,f),t);
+    }
+  }
+  for(const {s:seg,t} of moved.values())paint(edges,[seg],t,t==="wall");
+  const mask=new Set(),roundRoom=s.round&&s.w===s.h&&[...s.edges.values()].some(({s:seg})=>seg.length===5&&seg[2]*2===s.w&&seg[0]-seg[2]===s.x&&seg[1]-seg[2]===s.y)&&s.mask;
+  const movedMarks=new Set();
+  eachCell(b,(k,x,y)=>{
+    const ox=s.x+Math.floor((x-b.x+.5)/sx),oy=s.y+Math.floor((y-b.y+.5)/sy);
+    let src=keyOf(ox,oy);
+    if(roundRoom&&Math.hypot(x+.5-b.x-b.w/2,y+.5-b.y-b.h/2)>b.w/2)return;
+    if(roundRoom&&!s.cells.has(src)){
+      const stepX=Math.sign(s.x+s.w/2-ox-.5),stepY=Math.sign(s.y+s.h/2-oy-.5);
+      src=[keyOf(ox+stepX,oy),keyOf(ox,oy+stepY),keyOf(ox+stepX,oy+stepY)].find(k=>s.cells.has(k));
+    }
+    if(!s.cells.has(src))return;
+    mask.add(k);
+    if(l.free.has(src))free.add(k);
+    if(l.materials.has(src))materials.set(k,l.materials.get(src));
+  });
+  for(const m of s.marks){
+    const point=m.kind!=="prop";
+    const x=clamp(point?Math.floor(b.x+(m.x-s.x+.5)*sx):X(m.x),b.x,b.x+b.w-1);
+    const y=clamp(point?Math.floor(b.y+(m.y-s.y+.5)*sy):Y(m.y),b.y,b.y+b.h-1);
+    const next={...m,x,y,w:point?1:Math.max(1,X(m.x+m.w)-x),h:point?1:Math.max(1,Y(m.y+m.h)-y)};
+    movedMarks.add(next);marks.push(next);
+  }
+  const used={prop:new Set(),light:new Set(),room:new Set()};
+  let conflict=false;
+  for(const m of marks)eachCell(m,k=>{
+    if(used[m.kind].has(k)||m.kind==="prop"&&free.has(k))conflict=true;
+    used[m.kind].add(k);
+  });
+  return {edges,free,materials,marks,mask,moved,movedMarks,conflict};
+}
+function finishSelection(d){
+  if(d.action==="box"){
+    let b=d.box;
+    if(!b.w||!b.h){
+      const region=enclosed(cellAt(d.origin));
+      if(region.open){notify("Обведите нужную область рамкой или щёлкните внутри замкнутой комнаты.");return}
+      b={...region.box,mask:region.cells};
+    }
+    selection=getSelection(b);
+    if(!selection)notify("В этой области нет целых стен или разметки.");
+  }else if(d.changed){
+    const {mask,moved,movedMarks,conflict,...patch}=d.ghost;
+    if(conflict){notify("Метки накладываются друг на друга или объект закрывает проход. Выберите другое место или размер.");return}
+    const round=selection.round;
+    editLayer(patch);
+    selection={...d.box,mask,cells:mask,marks:movedMarks,edges:moved,round};
+  }
+  render();
+}
+function drawSelection(c,p){
+  const b=drag?.mode==="selection"?drag.box:selection;
+  const bar=$("selActions");
+  bar.hidden=!b||!!drag||!!aligning||hand;
+  if(!b||aligning)return;
+  c.save();c.translate(layout.left,layout.top);
+  c.fillStyle="#7057ff1e";c.fillRect(b.x*p,b.y*p,b.w*p,b.h*p);
+  c.lineWidth=3;c.strokeStyle="#fff";c.strokeRect(b.x*p,b.y*p,b.w*p,b.h*p);
+  c.lineWidth=2;c.strokeStyle="#6641d9";c.setLineDash([7,4]);c.strokeRect(b.x*p,b.y*p,b.w*p,b.h*p);
+  c.setLineDash([]);c.fillStyle="white";
+  for(const [x,y] of corners(b)){c.fillRect(x*p-5,y*p-5,10,10);c.strokeRect(x*p-5,y*p-5,10,10)}
+  c.restore();
+  if(!bar.hidden){
+    $("selSize").textContent=b.w+" × "+b.h;
+    bar.style.left=clamp(layout.left+(b.x+b.w/2)*p-bar.offsetWidth/2,2,layout.w-bar.offsetWidth-2)+"px";
+    const y=layout.top+b.y*p-46;
+    bar.style.top=clamp(y<0?layout.top+(b.y+b.h)*p+12:y,2,layout.h-37)+"px";
+  }
+}
+$("delSel").onclick=()=>{if(selection)editLayer(transformSelection(selection,null))};
+$("endSel").onclick=()=>{selection=null;render()};

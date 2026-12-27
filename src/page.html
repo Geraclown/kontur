@@ -30,8 +30,23 @@
 <main>
   <aside>
     <section class="tools">
-      <h2>Инструменты</h2>
+      <div class="tabs tooltabs"><button id="planTab" aria-pressed="true">Чертёж</button><button id="markTab" aria-pressed="false">Разметка</button></div>
       <div id="toolList"></div>
+      <div id="markTools" hidden></div>
+      <div id="toolOptions" hidden>
+        <div id="brushControls" hidden>
+          <div id="materials" hidden></div>
+          <div class="tabs" id="brushMode"><button data-brush="paint">Кисть</button><button data-brush="box">Зона</button><button data-brush="fill">Залить</button></div>
+          <label class="row" id="brushSizeRow">Кисть <input id="brushSize" type="range" min="1" max="7" step="2" value="1"><span id="brushLabel">1 × 1</span></label>
+          <p id="brushHint"></p>
+        </div>
+        <div id="objectMode" class="tabs" hidden><button id="squareProp">Прямоуг.</button><button id="roundProp">Овал</button></div>
+        <div id="presets" hidden>
+          <div class="row"><h2>Повторить</h2><button class="link" id="stopRepeat">Сбросить</button></div>
+          <div id="presetList"></div>
+        </div>
+        <p id="optionsHint"></p>
+      </div>
     </section>
     <section class="grid">
       <div class="row"><h2>Сетка</h2><div class="grow"></div>
@@ -79,7 +94,16 @@
         <button class="icon" id="redo" title="Повторить (Ctrl+Y)" aria-label="Повторить"><i data-icon="redo"></i></button>
         <span class="sep"></span>
         <button class="icon" id="hand" title="Перемещать лист (пробел)" aria-label="Перемещать лист" aria-pressed="false"><i data-icon="hand"></i></button>
+        <button class="icon" id="showMarks" title="Показать или скрыть разметку" aria-label="Разметка на плане" aria-pressed="true"><i data-icon="eye"></i></button>
         <button class="icon" id="clear" title="Очистить план" aria-label="Очистить план"><i data-icon="trash"></i></button>
+      </div>
+      <div class="grow"></div>
+      <div class="group levelGroup">
+        <button class="icon" id="editLevel" title="Настроить этаж" aria-label="Настроить этаж"><i data-icon="layers"></i></button>
+        <select id="level" aria-label="Текущий этаж"></select>
+        <button id="lower" class="icon" title="Показать план нижнего этажа" aria-label="Нижний этаж" aria-pressed="true" hidden><i data-icon="eye"></i></button>
+        <span class="sep"></span>
+        <button class="icon" id="addLevel" title="Добавить этаж" aria-label="Добавить этаж"><i data-icon="plus"></i></button>
       </div>
       <div class="grow"></div>
       <div class="group">
@@ -93,6 +117,7 @@
     <div id="stage">
       <canvas id="board" aria-label="План. Перетаскивайте указатель между узлами сетки."></canvas>
       <div id="measure" hidden></div>
+      <div id="selActions" hidden><span id="selSize"></span><button id="delSel" title="Удалить выделение" aria-label="Удалить выделение" class="icon"><i data-icon="trash"></i></button><button class="icon" id="endSel" title="Снять выделение" aria-label="Снять выделение"><i data-icon="x"></i></button></div>
     </div>
     <footer>
       <span id="cursor"><i data-icon="cursor"></i><span id="hint"></span></span>
@@ -103,12 +128,36 @@
     </footer>
   </div>
 </main>
+<dialog id="levelBox">
+  <form id="levelForm">
+    <div class="dialogHeader"><h1 id="levelHeading">Этаж</h1><button type="button" class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+    <div class="fields"><label>Название<input id="levelTitle" maxlength="50" required></label><label>Высота в клетках<input id="levelHeight" type="number" min="1" max="200" required value="4"></label></div>
+    <label id="duplicateRow" class="tick"><input type="checkbox" id="duplicateLevel">Скопировать стены и разметку текущего этажа</label>
+    <p id="levelNote"></p>
+    <div class="row end"><button class="danger" type="button" id="deleteLevel">Удалить этаж</button><span class="grow"></span><button class="primary" id="applyLevel" type="submit">Сохранить</button></div>
+  </form>
+</dialog>
+<dialog id="markBox">
+  <form id="markForm">
+    <div class="dialogHeader"><h1 id="markTitle"></h1><button type="button" class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+    <label id="numberRow">Номер помещения<input id="roomNum" required type="number" min="1" max="9999" step="1"></label>
+    <label>Описание для генератора<textarea id="markText" maxlength="600" required></textarea></label>
+    <div id="lightControls" hidden>
+      <div class="fields"><label>Цвет света<input type="color" id="lightColor" value="#ffb961"></label><label>Радиус в клетках<input id="lightRadius" required type="number" min="1" max="100" value="4"></label></div>
+      <label class="tick"><input id="gameLight" type="checkbox" checked>Добавить игровой свет в Foundry</label>
+    </div>
+    <p id="markHelp"></p>
+    <div class="row end"><button type="button" class="icon danger" id="deleteMark" title="Удалить метку" aria-label="Удалить метку"><i data-icon="trash"></i></button><span class="grow"></span><button type="button" class="outline" id="duplicateMark">Повторить</button><button class="primary" id="applyMark" type="submit">Сохранить</button></div>
+  </form>
+</dialog>
 <dialog id="exportBox">
   <div class="dialogHeader"><h1>Экспорт</h1><button class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
   <div class="tabs"><button id="pngTab" aria-pressed="true">Для нейросети</button><button id="sceneTab" aria-pressed="false">Foundry VTT</button></div>
   <div id="pngPanel">
     <div class="preview"><canvas id="preview"></canvas></div>
     <div class="row checkrow"><label><input id="inkGrid" type="checkbox">Сетка на PNG</label><span class="grow"></span><span id="pngSize"></span></div>
+    <label class="tick" id="inkMarksRow"><input type="checkbox" id="inkMarks" checked>Добавить разметку в PNG и промпт</label>
+    <div id="exportLevel"></div>
     <div class="row"><b>Промпт для генерации</b><div class="grow"></div><button id="copy"><i data-icon="copy"></i>Копировать</button></div>
     <textarea id="prompt" rows="5" aria-label="Промпт для генерации"></textarea>
     <p>Приложите PNG к промпту и опишите обстановку. После генерации проверьте расположение стен через «Сверить с картой».</p>
@@ -120,12 +169,12 @@
       <label>Дистанция на клетку<input type="number" id="distance" min="0.01" step="any" value="5"></label>
       <label>Единицы<input type="text" id="units" maxlength="16" value="ft"></label>
     </div>
-    <p>Чёрные стены и закрытые двери преграждают путь и обзор. Окна пропускают свет и взгляд. Круглые стены собраны из коротких отрезков.</p>
+    <p>Одна сцена со всеми этажами, стенами, тайными дверями и игровым светом. Окна пропускают свет и взгляд. Пометки и материалы остаются в шаблоне для генератора.</p>
     <h3>Как перенести в Foundry 14</h3>
     <ol>
       <li>Создайте <strong>новую пустую сцену</strong>. Импорт заменит её содержимое.</li>
       <li>Нажмите правой кнопкой по сцене → «Импорт данных» (Import Data). Выберите файл <b>.scene.json</b>.</li>
-      <li>Укажите фон первого уровня в настройках сцены. Сохраните заданные размеры и нулевые смещения.</li>
+      <li>Укажите фон для каждого уровня в настройках сцены. Сохраните заданные размеры и нулевые смещения. Переходы между уровнями настройте в Foundry.</li>
     </ol>
     <p>Фон загружается отдельно. Его можно подготовить через «Сверить с картой» → «Фон PNG».</p>
     <button class="primary wide" id="saveScene"><i data-icon="download"></i>Скачать сцену JSON</button>
@@ -136,14 +185,21 @@
   <h3>1. Задайте сетку</h3>
   <p>«Новый лист» убирает пример, сохраняя размер листа. Числа слева задают ширину и высоту в клетках. Например, 32 × 20 при 100 px дают файл 3200 × 2000 px. Начало сетки в левом верхнем углу.</p>
   <h3>2. Нарисуйте план</h3>
-  <p>Выберите инструмент мышью или клавишами 1–6. Потяните от узла до узла. Для произвольной диагонали стены зажмите Shift. Круг вписывается в квадрат от угла до угла.</p>
-  <p>Щёлкните по стене, чтобы поставить дверь или окно. Протяните по прямой для широкого проёма. Ластик или правая кнопка стирают участки. Инструмент «Стена» вернёт обычную стену на месте проёма.</p>
+  <p>Выберите инструмент мышью или клавишами 1–8. Потяните от узла до узла. Для произвольной диагонали стены зажмите Shift. Круг вписывается в квадрат от угла до угла.</p>
+  <p>Щёлкните по стене, чтобы поставить дверь или окно. Протяните по прямой для широкого проёма. Ластик или правая кнопка стирают участки. Инструмент «Стена» вернёт обычную стену на месте проёма. Тайная дверь видна розовым в редакторе и скрыта под обычной стеной на шаблоне PNG.</p>
   <p>Колесо меняет масштаб. Чтобы переместить лист, выберите руку или удерживайте пробел. F вписывает план в окно, G скрывает сетку. Ctrl+Z отменяет последнее действие, Ctrl+Y повторяет.</p>
-  <h3>3. Сохраните и сверяйте</h3>
+  <p>«Выделить» распознаёт замкнутую комнату по щелчку. Для сложного участка протяните рамку. Тяните за середину для переноса, за углы для изменения размера. Клавиша Esc снимает выделение.</p>
+  <h3>3. Разметьте карту</h3>
+  <p>На вкладке «Разметка» поставьте номер помещения, протяните рамку объекта или укажите источник света. Щелчок по метке открывает описание, перетаскивание сдвигает её. Выберите образец в списке «Повторить», чтобы расставить копии. Один номер можно дать нескольким комнатам.</p>
+  <p>«Свободно» оставляет клетки для игроков. Покрытие и свободное место можно совмещать. Кисть рисует дорожки, «Зона» закрашивает прямоугольник, «Залить» заполняет комнату. Правая кнопка стирает только выбранный тип разметки.</p>
+  <h3>4. Добавьте этажи</h3>
+  <p>Нажмите плюс рядом с названием этажа. Кнопка слева от названия открывает его настройки. Глаз рядом с этажом показывает нижний план для совмещения лестниц. Каждый этаж получает отдельный PNG и промпт. В Foundry 14 все уровни входят в одну сцену.</p>
+  <h3>5. Сохраните и сверяйте</h3>
   <p>Кнопка с дискетой сохраняет редактируемый проект .plan.json. Последний чертёж по возможности сохраняется и в браузере. Загруженный фон остаётся только в открытой вкладке.</p>
   <p>В «Экспорте» есть шаблон и промпт, а также сцена для Foundry 14. Генератор может менять пропорции. Загрузите результат через «Сверить с картой», подгоните масштаб и сдвиг.</p>
   <p>Если съехал отдельный угол, включите «Подтянуть». Перетащите его на нужное место. Ближайший участок картинки плавно растянется. Удерживайте Alt для движения без привязки. «Фон PNG» сохраняет только изображение в размере листа, без линий плана. Сами стены остаются на месте.</p>
-  <button class="outline wide" id="example">Открыть пример с башнями</button>
+  <button class="primary wide" id="annotated">Форт с разметкой и двумя этажами</button>
+  <button class="outline wide" id="example">Форт без разметки</button>
   <!--DOWNLOAD-->
 </dialog>
 <dialog id="askBox">

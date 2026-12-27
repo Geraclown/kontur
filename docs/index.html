@@ -154,6 +154,136 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
  footer{height:auto;min-height:29px;padding:4px 10px;font-size:11px}footer #cursor{flex:1}footer .grow{display:none}
  .tabs button{padding:0 7px}dialog{padding:16px}
 }
+
+:root{--side:254px}
+#annotated{margin-bottom:10px}
+.tools{padding:15px 12px 12px}
+.tooltabs{margin:0 3px 12px}
+.tooltabs button{padding:0 7px}
+#toolList,#markTools{display:flex;flex-direction:column;gap:2px}
+.tool{height:38px}
+#toolList .rule{margin:4px 8px}
+#toolOptions{margin:12px 6px 0}
+#toolOptions p,#exportLevel{font-size:12px;color:var(--sub);margin:9px 0 2px}
+#toolOptions p:empty,#exportLevel:empty{display:none}
+#toolOptions .tabs{margin:9px 0}
+#toolOptions .tabs button{padding:0 5px;font-size:12px;height:29px}
+#toolOptions h2{margin:0}
+#toolOptions .link{padding:0 4px;font-size:12px;height:26px;color:var(--accent)}
+#presets .row{justify-content:space-between}
+#presetList{display:grid;gap:3px;max-height:165px;overflow:auto;scrollbar-width:thin}
+#presetList button{justify-content:flex-start;min-width:0;max-width:100%;height:32px;font-size:13px;padding:0 8px;gap:8px}
+#presetList button span:last-child,#selSize{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{min-width:21px;height:21px;display:grid;place-content:center;font-size:11px;font-weight:700;border-radius:6px;color:#fff;padding:0 4px;background:#254589}
+.badge.prop{background:#924000}
+.badge.light{background:#ffd15c;color:#352311;border-radius:50%}
+#materials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#materials button{font-size:11px;gap:4px;padding:0;height:32px;background:#292a32;border:1px solid transparent}
+#materials button[aria-pressed=true]{border-color:var(--accent)}
+#materials .swatch{position:static;width:10px;height:10px}
+#hint{display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cursor{min-width:0}
+#materials button{min-width:0}
+#materials button[aria-pressed=true]{background:var(--selected)}
+#levelForm .fields label:first-child{flex:1.4}
+#markForm>label{display:block}
+#toolOptions p{overflow-wrap:anywhere}
+#brushSizeRow{gap:7px;font-size:12px}
+#brushSizeRow input{min-width:0;flex:1;margin:5px 0}
+#brushLabel{white-space:nowrap}
+#toolList .tool[data-tool="secret"] .ico{color:#ff829c}
+#markTools .tool[data-tool="room"] .ico{color:#92baff}
+#markTools .tool[data-tool="prop"] .ico{color:#ffa973}
+#markTools .tool[data-tool="free"] .ico{color:#66dbea}
+#markTools .tool[data-tool="surface"] .ico{color:#a5d993}
+#markTools .tool[data-tool="light"] .ico{color:#f4cb70}
+#showMarks[aria-pressed=true],#lower[aria-pressed=true]{background:none;color:var(--accent)}
+#showMarks[aria-pressed=false],#lower[aria-pressed=false]{color:var(--muted)}
+select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radius:4px;max-width:155px;padding:4px;cursor:pointer;outline-color:var(--accent)}
+.levelGroup{min-width:0}
+#level{min-width:74px;font-size:13px;font-weight:600;height:32px;flex:1}
+#selActions{display:flex;align-items:center;gap:4px;position:absolute;background:#24232f;border:1px solid #51466c;padding:2px 5px;border-radius:9px;box-shadow:0 3px 12px #0004;max-width:95%}
+#selSize{font-size:12px;margin:0 6px}
+#selActions .icon{width:28px;height:27px}
+#selActions .ico{width:16px}
+.danger{color:#ff9baf}
+.tick{display:flex;align-items:center;margin:12px 0}
+#markForm>label{margin-bottom:12px}
+#markText{height:84px;font-size:14px}
+#lightColor{padding:2px 5px;cursor:pointer}
+#exportLevel{margin:0 0 10px;color:var(--accent)}
+#inkMarksRow{margin-top:-3px}
+@media(max-height:830px){
+  .tools{padding:11px 10px 10px}
+  .tool{height:34px}
+  .tooltabs{margin-bottom:8px}
+  #toolList .rule{margin:2px 9px}
+  .grid{padding-top:12px;padding-bottom:12px}
+  #reference{padding-top:12px}
+}
+@media(max-width:1100px){
+  :root{--side:225px}
+  #toolOptions{margin-left:2px;margin-right:2px}
+  #level{max-width:130px}
+}
+@media(min-width:701px) and (max-width:880px){
+  .bar{gap:2px;padding:10px 6px 0}
+  .group .icon{width:27px;height:30px}
+  #zoom{min-width:39px;padding:0 2px}
+  .group{padding:1px;gap:0}
+  .group .sep{margin:0 2px}
+  #level{max-width:92px;min-width:63px}
+}
+@media(max-width:700px){
+  .bar{flex-wrap:wrap;justify-content:space-between;row-gap:4px}
+  .bar>.grow{display:none}
+  .bar .group{gap:0}
+  .group .icon{width:28px}
+  .group .sep{margin:0 1px}
+  .levelGroup{order:3;flex:0 0 100%;justify-content:center}
+  #level{max-width:65vw;height:26px;text-align:center}
+  .levelGroup .icon{height:26px}
+  .tools{padding:4px 3px}
+  #toolList,#markTools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+  #toolList{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tooltabs{margin:0 5px 3px;padding:2px}
+  .tooltabs button{height:26px}
+  .tool{height:42px;gap:2px;font-size:10px}
+  .tool .ico{width:17px;height:17px}
+  #toolList .tool{flex-direction:row;gap:4px}
+  #toolList .swatch{display:none}
+  #toolList .tool{height:28px}
+  #markTools .tool{height:54px;white-space:normal;line-height:1.15}
+  #toolOptions{margin:2px 8px}
+  #toolOptions p{font-size:11px;margin:3px 0}
+  #toolOptions .tabs{margin:3px 0}
+  #materials{grid-template-columns:repeat(5,1fr)}
+  #materials button{height:24px;font-size:10px}
+  #materials .swatch{width:8px;height:8px}
+  #toolList .tool{justify-content:center}
+  #presetList{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #showMarks{flex-shrink:0}
+  #presetList{max-height:62px}
+  aside{max-height:43dvh}
+  #levelBox .fields{gap:10px}
+  .end{gap:5px}
+  .end button:not(.icon){padding:0 10px;font-size:13px}
+  #help{display:flex}
+}
+@media(max-width:365px){
+  #materials{grid-template-columns:repeat(3,1fr)}
+  .bar .group .icon{width:25px}
+  .grid{gap:5px;padding:6px}
+  .grid input[type=number]{padding-left:6px;padding-right:2px}
+  .grid input[type=number]::-webkit-inner-spin-button{display:none}
+  .grid .cell{width:35%}
+  .tooltabs .tabs{padding:0}
+  #markForm .fields{gap:8px}
+  #toolList .tool .ico{width:14px}
+  .bar{padding:6px 4px 0}
+  #markTools .tool{font-size:9px}
+  #toolList .tool{font-size:9px}
+}
 </style>
 </head>
 <body>
@@ -178,8 +308,23 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
 <main>
   <aside>
     <section class="tools">
-      <h2>Инструменты</h2>
+      <div class="tabs tooltabs"><button id="planTab" aria-pressed="true">Чертёж</button><button id="markTab" aria-pressed="false">Разметка</button></div>
       <div id="toolList"></div>
+      <div id="markTools" hidden></div>
+      <div id="toolOptions" hidden>
+        <div id="brushControls" hidden>
+          <div id="materials" hidden></div>
+          <div class="tabs" id="brushMode"><button data-brush="paint">Кисть</button><button data-brush="box">Зона</button><button data-brush="fill">Залить</button></div>
+          <label class="row" id="brushSizeRow">Кисть <input id="brushSize" type="range" min="1" max="7" step="2" value="1"><span id="brushLabel">1 × 1</span></label>
+          <p id="brushHint"></p>
+        </div>
+        <div id="objectMode" class="tabs" hidden><button id="squareProp">Прямоуг.</button><button id="roundProp">Овал</button></div>
+        <div id="presets" hidden>
+          <div class="row"><h2>Повторить</h2><button class="link" id="stopRepeat">Сбросить</button></div>
+          <div id="presetList"></div>
+        </div>
+        <p id="optionsHint"></p>
+      </div>
     </section>
     <section class="grid">
       <div class="row"><h2>Сетка</h2><div class="grow"></div>
@@ -227,7 +372,16 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
         <button class="icon" id="redo" title="Повторить (Ctrl+Y)" aria-label="Повторить"><i data-icon="redo"></i></button>
         <span class="sep"></span>
         <button class="icon" id="hand" title="Перемещать лист (пробел)" aria-label="Перемещать лист" aria-pressed="false"><i data-icon="hand"></i></button>
+        <button class="icon" id="showMarks" title="Показать или скрыть разметку" aria-label="Разметка на плане" aria-pressed="true"><i data-icon="eye"></i></button>
         <button class="icon" id="clear" title="Очистить план" aria-label="Очистить план"><i data-icon="trash"></i></button>
+      </div>
+      <div class="grow"></div>
+      <div class="group levelGroup">
+        <button class="icon" id="editLevel" title="Настроить этаж" aria-label="Настроить этаж"><i data-icon="layers"></i></button>
+        <select id="level" aria-label="Текущий этаж"></select>
+        <button id="lower" class="icon" title="Показать план нижнего этажа" aria-label="Нижний этаж" aria-pressed="true" hidden><i data-icon="eye"></i></button>
+        <span class="sep"></span>
+        <button class="icon" id="addLevel" title="Добавить этаж" aria-label="Добавить этаж"><i data-icon="plus"></i></button>
       </div>
       <div class="grow"></div>
       <div class="group">
@@ -241,6 +395,7 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
     <div id="stage">
       <canvas id="board" aria-label="План. Перетаскивайте указатель между узлами сетки."></canvas>
       <div id="measure" hidden></div>
+      <div id="selActions" hidden><span id="selSize"></span><button id="delSel" title="Удалить выделение" aria-label="Удалить выделение" class="icon"><i data-icon="trash"></i></button><button class="icon" id="endSel" title="Снять выделение" aria-label="Снять выделение"><i data-icon="x"></i></button></div>
     </div>
     <footer>
       <span id="cursor"><i data-icon="cursor"></i><span id="hint"></span></span>
@@ -251,12 +406,36 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
     </footer>
   </div>
 </main>
+<dialog id="levelBox">
+  <form id="levelForm">
+    <div class="dialogHeader"><h1 id="levelHeading">Этаж</h1><button type="button" class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+    <div class="fields"><label>Название<input id="levelTitle" maxlength="50" required></label><label>Высота в клетках<input id="levelHeight" type="number" min="1" max="200" required value="4"></label></div>
+    <label id="duplicateRow" class="tick"><input type="checkbox" id="duplicateLevel">Скопировать стены и разметку текущего этажа</label>
+    <p id="levelNote"></p>
+    <div class="row end"><button class="danger" type="button" id="deleteLevel">Удалить этаж</button><span class="grow"></span><button class="primary" id="applyLevel" type="submit">Сохранить</button></div>
+  </form>
+</dialog>
+<dialog id="markBox">
+  <form id="markForm">
+    <div class="dialogHeader"><h1 id="markTitle"></h1><button type="button" class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+    <label id="numberRow">Номер помещения<input id="roomNum" required type="number" min="1" max="9999" step="1"></label>
+    <label>Описание для генератора<textarea id="markText" maxlength="600" required></textarea></label>
+    <div id="lightControls" hidden>
+      <div class="fields"><label>Цвет света<input type="color" id="lightColor" value="#ffb961"></label><label>Радиус в клетках<input id="lightRadius" required type="number" min="1" max="100" value="4"></label></div>
+      <label class="tick"><input id="gameLight" type="checkbox" checked>Добавить игровой свет в Foundry</label>
+    </div>
+    <p id="markHelp"></p>
+    <div class="row end"><button type="button" class="icon danger" id="deleteMark" title="Удалить метку" aria-label="Удалить метку"><i data-icon="trash"></i></button><span class="grow"></span><button type="button" class="outline" id="duplicateMark">Повторить</button><button class="primary" id="applyMark" type="submit">Сохранить</button></div>
+  </form>
+</dialog>
 <dialog id="exportBox">
   <div class="dialogHeader"><h1>Экспорт</h1><button class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
   <div class="tabs"><button id="pngTab" aria-pressed="true">Для нейросети</button><button id="sceneTab" aria-pressed="false">Foundry VTT</button></div>
   <div id="pngPanel">
     <div class="preview"><canvas id="preview"></canvas></div>
     <div class="row checkrow"><label><input id="inkGrid" type="checkbox">Сетка на PNG</label><span class="grow"></span><span id="pngSize"></span></div>
+    <label class="tick" id="inkMarksRow"><input type="checkbox" id="inkMarks" checked>Добавить разметку в PNG и промпт</label>
+    <div id="exportLevel"></div>
     <div class="row"><b>Промпт для генерации</b><div class="grow"></div><button id="copy"><i data-icon="copy"></i>Копировать</button></div>
     <textarea id="prompt" rows="5" aria-label="Промпт для генерации"></textarea>
     <p>Приложите PNG к промпту и опишите обстановку. После генерации проверьте расположение стен через «Сверить с картой».</p>
@@ -268,12 +447,12 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
       <label>Дистанция на клетку<input type="number" id="distance" min="0.01" step="any" value="5"></label>
       <label>Единицы<input type="text" id="units" maxlength="16" value="ft"></label>
     </div>
-    <p>Чёрные стены и закрытые двери преграждают путь и обзор. Окна пропускают свет и взгляд. Круглые стены собраны из коротких отрезков.</p>
+    <p>Одна сцена со всеми этажами, стенами, тайными дверями и игровым светом. Окна пропускают свет и взгляд. Пометки и материалы остаются в шаблоне для генератора.</p>
     <h3>Как перенести в Foundry 14</h3>
     <ol>
       <li>Создайте <strong>новую пустую сцену</strong>. Импорт заменит её содержимое.</li>
       <li>Нажмите правой кнопкой по сцене → «Импорт данных» (Import Data). Выберите файл <b>.scene.json</b>.</li>
-      <li>Укажите фон первого уровня в настройках сцены. Сохраните заданные размеры и нулевые смещения.</li>
+      <li>Укажите фон для каждого уровня в настройках сцены. Сохраните заданные размеры и нулевые смещения. Переходы между уровнями настройте в Foundry.</li>
     </ol>
     <p>Фон загружается отдельно. Его можно подготовить через «Сверить с картой» → «Фон PNG».</p>
     <button class="primary wide" id="saveScene"><i data-icon="download"></i>Скачать сцену JSON</button>
@@ -284,14 +463,21 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
   <h3>1. Задайте сетку</h3>
   <p>«Новый лист» убирает пример, сохраняя размер листа. Числа слева задают ширину и высоту в клетках. Например, 32 × 20 при 100 px дают файл 3200 × 2000 px. Начало сетки в левом верхнем углу.</p>
   <h3>2. Нарисуйте план</h3>
-  <p>Выберите инструмент мышью или клавишами 1–6. Потяните от узла до узла. Для произвольной диагонали стены зажмите Shift. Круг вписывается в квадрат от угла до угла.</p>
-  <p>Щёлкните по стене, чтобы поставить дверь или окно. Протяните по прямой для широкого проёма. Ластик или правая кнопка стирают участки. Инструмент «Стена» вернёт обычную стену на месте проёма.</p>
+  <p>Выберите инструмент мышью или клавишами 1–8. Потяните от узла до узла. Для произвольной диагонали стены зажмите Shift. Круг вписывается в квадрат от угла до угла.</p>
+  <p>Щёлкните по стене, чтобы поставить дверь или окно. Протяните по прямой для широкого проёма. Ластик или правая кнопка стирают участки. Инструмент «Стена» вернёт обычную стену на месте проёма. Тайная дверь видна розовым в редакторе и скрыта под обычной стеной на шаблоне PNG.</p>
   <p>Колесо меняет масштаб. Чтобы переместить лист, выберите руку или удерживайте пробел. F вписывает план в окно, G скрывает сетку. Ctrl+Z отменяет последнее действие, Ctrl+Y повторяет.</p>
-  <h3>3. Сохраните и сверяйте</h3>
+  <p>«Выделить» распознаёт замкнутую комнату по щелчку. Для сложного участка протяните рамку. Тяните за середину для переноса, за углы для изменения размера. Клавиша Esc снимает выделение.</p>
+  <h3>3. Разметьте карту</h3>
+  <p>На вкладке «Разметка» поставьте номер помещения, протяните рамку объекта или укажите источник света. Щелчок по метке открывает описание, перетаскивание сдвигает её. Выберите образец в списке «Повторить», чтобы расставить копии. Один номер можно дать нескольким комнатам.</p>
+  <p>«Свободно» оставляет клетки для игроков. Покрытие и свободное место можно совмещать. Кисть рисует дорожки, «Зона» закрашивает прямоугольник, «Залить» заполняет комнату. Правая кнопка стирает только выбранный тип разметки.</p>
+  <h3>4. Добавьте этажи</h3>
+  <p>Нажмите плюс рядом с названием этажа. Кнопка слева от названия открывает его настройки. Глаз рядом с этажом показывает нижний план для совмещения лестниц. Каждый этаж получает отдельный PNG и промпт. В Foundry 14 все уровни входят в одну сцену.</p>
+  <h3>5. Сохраните и сверяйте</h3>
   <p>Кнопка с дискетой сохраняет редактируемый проект .plan.json. Последний чертёж по возможности сохраняется и в браузере. Загруженный фон остаётся только в открытой вкладке.</p>
   <p>В «Экспорте» есть шаблон и промпт, а также сцена для Foundry 14. Генератор может менять пропорции. Загрузите результат через «Сверить с картой», подгоните масштаб и сдвиг.</p>
   <p>Если съехал отдельный угол, включите «Подтянуть». Перетащите его на нужное место. Ближайший участок картинки плавно растянется. Удерживайте Alt для движения без привязки. «Фон PNG» сохраняет только изображение в размере листа, без линий плана. Сами стены остаются на месте.</p>
-  <button class="outline wide" id="example">Открыть пример с башнями</button>
+  <button class="primary wide" id="annotated">Форт с разметкой и двумя этажами</button>
+  <button class="outline wide" id="example">Форт без разметки</button>
   <p><a style="color:var(--accent)" href="Kontur-Portable.zip" download>Скачать редактор и инструкции для работы офлайн (ZIP)</a></p>
 </dialog>
 <dialog id="askBox">
@@ -306,16 +492,32 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
 const $=id=>document.getElementById(id);
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const TAU=Math.PI*2;
-const colors={wall:"#000000",door:"#00b95a",window:"#9041ed"};
+const colors={wall:"#000000",door:"#00b95a",window:"#9041ed",secret:"#e44169"};
 const toolData=[
   ["wall","Стена","Потяните между узлами сетки · Shift для диагонали"],
   ["door","Дверь","Щёлкните по стене или протяните вдоль неё"],
   ["window","Окно","Щёлкните по стене или протяните вдоль неё"],
   ["rect","Комната","Потяните от одного угла комнаты к другому"],
   ["round","Круглая","Потяните от угла до угла квадрата вокруг комнаты"],
-  ["erase","Ластик","Щёлкните по участку или проведите вдоль стены"]
+  ["erase","Ластик","Щёлкните по участку или проведите вдоль стены"],
+  ["secret","Тайная дверь","Поставьте дверь на стену · На PNG она скрыта"],
+  ["select","Выделить","Щёлкните в комнате или обведите область · Тяните за углы для изменения размера"],
+  ["room","Номер комнаты","Щёлкните внутри помещения · Повторите номер для одинаковых комнат"],
+  ["prop","Объект","Протяните область в клетках и опишите объект"],
+  ["free","Свободно","Красьте клетки без препятствий · ПКМ стирает только проходы"],
+  ["surface","Материал","Выберите материал и покрасьте клетки · ПКМ стирает покрытие"],
+  ["light","Источник света","Щёлкните на плане, чтобы разместить источник света"],
+  ["rub","Ластик","Стирает разметку, сохраняя стены. Чтобы стереть один слой, используйте ПКМ его инструментом"]
 ];
 const symbols={
+  layers:"M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
+  select:"M3 8V3h5m8 0h5v5M3 16v5h5m13-5v5h-5M8 12h8m-4-4v8",
+  secret:"M5 21V4h14v17M2 21h20M10 11a2 2 0 1 1 4 0q0 1.2-2 2v2m0 2v.1",
+  room:"M5 8h16M3 16h16M10 3 6 21M18 3l-4 18",
+  prop:"M3 7l9-5 9 5v10l-9 5-9-5zM3 7l9 5 9-5M12 12v10M7 5l9 5",
+  free:"M3 9V3h6m6 0h6v6M3 15v6h6m6 0h6v-6M7 12l3 3 7-7",
+  surface:"M3 14l9-9 7 7-8 8H8zM6 2l8 8M6 11h12M20 15q-4 6 0 6t0-6z",
+  light:"M9 17c0-4-4-4-4-9a7 7 0 0 1 14 0c0 5-4 5-4 9zM9 20h6M11 23h2",
   hand:"M8 12V4.7a1.5 1.5 0 1 1 3 0V11m0-6V3a1.5 1.5 0 1 1 3 0v8m0-6a1.5 1.5 0 1 1 3 0v7m0-4a1.5 1.5 0 1 1 3 0v6.5c0 4.5-2.8 7.5-7 7.5-3.4 0-5-1.6-6.5-4L3 12.5q-.5-1.3.8-2 1-.6 2 .4L8 14v-3",
   plus:"M12 5v14M5 12h14",minus:"M5 12h14",x:"M6 6l12 12M18 6 6 18",
   folder:"M3 17V5a1 1 0 0 1 1-1h5l2 3h8a1 1 0 0 1 1 1v2M3 19l2.8-8h16L19 20H4q-1 0-1-1Z",
@@ -342,19 +544,25 @@ const symbols={
   move:"M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3M9 19l3 3 3-3M19 9l3 3-3 3",
   reset:"M3 11a9 9 0 1 1 2 7M3 4v7h7"
 };
+symbols.rub=symbols.erase;
 const icon=name=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+symbols[name]+'"/></svg>';
 document.querySelectorAll("[data-icon]").forEach(el=>el.outerHTML=icon(el.dataset.icon));
-for(const [i,[type,title]] of toolData.entries()){
-  if(i===3||i===5)$("toolList").insertAdjacentHTML("beforeend",'<div class="rule"></div>');
+const architecture=["wall","door","window","secret","rect","round","select","erase"];
+const planning=["room","prop","free","surface","light","rub"];
+for(const type of [...architecture,...planning]){
+  const i=toolData.findIndex(t=>t[0]===type),title=toolData[i][1];
+  const list=$(planning.includes(type)?"markTools":"toolList");
+  if(["rect","select"].includes(type))list.insertAdjacentHTML("beforeend",'<div class="rule"></div>');
   const button=document.createElement("button");
   button.className="tool";button.dataset.tool=type;
   const txt=type==="round"?"Круглая комната":title;
-  button.title=txt+" ("+(i+1)+")";button.setAttribute("aria-label",txt);
+  const hot=i<8?i+1:["N","P","B","M","L","E"][i-8];
+  button.title=txt+" ("+hot+")";button.setAttribute("aria-label",txt);
   const dot=colors[type]?'<span class="swatch '+type+'" style="background:'+colors[type]+'"></span>':"";
   const desc=type==="round"?'<span class="moreTitle"> комната</span>':"";
-  button.innerHTML=icon(type)+'<span>'+title+desc+'</span><span class="grow"></span>'+dot+'<kbd>'+(i+1)+'</kbd>';
+  button.innerHTML=icon(type)+'<span>'+title+desc+'</span><span class="grow"></span>'+dot+'<kbd>'+hot+'</kbd>';
   button.onclick=()=>selectTool(type);
-  $("toolList").append(button);
+  list.append(button);
 }
 
 // One straight edge per lattice interval. Arc = [cx, cy, radius, index, count].
@@ -388,9 +596,19 @@ function paint(map,segments,type,keep=false){
     else if(!keep||!map.has(key))map.set(key,{s,t:type});
   }
 }
-const blank=(cols=32,rows=20,px=100)=>({name:"Новый план",cols,rows,px,distance:5,units:"ft",edges:new Map()});
+function emptyLayer(title="Этаж 1"){
+  return {title,height:4,edges:new Map(),marks:[],free:new Set(),materials:new Map(),photo:{}};
+}
+const blank=(cols=32,rows=20,px=100)=>({name:"Новый план",cols,rows,px,distance:5,units:"ft",active:0,levels:[emptyLayer()]});
+function layer(d=doc){return d.levels[d.active]}
+function editLayer(changes){
+  const levels=doc.levels.slice();
+  levels[doc.active]={...layer(),...changes};
+  commit({...doc,levels});
+}
+function hasArt(l){return l.edges.size||l.marks.length||l.free.size||l.materials.size}
 function demo(){
-  const d=blank(),m=d.edges;
+  const d=blank(),m=layer(d).edges;
   d.name="Северный форт";
   const l=(...v)=>paint(m,line(...v),"wall");
   const chain=(...p)=>{for(let i=2;i<p.length;i+=2)l(p[i-2],p[i-1],p[i],p[i+1])};
@@ -417,29 +635,85 @@ function demo(){
   win(9,17,10,17);win(22,17,23,17);
   return d;
 }
+function annotatedDemo(){
+  const d=demo(),ground=layer(d),upper=emptyLayer("Этаж 2 · Башни");
+  d.levels.push(upper);
+  const mark=(kind,num,x,y,text,extra={})=>({kind,num,x,y,w:1,h:1,text,...extra});
+  for(const x of [5,27]){
+    ground.marks.push(mark("room",1,x-1,4,"Круглая башня с винтовой лестницей в центре на второй этаж"));
+    upper.marks.push(mark("room",1,x-1,4,"Дозорная башня с открытой винтовой лестницей вниз в центре"));
+    const ring=circle(x,5,3);
+    paint(upper.edges,ring,"wall");
+    paint(upper.edges,[ring[0],ring[5],ring[10],ring[15]],"window");
+    for(let i=x-3;i<x+3;i++)for(let j=2;j<8;j++){
+      if(Math.hypot(i+.5-x,j+.5-5)>=3)continue;
+      ground.materials.set(j*200+i,"stone");upper.materials.set(j*200+i,"wood");
+    }
+  }
+  ground.marks.push(mark("room",2,15,4,"Оружейная с двумя окнами. Вдоль боковых стен стойки с копьями и щитами"),
+    mark("room",3,4,14,"Потайной склад с сундуками"),mark("room",4,27,14,"Караульная с лавками у стен"),
+    mark("prop",1,12,8,"Каменный алтарь со свечами",{w:2,h:2}),
+    mark("prop",2,18,8,"Завал из обломков кладки",{w:2,h:2,oval:true}));
+  paint(ground.edges,line(7,14,7,15),"secret");
+  for(let x=12;x<20;x++)for(let y=2;y<7;y++)ground.materials.set(y*200+x,"wood");
+  for(let y=6;y<18;y++)for(const x of [15,16])ground.free.add(y*200+x);
+  for(let x=10;x<=21;x++)ground.free.add(11*200+x);
+  for(const [i,x] of [14,17].entries()){
+    ground.marks.push(mark("light",i+1,x,6,"Подвесная масляная лампа",{color:"#ffb961",radius:4,game:true}));
+    upper.marks.push(mark("light",i+1,i?28:3,5,"Кристалл в бронзовой оправе",{color:"#7bc7ff",radius:3,game:true}));
+  }
+  return d;
+}
 function encode(d){
-  return JSON.stringify({...d,format:"kontur-1",edges:Array.from(d.edges.values(),({s,t})=>[t,...s])});
+  const levels=d.levels.map(({title,height,edges,marks,free,materials})=>({
+    title,height,edges:Array.from(edges.values(),({s,t})=>[t,...s]),marks,free:[...free],materials:[...materials]
+  }));
+  return JSON.stringify({...d,format:"kontur-2",levels});
 }
 function decode(str){
   const data=JSON.parse(str),{cols,rows,px,distance,units,name}=data;
   const valid=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
-  if(data.format!=="kontur-1"||!valid(cols,2,200)||!valid(rows,2,200)||!valid(px,20,500)||
-    !Array.isArray(data.edges)||data.edges.length>100000||typeof name!=="string"||
-    !Number.isFinite(distance)||distance<=0||typeof units!=="string")throw Error("format");
-  const out={...blank(cols,rows,px),name:name.slice(0,48),distance,units:units.slice(0,16)};
-  for(const [t,...s] of data.edges){
-    if(!Object.hasOwn(colors,t)||!s.every(Number.isFinite)||!fits(s,cols,rows))throw Error("bounds");
-    const [x,y,u,v,n]=s;
-    if(s.length===4){
-      if(!s.every(Number.isInteger)||gcd(Math.abs(x-u),Math.abs(y-v))!==1)throw Error("line");
-    }else if(s.length!==5||!valid(n,8,640)||!valid(v,0,n-1)||u<.5||
-      !Number.isInteger(u*2)||!Number.isInteger(x-u)||!Number.isInteger(y-u)||
-      n!==4*Math.max(2,Math.round(TAU*u/4)))throw Error("circle");
-    paint(out.edges,[s],t);
-  }
-  return out;
+  if(!["kontur-1","kontur-2"].includes(data.format)||!valid(cols,2,200)||!valid(rows,2,200)||!valid(px,20,500)||
+    typeof name!=="string"||!Number.isFinite(distance)||distance<=0||typeof units!=="string")throw Error("format");
+  const src=data.format==="kontur-1"?[{title:"Этаж 1",height:4,edges:data.edges,marks:[],free:[],materials:[]}]:data.levels;
+  if(!Array.isArray(src)||!valid(src.length,1,100))throw Error("levels");
+  const levels=src.map(l=>{
+    if(typeof l.title!=="string"||!l.title.trim()||!valid(l.height,1,200)||!Array.isArray(l.edges)||l.edges.length>100000||
+       !Array.isArray(l.marks)||!Array.isArray(l.free)||!Array.isArray(l.materials))throw Error("level");
+    const out={...emptyLayer(l.title.slice(0,50)),height:l.height};
+    for(const [t,...s] of l.edges){
+      if(!Object.hasOwn(colors,t)||!s.every(Number.isFinite)||!fits(s,cols,rows))throw Error("bounds");
+      const [x,y,u,v,n]=s;
+      if(s.length===4){
+        if(!s.every(Number.isInteger)||gcd(Math.abs(x-u),Math.abs(y-v))!==1)throw Error("line");
+      }else if(s.length!==5||!valid(n,8,640)||!valid(v,0,n-1)||u<.5||
+        !Number.isInteger(u*2)||!Number.isInteger(x-u)||!Number.isInteger(y-u)||
+        n!==4*Math.max(2,Math.round(TAU*u/4)))throw Error("circle");
+      paint(out.edges,[s],t);
+    }
+    const cellOK=k=>valid(k,0,39999)&&k%200<cols&&Math.floor(k/200)<rows;
+    for(const k of l.free){if(!cellOK(k))throw Error("free");out.free.add(k)}
+    for(const [k,v] of l.materials){
+      if(!cellOK(k)||!Object.hasOwn(palette,v))throw Error("material");
+      out.materials.set(k,v);
+    }
+    for(const m of l.marks){
+      if(!["room","prop","light"].includes(m.kind)||!valid(m.x,0,cols-1)||!valid(m.y,0,rows-1)||
+        !valid(m.w,1,cols-m.x)||!valid(m.h,1,rows-m.y)||!valid(m.num,1,9999)||
+        typeof m.text!=="string"||m.text.length>600||!m.text.trim()||
+        (m.kind==="light"&&(!/^#[0-9a-f]{6}$/i.test(m.color)||!valid(m.radius,1,100))))throw Error("mark");
+      out.marks.push({...m});
+    }
+    return out;
+  });
+  return {cols,rows,px,name:name.slice(0,48),distance,units:units.slice(0,16),levels,active:valid(data.active,0,levels.length-1)?data.active:0};
 }
 const storageKey="kontur-plan-v1";
+const palette={
+  stone:["Камень","#bfc4ce"],wood:["Дерево","#d6a16b"],sand:["Песок","#f4d986"],
+  grass:["Трава","#a2cf84"],water:["Вода","#779cee"],lava:["Лава","#f98264"],
+  dirt:["Земля","#ab8170"],ice:["Лёд","#b7e9f1"],tile:["Плитка","#eeadbd"]
+};
 let doc;
 try{doc=decode(localStorage.getItem(storageKey))}catch{doc=demo()}
 let historyBack=[],historyNext=[],toastTimer;
@@ -464,7 +738,8 @@ function sync(){
   for(const k of ["cols","rows","px","name","units","distance"])$(k).value=doc[k];
   $("dimensions").textContent=dimensions();
   $("cells").textContent=doc.cols+" × "+doc.rows+" клеток";
-  $("clear").disabled=!doc.edges.size;
+  $("clear").disabled=!hasArt(layer());
+  syncLevels();syncMarkup();
   $("undo").disabled=!historyBack.length;
   $("redo").disabled=!historyNext.length;
   $("name").style.width=CSS.supports("field-sizing","content")?"":Math.min(340,doc.name.length*9+20)+"px";
@@ -473,7 +748,7 @@ function sync(){
 }
 function commit(next,reset=false){
   historyBack.push(doc);if(historyBack.length>80)historyBack.shift();
-  historyNext=[];doc=next;hover=null;
+  historyNext=[];doc=next;hover=null;selection=null;
   if(reset)view={zoom:1,dx:0,dy:0};
   remember();sync();
 }
@@ -481,7 +756,7 @@ function stepHistory(from,to){
   if(!from.length||drag)return;
   to.push(doc);const next=from.pop();
   if(next.cols!==doc.cols||next.rows!==doc.rows)view={zoom:1,dx:0,dy:0};
-  doc=next;hover=null;remember();sync();
+  doc=next;hover=null;selection=null;remember();sync();
 }
 function newPlan(next){
   underlay=null;aligning=false;selectTool("wall");
@@ -489,7 +764,9 @@ function newPlan(next){
 }
 function selectTool(t){
   if(drag)return;
-  tool=t;aligning=false;hover=null;hand=false;
+  tool=t;aligning=false;hover=null;hand=false;selection=null;repeatMark=null;
+  if(planning.includes(t))showMarkup=true;
+  syncMarkup();
   updateImageUI();render();
 }
 function syncGrid(){
@@ -505,10 +782,593 @@ function changeGrid(k){
   if(v===doc[k])return;
   const next={...doc,[k]:v};
   if(k==="px"){commit(next);return}
-  next.edges=new Map([...doc.edges].filter(([,e])=>fits(e.s,next.cols,next.rows)));
-  if(next.edges.size!==doc.edges.size){
-    ask("Уменьшить лист?","За новыми границами останется часть плана. Эти участки и обрезанные круги будут удалены. Действие можно отменить.","Уменьшить",()=>commit(next,true));
-  }else commit(next,true);
+  let clipped=false;
+  next.levels=doc.levels.map(l=>{
+    const edges=new Map([...l.edges].filter(([,e])=>fits(e.s,next.cols,next.rows)));
+    const fitsCell=k=>k%200<next.cols&&Math.floor(k/200)<next.rows;
+    const marks=l.marks.filter(m=>m.x+m.w<=next.cols&&m.y+m.h<=next.rows);
+    const free=new Set([...l.free].filter(fitsCell)),materials=new Map([...l.materials].filter(([k])=>fitsCell(k)));
+    if(edges.size<l.edges.size||marks.length<l.marks.length||free.size<l.free.size||materials.size<l.materials.size)clipped=true;
+    return {...l,edges,marks,free,materials};
+  });
+  if(clipped)ask("Уменьшить лист?","За новыми границами останутся стены или разметка. Они будут удалены на всех этажах. Действие можно отменить.","Уменьшить",()=>commit(next,true));
+  else commit(next,true);
+}
+
+let showLower=true,addingLevel=false,selection=null,showMarkup=true,repeatMark=null;
+let lastPhoto=null;
+function syncLevels(){
+  const f=layer();
+  if(lastPhoto!==f.photo){
+    lastPhoto=f.photo;underlay=f.photo.value||null;aligning=false;
+    repeatMark=null;opacity=.65;$("opacity").value=65;
+  }
+  $("level").replaceChildren(...doc.levels.map((l,i)=>new Option(l.title,String(i))));
+  $("level").value=String(doc.active);
+  $("level").title=f.title;
+  $("addLevel").disabled=doc.levels.length>=100;
+  $("lower").hidden=!doc.active;
+  $("lower").setAttribute("aria-pressed",showLower);
+  $("lower").innerHTML=icon(showLower?"eye":"off");
+}
+function switchLevel(index){
+  release();doc={...doc,active:index};hover=null;selection=null;remember();sync();
+}
+$("level").onchange=e=>switchLevel(+e.target.value);
+$("lower").onclick=()=>{showLower=!showLower;syncLevels();render()};
+function showLevelBox(add){
+  addingLevel=add;
+  const f=layer();
+  $("levelHeading").textContent=add?"Добавить этаж":"Настройки этажа";
+  $("applyLevel").textContent=add?"Добавить":"Сохранить";
+  let n=doc.levels.length+1;
+  while(doc.levels.some(l=>l.title==="Этаж "+n))n++;
+  $("levelTitle").value=add?"Этаж "+n:f.title;
+  $("levelHeight").value=f.height;
+  $("duplicateRow").hidden=!add;
+  $("duplicateLevel").checked=false;
+  $("deleteLevel").hidden=add||doc.levels.length===1;
+  $("levelNote").textContent=(add?"Новый этаж появится над текущим. ":"")+"В Foundry высота равна числу клеток, умноженному на дистанцию на клетку. Сетка общая для всех этажей.";
+  $("levelBox").showModal();$("levelTitle").select();
+}
+$("levelTitle").oninput=()=>$("levelTitle").setCustomValidity("");
+$("editLevel").onclick=()=>showLevelBox(false);
+$("addLevel").onclick=()=>showLevelBox(true);
+$("levelForm").onsubmit=e=>{
+  e.preventDefault();
+  const title=$("levelTitle").value.trim(),height=$("levelHeight").valueAsNumber;
+  if(!title||doc.levels.some((l,i)=>(addingLevel||i!==doc.active)&&l.title===title)){
+    $("levelTitle").setCustomValidity("Укажите уникальное название этажа");$("levelTitle").reportValidity();return;
+  }
+  $("levelBox").close();
+  if(!addingLevel){editLayer({title,height});return}
+  const levels=doc.levels.slice(),active=doc.active+1;
+  // Layer data is immutable between edits. Raster backgrounds are per level and per tab.
+  const source=$("duplicateLevel").checked?layer():emptyLayer();
+  levels.splice(active,0,{...source,title,height,photo:{}});
+  showLower=true;commit({...doc,levels,active});
+};
+$("deleteLevel").onclick=()=>{
+  $("levelBox").close();
+  ask("Удалить этаж?","План «"+layer().title+"» будет удалён из проекта. Действие можно отменить.","Удалить",()=>{
+    const levels=doc.levels.filter((_,i)=>i!==doc.active);
+    commit({...doc,levels,active:Math.max(0,doc.active-1)});
+  });
+};
+$("levelBox").addEventListener("close",()=>$("levelTitle").setCustomValidity(""));
+$("showMarks").onclick=()=>{showMarkup=!showMarkup;syncMarkup();render()};
+$("planTab").onclick=()=>selectTool("wall");
+$("markTab").onclick=()=>selectTool("room");
+
+// Cell keys do not change when the sheet is resized.
+const keyOf=(x,y)=>200*y+x;
+const cellAt=p=>({x:clamp(Math.floor(p.x),0,doc.cols-1),y:clamp(Math.floor(p.y),0,doc.rows-1)});
+const cellBox=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.y-b.y)+1});
+function covers(m,x,y){
+  if(x<m.x||x>=m.x+m.w||y<m.y||y>=m.y+m.h)return false;
+  return !m.oval||((x+.5-m.x)*2/m.w-1)**2+((y+.5-m.y)*2/m.h-1)**2<=1.00001;
+}
+function eachCell(m,fn){
+  for(let y=m.y;y<m.y+m.h;y++)for(let x=m.x;x<m.x+m.w;x++)if(covers(m,x,y))fn(keyOf(x,y),x,y);
+}
+// Intersect wall segments with the links between adjacent cell centres.
+// Doors and windows bound a room too. Sample arcs more finely than one cell.
+function enclosed(start){
+  const blocked=new Set(),stride=201;
+  const block=(x,y,vertical)=>2*(y*stride+x)+vertical;
+  function cross(x,y,u,v,vertical){
+    if(x===u)return;
+    if(x>u){[x,u]=[u,x];[y,v]=[v,y]}
+    for(let a=Math.ceil(x-.5);a+.5<u;a++){
+      const b=Math.round(y+(v-y)*(a+.5-x)/(u-x));
+      blocked.add(vertical?block(b,a,1):block(a,b,0));
+    }
+  }
+  for(const {s} of layer().edges.values()){
+    const parts=s.length===5?8:1;
+    for(let j=0;j<parts;j++){
+      const [x,y,u,v]=parts===1?s:[...pointAt(s,j/parts),...pointAt(s,(j+1)/parts)];
+      cross(x,y,u,v,false);cross(y,x,v,u,true);
+    }
+  }
+  const cells=new Set([keyOf(start.x,start.y)]);
+  let open=false,x1=start.x,x2=x1,y1=start.y,y2=y1;
+  for(const k of cells){
+    const x=k%200,y=Math.floor(k/200);
+    x1=Math.min(x,x1);y1=Math.min(y,y1);x2=Math.max(x,x2);y2=Math.max(y,y2);
+    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      if(blocked.has(block(x+Math.max(0,a),y+Math.max(0,b),Math.abs(a))))continue;
+      if(x+a<0||x+a>=doc.cols||y+b<0||y+b>=doc.rows)open=true;
+      else cells.add(keyOf(x+a,y+b));
+    }
+  }
+  return {cells,open,box:cellBox({x:x1,y:y1},{x:x2,y:y2})};
+}
+let brushMode="paint",material="stone",oval=false,editing;
+function markCode(m){
+  if(m.kind==="room")return String(m.num);
+  if(m.kind==="light")return "L"+m.num;
+  let n=m.num,s="";
+  while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26)}
+  return s;
+}
+function nextNumber(kind){
+  const nums=new Set(layer().marks.filter(m=>m.kind===kind).map(m=>m.num));
+  let n=1;while(nums.has(n))n++;
+  return n;
+}
+function templateKey(m){
+  return m.kind==="room"?m.num:JSON.stringify([m.text,m.color,m.radius,m.game,m.oval,m.w,m.h]);
+}
+function syncMarkup(){
+  const plan=!planning.includes(tool),brush=["free","surface","rub"].includes(tool);
+  $("planTab").setAttribute("aria-pressed",plan);$("markTab").setAttribute("aria-pressed",!plan);
+  $("markTools").hidden=plan;$("toolList").hidden=!plan;$("toolOptions").hidden=plan;
+  $("showMarks").setAttribute("aria-pressed",showMarkup);$("showMarks").innerHTML=icon(showMarkup?"eye":"off");
+  $("materials").hidden=tool!=="surface";$("brushControls").hidden=!brush;
+  $("brushSizeRow").hidden=brushMode!=="paint";
+  $("brushLabel").textContent=$("brushSize").value+" × "+$("brushSize").value;
+  $("brushHint").textContent=tool==="rub"?"Стирает все виды разметки. Стены останутся.":(brushMode==="fill"?"Заливка до стен и проёмов. ":"")+"ПКМ стирает только этот слой.";
+  document.querySelectorAll("[data-brush]").forEach(b=>b.setAttribute("aria-pressed",brushMode===b.dataset.brush));
+  document.querySelectorAll("[data-material]").forEach(b=>b.setAttribute("aria-pressed",material===b.dataset.material));
+  $("objectMode").hidden=tool!=="prop";
+  $("squareProp").setAttribute("aria-pressed",!oval);$("roundProp").setAttribute("aria-pressed",oval);
+  const list=$("presetList");list.replaceChildren();
+  const seen=new Set();
+  const sources=tool==="light"?[layer(),...doc.levels.filter(l=>l!==layer())]:[layer()];
+  if(repeatMark&&!sources.some(l=>l.marks.includes(repeatMark)))repeatMark=null;
+  for(const source of sources)for(const m of source.marks){
+    if(tool!==m.kind)continue;
+    const key=templateKey(m);
+    if(seen.has(key))continue;
+    seen.add(key);
+    const b=document.createElement("button"),badge=document.createElement("span"),label=document.createElement("span");
+    badge.className="badge "+m.kind;badge.textContent=source===layer()?markCode(m):"+";label.textContent=m.text;
+    b.append(badge,label);b.title="Повторить · "+m.text+" · "+source.title;
+    b.setAttribute("aria-pressed",repeatMark===m);
+    b.onclick=()=>{repeatMark=repeatMark===m?null:m;if(repeatMark&&tool==="prop")oval=!!m.oval;syncMarkup();render()};
+    list.append(b);
+  }
+  $("presets").hidden=!seen.size;$("stopRepeat").hidden=!repeatMark;
+  $("optionsHint").textContent=brush?"":repeatMark?"Ставьте копии щелчком. Esc завершает повтор.":({
+    room:"Один номер может обозначать несколько комнат. Щёлкните по метке для правки.",
+    light:"Поставьте точку и опишите любой светильник. Шаблон можно повторять.",
+    prop:"Обведите место для объекта. Потяните готовую метку, чтобы переместить её."
+  }[tool]||"");
+}
+$("stopRepeat").onclick=()=>{repeatMark=null;syncMarkup();render()};
+$("brushSize").oninput=syncMarkup;
+$("squareProp").onclick=()=>{oval=false;syncMarkup()};
+$("roundProp").onclick=()=>{oval=true;syncMarkup()};
+document.querySelectorAll("[data-brush]").forEach(b=>b.onclick=()=>{brushMode=b.dataset.brush;syncMarkup()});
+for(const [key,[name,color]] of Object.entries(palette)){
+  const b=document.createElement("button");b.dataset.material=key;
+  b.innerHTML='<span class="swatch" style="background:'+color+'"></span>'+name;
+  b.onclick=()=>{material=key;syncMarkup()};
+  $("materials").append(b);
+}
+function openMark(m,index){
+  editing={m,index};
+  const room=m.kind==="room",light=m.kind==="light";
+  $("numberRow").hidden=!room;$("lightControls").hidden=!light;
+  $("roomNum").value=m.num;$("roomNum").disabled=!room;
+  $("lightRadius").value=m.radius||4;$("lightRadius").disabled=!light;
+  $("gameLight").checked=m.game!==false;$("lightColor").value=m.color||"#ffb961";
+  $("markTitle").textContent=room?"Номер комнаты":(light?"Источник света ":"Объект ")+markCode(m);
+  $("markText").placeholder=room?"Башня с винтовой лестницей на второй этаж":light?"Светящийся кристалл на пьедестале":"Каменный алтарь со свечами";
+  $("markText").value=m.text||"";$("markText").setCustomValidity("");
+  $("deleteMark").hidden=index===-1;
+  $("markHelp").textContent=(room?"У одинаковых номеров на этаже одно описание.":light?"«Повторить» сохранит точку и включит расстановку копий.":"Зона "+m.w+" × "+m.h+" кл. Размеры попадут в промпт.")+" Ctrl+Enter сохраняет.";
+  $("markBox").showModal();$("markText").focus();
+}
+$("roomNum").oninput=()=>{
+  const prev=layer().marks.find(m=>m.kind==="room"&&m.num===$("roomNum").valueAsNumber);
+  if(prev){$("markText").value=prev.text;$("markText").setCustomValidity("")}
+};
+$("markText").oninput=()=>$("markText").setCustomValidity("");
+$("markText").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();$("applyMark").click()}};
+$("deleteMark").onclick=()=>{
+  $("markBox").close();repeatMark=null;
+  editLayer({marks:layer().marks.filter((_,i)=>i!==editing.index)});
+};
+function placeMark(m,index,repeat){
+  if(m.num>9999){notify("Закончились свободные номера.");return}
+  const marks=layer().marks.slice();
+  marks[index<0?marks.length:index]=m;
+  if(m.kind==="room")for(let i=0;i<marks.length;i++){
+    const a=marks[i];
+    if(a.kind==="room"&&a.num===m.num&&a.text!==m.text)marks[i]={...a,text:m.text};
+  }
+  repeatMark=repeat?marks.find(v=>v.kind===m.kind&&templateKey(v)===templateKey(m)):null;
+  editLayer({marks});
+}
+function saveMark(repeat){
+  if(!$("markForm").reportValidity())return;
+  const {m,index}=editing,text=$("markText").value.trim();
+  if(!text){$("markText").setCustomValidity("Введите описание");$("markText").reportValidity();return}
+  const extra=m.kind==="room"?{num:$("roomNum").valueAsNumber}:m.kind==="light"?
+    {game:$("gameLight").checked,color:$("lightColor").value,radius:$("lightRadius").valueAsNumber}:{};
+  $("markBox").close();placeMark({...m,...extra,text},index,repeat);
+}
+$("markForm").onsubmit=e=>{e.preventDefault();saveMark(false)};
+$("duplicateMark").onclick=()=>saveMark(true);
+function stamp(c,cells){
+  const r=(+$("brushSize").value-1)/2;
+  for(let y=Math.max(0,c.y-r);y<=Math.min(doc.rows-1,c.y+r);y++)
+    for(let x=Math.max(0,c.x-r);x<=Math.min(doc.cols-1,c.x+r);x++)cells.add(keyOf(x,y));
+}
+function beginMarkup(d,p,erase){
+  d.mode="markup";d.erase=erase||tool==="rub";d.first=cellAt(p);
+  if(!showMarkup){showMarkup=true;syncMarkup()}
+  if(["free","surface","rub"].includes(tool)){
+    d.cells=brushMode==="fill"?enclosed(d.first).cells:new Set();
+  }else{
+    d.index=layer().marks.findIndex(m=>m.kind===tool&&covers(m,d.first.x,d.first.y));
+    d.mark=layer().marks[d.index]||{...repeatMark,kind:tool,num:tool==="room"&&repeatMark?repeatMark.num:nextNumber(tool),
+      ...d.first,w:1,h:1};
+  }
+  moveMarkup(d,p);
+}
+function moveMarkup(d,p){
+  const c=cellAt(p);
+  if(d.cells){
+    if(brushMode==="paint"){
+      const n=Math.ceil(Math.hypot(d.last.x-p.x,d.last.y-p.y)*2)||1;
+      for(let i=1;i<=n;i++)stamp(cellAt({x:d.last.x+(p.x-d.last.x)*i/n,y:d.last.y+(p.y-d.last.y)*i/n}),d.cells);
+      d.last=p;
+    }else if(brushMode==="box"){
+      d.cells.clear();eachCell(cellBox(d.first,c),k=>d.cells.add(k));
+    }
+    return;
+  }
+  const m=d.mark;
+  if(d.index!==-1)d.next={...m,x:clamp(m.x+c.x-d.first.x,0,doc.cols-m.w),y:clamp(m.y+c.y-d.first.y,0,doc.rows-m.h)};
+  else if(tool==="prop"){
+    const b=repeatMark&&c.x===d.first.x&&c.y===d.first.y?
+      {x:Math.min(c.x,doc.cols-repeatMark.w),y:Math.min(c.y,doc.rows-repeatMark.h),w:repeatMark.w,h:repeatMark.h}:cellBox(d.first,c);
+    d.next={...m,...b,oval};
+  }else d.next={...m,...c};
+}
+function finishMarkup(d){
+  const l=layer();
+  if(d.cells){
+    const free=new Set(l.free),materials=new Map(l.materials);
+    let marks=l.marks,skipped=false;
+    if(tool==="rub")marks=marks.filter(m=>{
+      for(let y=m.y;y<m.y+m.h;y++)for(let x=m.x;x<m.x+m.w;x++)if(covers(m,x,y)&&d.cells.has(keyOf(x,y)))return false;
+      return true;
+    });
+    const blocked=new Set();
+    if(tool==="free"&&!d.erase)for(const m of marks)if(m.kind==="prop")eachCell(m,k=>blocked.add(k));
+    for(const k of d.cells){
+      if(tool!=="surface"){
+        if(d.erase)free.delete(k);
+        else if(blocked.has(k))skipped=true;
+        else free.add(k);
+      }
+      if(tool!=="free")d.erase?materials.delete(k):materials.set(k,material);
+    }
+    if(skipped)notify("Клетки с объектами пропущены.");
+    editLayer({free,materials,marks});return;
+  }
+  const {index,next:m}=d;
+  if(d.erase){
+    if(index!==-1){repeatMark=null;editLayer({marks:l.marks.filter((_,i)=>i!==index)})}
+    return;
+  }
+  if(index!==-1&&m.x===d.mark.x&&m.y===d.mark.y){openMark(m,index);return}
+  let error="";
+  eachCell(m,(k,x,y)=>{
+    if(m.kind==="prop"&&l.free.has(k))error="Здесь отмечен проход. Выберите «Свободно» и сотрите его правой кнопкой мыши.";
+    if(l.marks.some((a,i)=>i!==index&&a.kind===m.kind&&covers(a,x,y)))error="Здесь уже есть такая метка.";
+  });
+  if(error){notify(error);return}
+  if(index!==-1||repeatMark)placeMark(m,index,!!repeatMark);
+  else openMark(m,index);
+}
+
+const inBox=(b,x,y)=>x>=b.x&&y>=b.y&&x<=b.x+b.w&&y<=b.y+b.h;
+const inCells=(b,x,y)=>covers(b,x,y)&&(!b.mask||b.mask.has(keyOf(x,y)));
+const corners=b=>[[b.x,b.y],[b.x+b.w,b.y],[b.x+b.w,b.y+b.h],[b.x,b.y+b.h]];
+function handleAt(b,p){
+  if(!b||!p)return -1;
+  return corners(b).findIndex(([x,y])=>Math.hypot(p.x-x,p.y-y)*layout.cell<=10);
+}
+function containsEdge(b,s){
+  const [x,y,u,v,n]=s;
+  if(n)return inBox(b,x-u,y-u)&&inBox(b,x+u,y+u)&&(!b.mask||b.mask.has(keyOf(Math.floor(x),Math.floor(y))));
+  if(!inBox(b,x,y)||!inBox(b,u,v))return false;
+  if(!b.mask)return true;
+  const a=(x+u)/2,c=(y+v)/2;
+  return [Math.floor(a),Math.ceil(a)-1].some(i=>[Math.floor(c),Math.ceil(c)-1].some(j=>inCells(b,i,j)));
+}
+function getSelection(b){
+  const l=layer(),edges=new Map([...l.edges].filter(([,e])=>containsEdge(b,e.s)));
+  const cells=new Set();
+  eachCell(b,(k,x,y)=>{if(inCells(b,x,y))cells.add(k)});
+  const marks=new Set(l.marks.filter(m=>{
+    let ok=true;eachCell(m,k=>{if(!cells.has(k))ok=false});return ok;
+  }));
+  const round=[...edges.values()].some(e=>e.s.length===5);
+  if(!edges.size&&!marks.size&&![...cells].some(k=>l.free.has(k)||l.materials.has(k)))return null;
+  return {...b,edges,marks,cells,round};
+}
+function beginSelection(d,p){
+  d.mode="selection";
+  const corner=handleAt(selection,p);
+  if(corner!==-1){d.action="resize";d.anchor=corners(selection)[(corner+2)%4];d.corner=corner}
+  else if(selection&&inBox(selection,p.x,p.y))d.action="move";
+  else {selection=null;d.action="box"}
+  moveSelection(d,p);
+}
+function moveSelection(d,p){
+  const [a,b]=nodeOf(p),s=selection;
+  if(d.action==="box"){
+    const [x,y]=d.start;
+    d.box={x:Math.min(x,a),y:Math.min(y,b),w:Math.abs(a-x),h:Math.abs(b-y)};
+    return;
+  }
+  if(d.action==="move"){
+    d.box={x:clamp(s.x+Math.round(p.x-d.origin.x),0,doc.cols-s.w),y:clamp(s.y+Math.round(p.y-d.origin.y),0,doc.rows-s.h),w:s.w,h:s.h};
+  }else{
+    const [x,y]=d.anchor,dx=[1,2].includes(d.corner)?1:-1,dy=d.corner>1?1:-1;
+    const maxW=dx>0?doc.cols-x:x,maxH=dy>0?doc.rows-y:y;
+    let w=clamp((a-x)*dx,1,maxW),h=clamp((b-y)*dy,1,maxH);
+    if(s.round){
+      const factor=Math.min(maxW/s.w,maxH/s.h,Math.max(w/s.w,h/s.h));
+      w=Math.max(1,Math.round(s.w*factor));h=Math.max(1,Math.round(s.h*factor));
+    }
+    d.box={x:dx>0?x:x-w,y:dy>0?y:y-h,w,h};
+  }
+  const k=[d.box.x,d.box.y,d.box.w,d.box.h].join(",");
+  if(k!==d.key){
+    d.key=k;d.changed=k!==[s.x,s.y,s.w,s.h].join(",");
+    d.ghost=d.changed?transformSelection(s,d.box):null;
+  }
+}
+function transformSelection(s,b){
+  const l=layer(),edges=new Map(l.edges),free=new Set(l.free),materials=new Map(l.materials);
+  const marks=l.marks.filter(m=>!s.marks.has(m));
+  for(const k of s.edges.keys())edges.delete(k);
+  for(const k of s.cells){free.delete(k);materials.delete(k)}
+  if(!b)return {edges,free,materials,marks};
+  const sx=b.w/s.w,sy=b.h/s.h;
+  const X=x=>b.x+Math.round((x-s.x)*sx),Y=y=>b.y+Math.round((y-s.y)*sy);
+  const moved=new Map(),circles=new Map();
+  for(const {s:segment,t} of runs(s.edges).sort((a,b)=>(a.t!=="wall")-(b.t!=="wall"))){
+    const [x,y,u,v,n]=segment;
+    if(n){
+      const id=[x,y,u].join(",");
+      if(!circles.has(id)){
+        const diam=Math.min(b.w,b.h,Math.max(1,Math.round(u*2*Math.min(sx,sy))));
+        const cx=clamp(X(x-u),b.x,b.x+b.w-diam)+diam/2,cy=clamp(Y(y-u),b.y,b.y+b.h-diam)+diam/2;
+        circles.set(id,circle(cx,cy,diam/2));
+      }
+      const seg=circles.get(id),i=Math.round(v*seg.length/n),j=Math.round((v+1)*seg.length/n);
+      const parts=seg.slice(i,j);
+      if(!parts.length&&t!=="wall")parts.push(seg[Math.floor((v+.5)*seg.length/n)]);
+      paint(moved,parts,t);
+    }else{
+      let a=X(x),c=Y(y),z=X(u),f=Y(v);
+      if(t!=="wall"&&z===a&&c===f){
+        if(x!==u)z+=a===b.x+b.w?-1:1;
+        else f+=c===b.y+b.h?-1:1;
+      }
+      paint(moved,line(a,c,z,f),t);
+    }
+  }
+  for(const {s:seg,t} of moved.values())paint(edges,[seg],t,t==="wall");
+  const mask=new Set(),roundRoom=s.round&&s.w===s.h&&[...s.edges.values()].some(({s:seg})=>seg.length===5&&seg[2]*2===s.w&&seg[0]-seg[2]===s.x&&seg[1]-seg[2]===s.y)&&s.mask;
+  const movedMarks=new Set();
+  eachCell(b,(k,x,y)=>{
+    const ox=s.x+Math.floor((x-b.x+.5)/sx),oy=s.y+Math.floor((y-b.y+.5)/sy);
+    let src=keyOf(ox,oy);
+    if(roundRoom&&Math.hypot(x+.5-b.x-b.w/2,y+.5-b.y-b.h/2)>b.w/2)return;
+    if(roundRoom&&!s.cells.has(src)){
+      const stepX=Math.sign(s.x+s.w/2-ox-.5),stepY=Math.sign(s.y+s.h/2-oy-.5);
+      src=[keyOf(ox+stepX,oy),keyOf(ox,oy+stepY),keyOf(ox+stepX,oy+stepY)].find(k=>s.cells.has(k));
+    }
+    if(!s.cells.has(src))return;
+    mask.add(k);
+    if(l.free.has(src))free.add(k);
+    if(l.materials.has(src))materials.set(k,l.materials.get(src));
+  });
+  for(const m of s.marks){
+    const point=m.kind!=="prop";
+    const x=clamp(point?Math.floor(b.x+(m.x-s.x+.5)*sx):X(m.x),b.x,b.x+b.w-1);
+    const y=clamp(point?Math.floor(b.y+(m.y-s.y+.5)*sy):Y(m.y),b.y,b.y+b.h-1);
+    const next={...m,x,y,w:point?1:Math.max(1,X(m.x+m.w)-x),h:point?1:Math.max(1,Y(m.y+m.h)-y)};
+    movedMarks.add(next);marks.push(next);
+  }
+  const used={prop:new Set(),light:new Set(),room:new Set()};
+  let conflict=false;
+  for(const m of marks)eachCell(m,k=>{
+    if(used[m.kind].has(k)||m.kind==="prop"&&free.has(k))conflict=true;
+    used[m.kind].add(k);
+  });
+  return {edges,free,materials,marks,mask,moved,movedMarks,conflict};
+}
+function finishSelection(d){
+  if(d.action==="box"){
+    let b=d.box;
+    if(!b.w||!b.h){
+      const region=enclosed(cellAt(d.origin));
+      if(region.open){notify("Обведите нужную область рамкой или щёлкните внутри замкнутой комнаты.");return}
+      b={...region.box,mask:region.cells};
+    }
+    selection=getSelection(b);
+    if(!selection)notify("В этой области нет целых стен или разметки.");
+  }else if(d.changed){
+    const {mask,moved,movedMarks,conflict,...patch}=d.ghost;
+    if(conflict){notify("Метки накладываются друг на друга или объект закрывает проход. Выберите другое место или размер.");return}
+    const round=selection.round;
+    editLayer(patch);
+    selection={...d.box,mask,cells:mask,marks:movedMarks,edges:moved,round};
+  }
+  render();
+}
+function drawSelection(c,p){
+  const b=drag?.mode==="selection"?drag.box:selection;
+  const bar=$("selActions");
+  bar.hidden=!b||!!drag||!!aligning||hand;
+  if(!b||aligning)return;
+  c.save();c.translate(layout.left,layout.top);
+  c.fillStyle="#7057ff1e";c.fillRect(b.x*p,b.y*p,b.w*p,b.h*p);
+  c.lineWidth=3;c.strokeStyle="#fff";c.strokeRect(b.x*p,b.y*p,b.w*p,b.h*p);
+  c.lineWidth=2;c.strokeStyle="#6641d9";c.setLineDash([7,4]);c.strokeRect(b.x*p,b.y*p,b.w*p,b.h*p);
+  c.setLineDash([]);c.fillStyle="white";
+  for(const [x,y] of corners(b)){c.fillRect(x*p-5,y*p-5,10,10);c.strokeRect(x*p-5,y*p-5,10,10)}
+  c.restore();
+  if(!bar.hidden){
+    $("selSize").textContent=b.w+" × "+b.h;
+    bar.style.left=clamp(layout.left+(b.x+b.w/2)*p-bar.offsetWidth/2,2,layout.w-bar.offsetWidth-2)+"px";
+    const y=layout.top+b.y*p-46;
+    bar.style.top=clamp(y<0?layout.top+(b.y+b.h)*p+12:y,2,layout.h-37)+"px";
+  }
+}
+$("delSel").onclick=()=>{if(selection)editLayer(transformSelection(selection,null))};
+$("endSel").onclick=()=>{selection=null;render()};
+
+// Paint the two sides of a curved wall separately in cells crossed by it.
+// The saved material still belongs to the side containing the centre of the cell.
+function materialBorders(edges){
+  const arcs=new Map(),bounds=new Map();
+  for(const {s} of edges.values()){
+    if(s.length!==5)continue;
+    const key=s.slice(0,3).join(",");
+    if(!arcs.has(key))arcs.set(key,{s,count:0});
+    arcs.get(key).count++;
+  }
+  for(const {s:[a,b,r,,n],count} of arcs.values()){
+    if(count!==n)continue;
+    const inside=(x,y)=>Math.hypot(x+.5-a,y+.5-b)<r;
+    for(let y=b-r;y<b+r;y++)for(let x=a-r;x<a+r;x++){
+      const dx=Math.abs(x+.5-a),dy=Math.abs(y+.5-b);
+      if(Math.hypot(dx+.5,dy+.5)<=r||Math.hypot(Math.max(0,dx-.5),Math.max(0,dy-.5))>=r)continue;
+      const k=keyOf(x,y),center=inside(x,y);
+      let near=null,dist=Infinity;
+      for(let i=x-1;i<=x+1;i++)for(let j=y-1;j<=y+1;j++){
+        if(i<0||i>=doc.cols||j<0||j>=doc.rows||inside(i,j)===center)continue;
+        const d=Math.hypot(i-x,j-y)+Math.abs(Math.hypot(i+.5-a,j+.5-b)-r)*.1;
+        if(d<dist){near=keyOf(i,j);dist=d}
+      }
+      bounds.set(k,{a,b,r,inner:center?k:near,outer:center?near:k});
+    }
+  }
+  return bounds;
+}
+function drawTerrain(c,l,stroke){
+  const painting=stroke&&tool!=="free";
+  if(!l.materials.size&&!painting)return;
+  const data=painting?new Map(l.materials):l.materials;
+  if(painting)for(const k of stroke.cells)stroke.erase?data.delete(k):data.set(k,material);
+  const bounds=materialBorders(l.edges);
+  for(const [k,v] of data){
+    if(bounds.has(k))continue;
+    c.fillStyle=palette[v][1];
+    c.fillRect(k%200,Math.floor(k/200),1.001,1.001);
+  }
+  for(const [k,{a,b,r,inner,outer}] of bounds){
+    const x=k%200,y=Math.floor(k/200);
+    for(const side of [outer,inner]){
+      if(!data.has(side))continue;
+      c.save();c.beginPath();c.rect(x,y,1.001,1.001);c.clip();
+      c.beginPath();
+      if(side===outer)c.rect(x,y,1.001,1.001);
+      c.moveTo(a+r,b);c.arc(a,b,r,0,TAU);
+      c.fillStyle=palette[data.get(side)][1];c.fill("evenodd");c.restore();
+    }
+  }
+}
+function drawCells(c,l,p,alpha=1,interactive=false){
+  c.save();c.scale(p,p);c.globalAlpha=alpha;
+  const stroke=interactive&&drag?.cells?drag:null;
+  function fill(k,col){
+    c.fillStyle=col;c.fillRect(k%200,Math.floor(k/200),1.004,1.004);
+  }
+  drawTerrain(c,l,stroke);
+  c.lineWidth=.055;c.strokeStyle="#008799";c.beginPath();
+  function stripes(k){
+    const x=k%200,y=Math.floor(k/200);
+    fill(k,"#26e9eb55");
+    c.moveTo(x,y+.5);c.lineTo(x+.5,y);
+    c.moveTo(x+.5,y+1);c.lineTo(x+1,y+.5);
+  }
+  for(const k of l.free)if(!(stroke&&tool!=="surface"&&stroke.cells.has(k)))stripes(k);
+  if(stroke&&tool==="free"&&!stroke.erase)for(const k of stroke.cells)stripes(k);
+  c.stroke();
+  if(stroke&&stroke.erase)for(const k of stroke.cells)fill(k,"#ef42602e");
+  c.restore();
+}
+function drawMarks(c,l,p,alpha=1,interactive=false){
+  c.save();c.globalAlpha=alpha;
+  const active=interactive&&drag?.mode==="markup"&&drag.next?drag:null;
+  const marks=active?l.marks.filter((_,i)=>i!==active.index):l.marks.slice();
+  if(active&&!active.erase)marks.push(active.next);
+  const cell=interactive&&hover&&!hand&&!aligning?cellAt(hover):null;
+  c.save();c.scale(p,p);
+  if(interactive&&cell&&!drag&&planning.includes(tool)){
+    const {x,y}=cell;
+    const r=["surface","free","rub"].includes(tool)&&brushMode==="paint"?(+$("brushSize").value-1)/2:0;
+    c.strokeStyle="#6851d9";c.lineWidth=1.7/p;c.strokeRect(x-r,y-r,1+r*2,1+r*2);
+    const m=marks.find(m=>m.kind==="light"&&covers(m,x,y));
+    if(m&&tool==="light"){
+      const g=c.createRadialGradient(x+.5,y+.5,0,x+.5,y+.5,m.radius);
+      g.addColorStop(0,m.color+"99");g.addColorStop(1,m.color+"00");
+      c.fillStyle=g;c.strokeStyle=m.color;c.beginPath();c.arc(x+.5,y+.5,m.radius,0,TAU);c.fill();c.stroke();
+    }
+  }
+  for(const m of marks){
+    if(m.kind!=="prop")continue;
+    c.beginPath();
+    if(m.oval)c.ellipse(m.x+m.w/2,m.y+m.h/2,m.w/2-.09,m.h/2-.09,0,0,TAU);
+    else c.rect(m.x+.09,m.y+.09,m.w-.18,m.h-.18);
+    c.fillStyle="#ff9a364d";c.fill();c.lineWidth=.06;c.strokeStyle="#a74804";c.setLineDash([.17,.09]);c.stroke();
+  }
+  c.restore();c.textAlign="center";c.textBaseline="middle";
+  const counts=new Map();
+  for(const m of marks){
+    let x=m.x+m.w/2,y=m.y+m.h/2;
+    const k=keyOf(Math.floor(x),Math.floor(y));
+    const n=counts.get(k)||0;counts.set(k,n+1);
+    if(n){x+=x<doc.cols-1?.37:-.37;y+=n===1?-.35:.35}
+    const light=m.kind==="light",prop=m.kind==="prop",code=markCode(m);
+    const r=(n?.25:light?.325:.35)*p;
+    x=clamp(x*p,r+.02*p,(doc.cols-.02)*p-r);y=clamp(y*p,r+.02*p,(doc.rows-.02)*p-r);
+    c.beginPath();
+    if(prop)c.roundRect(x-r,y-r,2*r,2*r,r*.32);
+    else c.arc(x,y,r,0,TAU);
+    c.fillStyle=prop?"#963d00":light?"#ffda60":"#214792";c.fill();
+    c.strokeStyle=light?"#986111":"#fff";c.lineWidth=.04*p;c.stroke();
+    c.fillStyle=light?"#412500":"white";c.font="bold "+r*(code.length>1?1.05:1.32)+"px Arial, sans-serif";
+    c.fillText(code,x,y+.045*r,1.71*r);
+  }
+  c.restore();
+}
+function markHint(){
+  if(!hover||!showMarkup||drag)return "";
+  const {x,y}=cellAt(hover);
+  return layer().marks.filter(m=>covers(m,x,y)).map(m=>markCode(m)+" · "+m.text).join("  /  ");
 }
 
 const board=$("board"),ctx=board.getContext("2d");
@@ -534,16 +1394,16 @@ function gridLayer(c,p,alpha=1,output=false){
   for(let j=1;j<doc.rows;j++){const y=pos(j*p);c.moveTo(0,y);c.lineTo(w,y)}
   c.stroke();c.restore();
 }
-function drawWalls(c,edges,p,alpha=1,preview=false){
+function drawWalls(c,edges,p,alpha=1,preview=false,hideSecret=false){
   c.save();c.scale(p,p);c.globalAlpha=alpha;
-  for(const t of ["wall","door","window","erase"]){
+  for(const t of ["wall","door","window","secret","erase"]){
     c.beginPath();c.lineWidth=Math.max(1/p,t==="wall"?.176:.255);
     c.lineCap=t==="wall"?"square":"butt";
     c.strokeStyle=preview&&t==="wall"?"#6150d3":t==="erase"?"#fd4b52":colors[t];
     for(const edge of edges.values()){
-      if(edge.t!==t)continue;
+      if((hideSecret&&edge.t==="secret"?"wall":edge.t)!==t)continue;
       const s=edge.s;
-      if(s.length===5&&t!=="door"){
+      if(s.length===5&&t!=="door"&&t!=="secret"){
         const [x,y,r,i,n]=s;
         c.moveTo(...pointAt(s,0));c.arc(x,y,r,TAU*i/n,TAU*(i+1)/n);
       }else{
@@ -598,11 +1458,15 @@ function drawBoard(){
   c.beginPath();c.rect(0,0,width,height);c.clip();
   if(underlay)drawImage(c,p,underlay);
   const alpha=underlay?opacity:1;
+  const f=drag?.ghost||layer();
+  if(showMarkup)drawCells(c,f,p,alpha,true);
+  if(showLower&&doc.active)drawWalls(c,doc.levels[doc.active-1].edges,p,.16*alpha);
   if(gridVisible)gridLayer(c,p,alpha);
   if(underlay&&alpha>0){
     c.save();c.shadowColor="white";c.shadowBlur=3;
-    drawWalls(c,doc.edges,p,alpha);c.restore();
-  }else drawWalls(c,doc.edges,p,alpha);
+    drawWalls(c,f.edges,p,alpha);c.restore();
+  }else drawWalls(c,f.edges,p,alpha);
+  if(showMarkup)drawMarks(c,f,p,alpha,true);
   if(drag?.mode==="draw"){
     if(drag.type==="round"&&drag.preview.length){
       const [x,y,r]=drag.preview[0];
@@ -611,7 +1475,7 @@ function drawBoard(){
     drawWalls(c,drag.preview.map(s=>({s,t:drag.type==="rect"||drag.type==="round"?"wall":drag.type})),p,.84,true);
   }else if(drag?.mode==="pull"&&drag.target){
     drawPull(c,drag,p);
-  }else if(hover&&!aligning&&!space&&!hand&&["door","window","erase"].includes(tool)){
+  }else if(hover&&!aligning&&!space&&!hand&&["door","window","secret","erase"].includes(tool)){
     const hit=nearest(hover)|| (tool!=="erase"?closestSide(hover):null);
     if(hit)drawWalls(c,[{s:hit,t:tool}],p,.68,true);
   }
@@ -620,12 +1484,18 @@ function drawBoard(){
     const [x,y]=drag?.end||nodeOf(hover);
     c.beginPath();c.arc(left+x*p,top+y*p,4.5,0,TAU);c.fillStyle="#7660eb";c.fill();c.lineWidth=1.5;c.strokeStyle="white";c.stroke();
   }
+  drawSelection(c,p);
   $("coords").textContent=hover?"X "+Math.min(doc.cols,Math.floor(hover.x)+1)+"   Y "+Math.min(doc.rows,Math.floor(hover.y)+1):"X —   Y —";
   $("zoom").textContent=Math.round(view.zoom*100)+"%";
   $("minus").disabled=view.zoom<=.4;$("plus").disabled=view.zoom>=32;
   const pan=space||hand||drag?.mode==="pan";
   board.style.cursor=pan?(drag?"grabbing":"grab"):aligning==="align"?"move":"crosshair";
-  $("hint").textContent=pan?"Перетащите лист":aligning==="pull"?"Потяните угол фона к узлу · Alt без привязки":aligning?"Перетащите фон · Стрелки для сдвига на 1 px":toolData.find(t=>t[0]===tool)[2];
+  if(!pan&&!aligning&&selection){
+    const corner=handleAt(selection,hover);
+    if(corner>=0)board.style.cursor=corner%2?"nesw-resize":"nwse-resize";
+    else if(hover&&inBox(selection,hover.x,hover.y))board.style.cursor="move";
+  }
+  $("hint").textContent=pan?"Перетащите лист":aligning==="pull"?"Потяните угол фона к узлу · Alt без привязки":aligning?"Перетащите фон · Стрелки для сдвига на 1 px":markHint()||toolData.find(t=>t[0]===tool)[2];
 }
 function outputCanvas(kind,target){
   const preview=!!target;
@@ -638,8 +1508,10 @@ function outputCanvas(kind,target){
   g.fillStyle="#fff";g.fillRect(0,0,w,h);
   if(kind==="map")drawImage(g,p,underlay);
   else{
+    if($("inkMarks").checked)drawCells(g,layer(),p);
     if($("inkGrid").checked)gridLayer(g,p,1,true);
-    drawWalls(g,doc.edges,p);
+    drawWalls(g,layer().edges,p,1,false,true);
+    if($("inkMarks").checked)drawMarks(g,layer(),p);
   }
   return c;
 }
@@ -675,10 +1547,10 @@ function closestSide({x,y}){
 }
 function nearest(p){
   let best=null,dist=clamp(10/layout.cell,.21,.44);
-  for(const {s,t} of doc.edges.values()){
+  for(const {s,t} of layer().edges.values()){
     const [a,b,u,v,n]=s;
     let d;
-    if(n&&t!=="door"){
+    if(n&&t!=="door"&&t!=="secret"){
       const ang=((Math.atan2(p.y-b,p.x-a)/TAU+1)%1)*n;
       if(ang<v||ang>=v+1)continue;
       d=Math.abs(Math.hypot(p.x-a,p.y-b)-u);
@@ -708,7 +1580,7 @@ function addStroke(d,p){
     const a=horizontal?x0:y0,b=horizontal?p.x:p.y;
     const from=Math.floor(Math.min(a,b)+.19),to=Math.ceil(Math.max(a,b)-.19);
     const spans=horizontal?line(from,k,to,k):line(k,from,k,to);
-    const hits=spans.filter(s=>doc.edges.has(s.join(",")));
+    const hits=spans.filter(s=>layer().edges.has(s.join(",")));
     if(hits.length)return hits;
   }
   return [...d.stroke.values()];
@@ -758,8 +1630,10 @@ board.addEventListener("pointerdown",e=>{
   const type=e.button===2?"erase":tool;
   board.setPointerCapture(e.pointerId);hover=p;
   drag={id:e.pointerId,mode,origin:p,last:p,start:nodeOf(p),type,preview:[],dx:view.dx,dy:view.dy,ix:underlay?.x,iy:underlay?.y};
-  if(mode==="draw"){
-    if(type==="erase"||(["door","window"].includes(type)&&nearest(p)))drag.stroke=new Map();
+  if(mode==="draw"&&planning.includes(tool))beginMarkup(drag,p,e.button===2);
+  else if(mode==="draw"&&tool==="select"&&e.button===0)beginSelection(drag,p);
+  else if(mode==="draw"){
+    if(type==="erase"||(["door","window","secret"].includes(type)&&nearest(p)))drag.stroke=new Map();
     moveStroke(p,e.shiftKey);
   }
   render();
@@ -777,7 +1651,9 @@ function pointerMove(e){
     }else if(drag.mode==="pull"){
       drag.lastPointerX=p.mx;drag.lastPointerY=p.my;
       drag.target=targetPoint(p,e.altKey);
-    }else moveStroke(p,e.shiftKey);
+    }else if(drag.mode==="markup")moveMarkup(drag,p);
+    else if(drag.mode==="selection")moveSelection(drag,p);
+    else moveStroke(p,e.shiftKey);
   }
   render();
 }
@@ -792,6 +1668,8 @@ board.addEventListener("pointerup",e=>{
   if(!drag||e.pointerId!==drag.id)return;
   pointerMove(e);
   const d=drag;release();
+  if(d.mode==="markup"){finishMarkup(d);return}
+  if(d.mode==="selection"){finishSelection(d);return}
   if(d.mode==="pull"){applyPull(d);return}
   if(d.mode==="align"){
     if(underlay.x!==d.ix||underlay.y!==d.iy)recordAdjustment({x:d.ix,y:d.iy,scale:underlay.scale});
@@ -799,10 +1677,10 @@ board.addEventListener("pointerup",e=>{
     return;
   }
   if(d.mode!=="draw"||!d.preview.length)return;
-  const edges=new Map(doc.edges);
+  const edges=new Map(layer().edges);
   const room=d.type==="rect"||d.type==="round";
   paint(edges,d.preview,room?"wall":d.type,room);
-  if(d.preview.some(s=>edges.get(s.join(","))?.t!==doc.edges.get(s.join(","))?.t))commit({...doc,edges});
+  if(d.preview.some(s=>edges.get(s.join(","))?.t!==layer().edges.get(s.join(","))?.t))editLayer({edges});
 });
 board.addEventListener("lostpointercapture",e=>{if(e.pointerId===drag?.id)release()});
 board.addEventListener("pointercancel",release);
@@ -820,12 +1698,14 @@ $("minus").onclick=()=>zoomAt(.8);
 $("undo").onclick=()=>stepHistory(historyBack,historyNext);
 $("redo").onclick=()=>stepHistory(historyNext,historyBack);
 $("toggleGrid").onclick=()=>{gridVisible=!gridVisible;syncGrid();render()};
-$("clear").onclick=()=>ask("Очистить план?","Все стены и проёмы будут удалены. Размер сетки сохранится.","Очистить",()=>commit({...doc,edges:new Map()}));
-function replacePlan(next){
-  if(!doc.edges.size&&!underlay){newPlan(next);return}
-  ask("Открыть другой план?",underlay?"Подложка будет снята. Сохраните её отдельно, если она нужна.":"Текущий чертёж можно вернуть через Ctrl+Z, пока вкладка открыта.","Продолжить",()=>newPlan(next));
+$("clear").onclick=()=>ask("Очистить этаж?","Стены, проёмы и разметка текущего этажа будут удалены. Размер сетки сохранится.","Очистить",()=>editLayer({edges:new Map(),marks:[],free:new Set(),materials:new Map()}));
+function replacePlan(next,initialTool="wall"){
+  const replace=()=>{newPlan(next);selectTool(initialTool)};
+  if(doc.levels.length===1&&!hasArt(layer())&&!underlay){replace();return}
+  ask("Открыть другой план?",doc.levels.some(l=>l.photo.value)?"Подложки будут сняты. Сохраните их отдельно, если они нужны.":"Текущий чертёж можно вернуть через Ctrl+Z, пока вкладка открыта.","Продолжить",replace);
 }
 $("new").onclick=()=>replacePlan({...blank(doc.cols,doc.rows,doc.px),units:doc.units,distance:doc.distance});
+$("annotated").onclick=()=>{$("helpBox").close();replacePlan(annotatedDemo(),"room")};
 $("example").onclick=()=>{$("helpBox").close();replacePlan(demo())};
 $("help").onclick=()=>$("helpBox").showModal();
 for(const k of ["cols","rows","px"])$(k).onchange=()=>changeGrid(k);
@@ -843,13 +1723,13 @@ document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{
 window.addEventListener("keydown",e=>{
   if(document.querySelector("dialog[open]"))return;
   const mod=e.ctrlKey||e.metaKey;
-  if(["INPUT","TEXTAREA"].includes(e.target.tagName)){
+  if(["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)){
     if(e.code==="Enter"){e.preventDefault();e.target.blur()}
     if(e.code==="Escape"){e.target.value=doc[e.target.id]??e.target.value;e.target.blur()}
     if(!mod||!["KeyS","KeyO"].includes(e.code))return;
     e.target.blur();
   }
-  if(e.code==="Escape"){release();aligning=false;hand=false;updateImageUI();render();return}
+  if(e.code==="Escape"){release();selection=null;repeatMark=null;syncMarkup();aligning=false;hand=false;updateImageUI();render();return}
   if(drag)return;
   if(mod){
     if(aligning&&e.code==="KeyZ"&&!e.shiftKey){
@@ -862,7 +1742,10 @@ window.addEventListener("keydown",e=>{
   if(e.code==="Space"){space=true;e.preventDefault();render()}
   if(e.code==="KeyG")$("toggleGrid").click();
   if(e.code==="KeyF")fit();
-  if(/^Digit[1-6]$/.test(e.code))selectTool(toolData[Number(e.code.at(-1))-1][0]);
+  if(selection&&e.code==="Delete")$("delSel").click();
+  const hot=["KeyN","KeyP","KeyB","KeyM","KeyL","KeyE"].indexOf(e.code);
+  if(hot>=0)selectTool(planning[hot]);
+  if(/^Digit[1-8]$/.test(e.code))selectTool(toolData[Number(e.code.at(-1))-1][0]);
   if(aligning==="align"&&e.code.startsWith("Arrow")){
     e.preventDefault();const n=(e.shiftKey?10:1)/doc.px;
     if(!e.repeat)recordAdjustment(currentTransform());
@@ -964,7 +1847,8 @@ function applyPull(d){
 }
 
 function filename(suffix){
-  return (doc.name.replace(/[<>:"/\\|?*\x00-\x1f]/g,"_").trim().slice(0,64)||"Карта")+"-"+doc.cols+"x"+doc.rows+"-"+doc.px+"px"+suffix;
+  const tag=doc.levels.length>1&&suffix.endsWith(".png")?"-"+(doc.active+1)+"-"+layer().title:"";
+  return ((doc.name+tag).replace(/[<>:"/\\|?*\x00-\x1f]/g,"_").trim().slice(0,64)||"Карта")+"-"+doc.cols+"x"+doc.rows+"-"+doc.px+"px"+suffix;
 }
 function download(blob,suffix,name=filename(suffix)){
   const url=URL.createObjectURL(blob),a=document.createElement("a");
@@ -978,7 +1862,7 @@ $("open").onclick=()=>$("projectFile").click();
 $("projectFile").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   try{
-    if(f.size>12000000)throw Error("size");
+    if(f.size>96000000)throw Error("size");
     replacePlan(decode(await f.text()));
   }catch{notify("Откройте проект .plan.json, сохранённый в «Контуре».")}
 };
@@ -998,12 +1882,37 @@ function saveCanvas(kind){
 }
 $("savePng").onclick=()=>saveCanvas("plan");
 $("saveImg").onclick=()=>saveCanvas("map");
+function promptGuide(f){
+  const lines=[],rooms=new Map(),pos=m=>"("+[m.x+1,m.y+1].join(", ")+")";
+  for(const m of f.marks){
+    if(m.kind==="room"){
+      if(!rooms.has(m.num))rooms.set(m.num,{text:m.text,locations:[]});
+      rooms.get(m.num).locations.push(pos(m));
+    }
+  }
+  for(const [num,r] of [...rooms].sort(([a],[b])=>a-b))
+    lines.push("Комната "+num+" · "+r.locations.join(" и ")+" — "+r.text+(r.locations.length>1?". Применить к каждому помещению с этим номером.":""));
+  for(const m of f.marks){
+    if(m.kind==="prop")lines.push(markCode(m)+" · оранжевая область, "+(m.oval?"овал":"прямоугольник")+" "+m.w+" × "+m.h+" кл., верхний левый угол "+pos(m)+" — "+m.text+". В пределах указанной области.");
+    if(m.kind==="light")lines.push(markCode(m)+" · жёлтый значок в клетке "+pos(m)+" — "+m.text+". Оттенок света "+m.color+", радиус около "+m.radius+" кл. Сохрани проходимость пола.");
+  }
+  if(f.materials.size){
+    lines.push("Покрытия пола и земли по цвету заливки. Передай фактуру и естественный цвет материала.");
+    for(const key of new Set(f.materials.values()))lines.push(palette[key][1]+" — "+palette[key][0].toLowerCase()+".");
+  }
+  if(f.free.size)lines.push("Бирюзовая диагональная штриховка — свободные игровые клетки. Оставь их проходимыми и свободными от любых объектов, мебели, завалов и напольного декора. Продолжай текстуру поверхности. Это требование важнее описания комнаты.");
+  return lines.length?"\n\nРазметка на шаблоне. Координаты клеток (столбец, строка) считаются от (1, 1) в левом верхнем углу, вправо и вниз.\n"+lines.join("\n")+"\nУбери из результата все цифры, буквы, значки, штриховку и границы зон. Не переноси цвета разметки на объекты.":"";
+}
+const gridPrompt="Тонкие линии сетки служат только для привязки. ";
 function makePrompt(){
+  const f=layer();
   return "Создай игровую карту для виртуального стола по приложенному чертежу. Строгая ортографическая проекция, камера точно вертикально вниз, 90° к плоскости пола. Крыши сняты. Видны горизонтальные срезы стен. Исключи перспективу, наклон, изометрию, фасады и видимые боковые плоскости стен.\n\n"+
-  "Сохрани весь кадр, поля и пропорции "+doc.cols+":"+doc.rows+" ("+dimensions()+"). Сетка "+doc.cols+" × "+doc.rows+" клеток, шаг "+doc.px+" px. Начало в левом верхнем углу. Чёрные линии задают оси стен, зелёные — дверные проёмы, фиолетовые — окна. "+($("inkGrid").checked?"Тонкие линии сетки служат только для привязки. ":"")+
+  "Сохрани весь кадр, поля и пропорции "+doc.cols+":"+doc.rows+" ("+dimensions()+"). Сетка "+doc.cols+" × "+doc.rows+" клеток, шаг "+doc.px+" px. Начало в левом верхнем углу. Чёрные линии задают оси стен, зелёные — дверные проёмы, фиолетовые — окна. "+($("inkGrid").checked?gridPrompt:"")+
   "Сохрани точные положения, длины и толщину стен, форму кругов, ширину проходов и все проёмы. Не добавляй комнаты и не сдвигай их. Не обрезай края.\n\n"+
-  "Цвета чертежа служат только для указания типа объекта. Полностью убери их с готовой карты. На месте каждого зелёного отрезка изобрази дверь из натурального коричневого дерева с железными петлями. На месте каждого фиолетового отрезка изобрази окно с обычным бесцветным стеклом в тонкой раме. Без зелёной краски на дверях, фиолетовых стёкол, цветной подсветки и магического свечения. Не рисуй сетку, подписи, легенду, рамку, персонажей или жетоны. Декор не должен перекрывать двери и проходы.\n\n"+
-  "Оформление — средневековая крепость из серого камня, тёплый свет факелов, потёртые плиты пола, трава и грунт снаружи.";
+  "Цвета чертежа служат только для указания типа объекта. Полностью убери их с готовой карты. На месте каждого зелёного отрезка изобрази дверь из подходящего для локации материала. На месте каждого фиолетового отрезка изобрази окно с обычным бесцветным стеклом в тонкой раме. Без зелёной краски на дверях и фиолетовых стёкол. Не рисуй сетку, подписи, легенду, рамку, персонажей или жетоны. Декор не должен перекрывать двери и проходы.\n\n"+
+  (doc.name==="Северный форт"?"Средневековая крепость из серого камня, трава и грунт снаружи.":doc.name==="Новый план"?"Подбери обстановку по назначению помещений.":"Локация «"+doc.name+"».")+
+  (doc.levels.length>1?" Покажи только уровень «"+f.title+"».":"")+
+  ($("inkMarks").checked?promptGuide(f):"");
 }
 function setTab(scene){
   $("pngTab").setAttribute("aria-pressed",!scene);$("sceneTab").setAttribute("aria-pressed",scene);
@@ -1011,24 +1920,38 @@ function setTab(scene){
 }
 $("pngTab").onclick=()=>setTab(false);
 $("sceneTab").onclick=()=>setTab(true);
-let defaultText="";
+const promptDrafts=new WeakMap();
+let original="",guide="";
 function refreshPreview(){
   outputCanvas("plan",$("preview"));
-  const old=defaultText;
-  defaultText=makePrompt();
-  if(!old||$("prompt").value===old)$("prompt").value=defaultText;
+  const prev=original,oldGuide=guide;
+  original=makePrompt();guide=$("inkMarks").checked?promptGuide(layer()):"";
+  let value=$("prompt").value;
+  if(!prev||value===prev)value=original;
   else{
-    const key="Тонкие линии сетки служат только для привязки. ";
-    if(!$("inkGrid").checked)$("prompt").value=$("prompt").value.replace(key,"");
-    else if(!$("prompt").value.includes(key))$("prompt").value+="\n"+key;
+    if(!$("inkGrid").checked)value=value.replace(gridPrompt,"");
+    else if(!value.includes(gridPrompt))value+="\n"+gridPrompt;
+    if(oldGuide!==guide){
+      if(oldGuide&&value.includes(oldGuide))value=value.replace(oldGuide,()=>guide);
+      else if(guide)value+=guide;
+      else if(oldGuide)value=original;
+    }
   }
+  $("prompt").value=value;
 }
-$("inkGrid").onchange=refreshPreview;
+$("inkGrid").onchange=$("inkMarks").onchange=refreshPreview;
+$("exportBox").addEventListener("close",()=>promptDrafts.set(layer().photo,{original,value:$("prompt").value}));
 $("export").onclick=()=>{
+  const f=layer();
+  $("inkMarksRow").hidden=!f.marks.length&&!f.free.size&&!f.materials.size;
+  $("exportLevel").textContent=doc.levels.length>1?"Только «"+f.title+"» · "+(doc.active+1)+" из "+doc.levels.length:"";
   $("pngSize").textContent=dimensions();
   $("sceneInfo").textContent="Квадратная сетка · "+doc.cols+" × "+doc.rows+" · "+doc.px+" px/клетку";
-  $("sceneInfo").append(document.createElement("br"),dimensions()+" · Поля 0% · Сдвиг 0, 0");
-  if(defaultText&&defaultText.replace("Тонкие линии сетки служат только для привязки. ","")!==makePrompt().replace("Тонкие линии сетки служат только для привязки. ",""))defaultText="";
+  const count=doc.levels.reduce((n,l)=>n+l.marks.filter(m=>m.kind==="light"&&m.game).length,0);
+  $("sceneInfo").append(document.createElement("br"),dimensions()+" · Поля 0% · Сдвиг 0, 0",document.createElement("br"),"Уровней — "+doc.levels.length+" · Источников света — "+count);
+  const draft=promptDrafts.get(f.photo);
+  original=makePrompt();guide=$("inkMarks").checked?promptGuide(f):"";
+  $("prompt").value=draft?.original===original?draft.value:original;
   $("copy").innerHTML=icon("copy")+"Копировать";
   setTab(false);refreshPreview();$("exportBox").showModal();
 };
@@ -1068,23 +1991,36 @@ function runs(edges){
   return [...out,...arcs];
 }
 function sceneData(){
-  const level="defaultLevel0000",p=doc.px,walls=[];
-  const emit=(t,v)=>{
-    const c=v.map(n=>Math.round(n*p));
-    if((c[0]===c[2])&&(c[1]===c[3]))return;
-    const sense=t==="window"?0:20;
-    walls.push({_id:"K"+walls.length.toString(36).padStart(15,"0"),c,levels:[level],
-      light:sense,sight:sense,move:20,sound:20,door:t==="door"?1:0,ds:0,dir:0});
-  };
-  for(const {s,t} of runs(doc.edges)){
-    if(s.length===4||t==="door"){emit(t,endpoints(s));continue}
-    // Sagitta less than half a pixel before rounding integer coordinates.
-    const parts=Math.max(1,Math.ceil((TAU/s[4])/(2*Math.acos(1-.5/(s[2]*p)))));
-    for(let i=0;i<parts;i++)emit(t,[...pointAt(s,i/parts),...pointAt(s,(i+1)/parts)]);
+  const p=doc.px,walls=[],lights=[],levels=[];
+  const id=(key,i)=>key+i.toString(36).padStart(15,"0");
+  let elevation=0;
+  for(const [i,f] of doc.levels.entries()){
+    const level=i?id("F",i):"defaultLevel0000";
+    const bottom=elevation,top=+(bottom+doc.distance*f.height).toFixed(6);
+    elevation=top;
+    levels.push({_id:level,name:f.title,elevation:{bottom,top},background:{src:null,color:"#eeeeee"}});
+    const emit=(t,v)=>{
+      const c=v.map(n=>Math.round(n*p));
+      if((c[0]===c[2])&&(c[1]===c[3]))return;
+      const sense=t==="window"?0:20;
+      walls.push({_id:id("K",walls.length),c,levels:[level],
+        light:sense,sight:sense,move:20,sound:20,door:t==="door"?1:t==="secret"?2:0,ds:0,dir:0});
+    };
+    for(const {s,t} of runs(f.edges)){
+      if(s.length===4||t==="door"||t==="secret"){emit(t,endpoints(s));continue}
+      // Sagitta less than half a pixel before rounding integer coordinates.
+      const parts=Math.max(1,Math.ceil((TAU/s[4])/(2*Math.acos(1-.5/(s[2]*p)))));
+      for(let j=0;j<parts;j++)emit(t,[...pointAt(s,j/parts),...pointAt(s,(j+1)/parts)]);
+    }
+    for(const m of f.marks)if(m.kind==="light"&&m.game){
+      const dim=+(m.radius*doc.distance).toFixed(6);
+      lights.push({_id:id("L",lights.length),name:m.text.slice(0,100),x:Math.round((m.x+.5)*p),y:Math.round((m.y+.5)*p),
+        elevation:bottom,levels:[level],config:{dim,bright:dim/2,color:m.color,alpha:.35}});
+    }
   }
   return {
     name:doc.name,width:doc.cols*p,height:doc.rows*p,padding:0,shiftX:0,shiftY:0,
-    initialLevel:level,levels:[{_id:level,name:"Основной уровень",background:{src:null,color:"#eeeeee"}}],
+    initialLevel:levels[0]._id,levels,lights,
     grid:{type:1,size:p,distance:doc.distance,units:doc.units,style:"solidLines",thickness:1,alpha:.2,color:"#000000"},
     walls,_stats:{coreVersion:"14.365"}
   };
@@ -1114,16 +2050,18 @@ $("compare").onclick=$("replace").onclick=()=>$("mapFile").click();
 $("mapFile").onchange=async e=>{
   const f=e.target.files[0];e.target.value="";if(!f)return;
   if(!["image/png","image/jpeg","image/webp"].includes(f.type)){notify("Выберите PNG, JPEG или WebP.");return}
-  const img=new Image(),url=URL.createObjectURL(f);
+  const photo=layer().photo,img=new Image(),url=URL.createObjectURL(f);
   try{
     img.src=url;await img.decode();
-    underlay={image:img,scale:1,x:0,y:0,changes:[]};aligning="align";hand=false;
+    photo.value={image:img,scale:1,x:0,y:0,changes:[]};
+    if(layer().photo!==photo)return;
+    underlay=photo.value;selection=null;aligning="align";hand=false;
     opacity=.65;$("opacity").value=65;
     updateImageUI();fit();$("saveImg").scrollIntoView({block:"nearest"});
   }catch{notify("Не удалось прочитать картинку. Попробуйте PNG, JPEG или WebP.")}
   finally{URL.revokeObjectURL(url)}
 };
-$("detach").onclick=()=>{underlay=null;aligning=false;updateImageUI();render()};
+$("detach").onclick=()=>{layer().photo.value=null;underlay=null;aligning=false;updateImageUI();render()};
 for(const mode of ["align","pull"])$(mode).onclick=()=>{aligning=!hand&&aligning===mode?false:mode;hand=false;updateImageUI();render()};
 $("opacity").oninput=e=>{opacity=Number(e.target.value)/100;render()};
 $("imgScale").onchange=e=>{

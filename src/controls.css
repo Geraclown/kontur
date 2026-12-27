@@ -1,0 +1,129 @@
+:root{--side:254px}
+#annotated{margin-bottom:10px}
+.tools{padding:15px 12px 12px}
+.tooltabs{margin:0 3px 12px}
+.tooltabs button{padding:0 7px}
+#toolList,#markTools{display:flex;flex-direction:column;gap:2px}
+.tool{height:38px}
+#toolList .rule{margin:4px 8px}
+#toolOptions{margin:12px 6px 0}
+#toolOptions p,#exportLevel{font-size:12px;color:var(--sub);margin:9px 0 2px}
+#toolOptions p:empty,#exportLevel:empty{display:none}
+#toolOptions .tabs{margin:9px 0}
+#toolOptions .tabs button{padding:0 5px;font-size:12px;height:29px}
+#toolOptions h2{margin:0}
+#toolOptions .link{padding:0 4px;font-size:12px;height:26px;color:var(--accent)}
+#presets .row{justify-content:space-between}
+#presetList{display:grid;gap:3px;max-height:165px;overflow:auto;scrollbar-width:thin}
+#presetList button{justify-content:flex-start;min-width:0;max-width:100%;height:32px;font-size:13px;padding:0 8px;gap:8px}
+#presetList button span:last-child,#selSize{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{min-width:21px;height:21px;display:grid;place-content:center;font-size:11px;font-weight:700;border-radius:6px;color:#fff;padding:0 4px;background:#254589}
+.badge.prop{background:#924000}
+.badge.light{background:#ffd15c;color:#352311;border-radius:50%}
+#materials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
+#materials button{font-size:11px;gap:4px;padding:0;height:32px;background:#292a32;border:1px solid transparent}
+#materials button[aria-pressed=true]{border-color:var(--accent)}
+#materials .swatch{position:static;width:10px;height:10px}
+#hint{display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#cursor{min-width:0}
+#materials button{min-width:0}
+#materials button[aria-pressed=true]{background:var(--selected)}
+#levelForm .fields label:first-child{flex:1.4}
+#markForm>label{display:block}
+#toolOptions p{overflow-wrap:anywhere}
+#brushSizeRow{gap:7px;font-size:12px}
+#brushSizeRow input{min-width:0;flex:1;margin:5px 0}
+#brushLabel{white-space:nowrap}
+#toolList .tool[data-tool="secret"] .ico{color:#ff829c}
+#markTools .tool[data-tool="room"] .ico{color:#92baff}
+#markTools .tool[data-tool="prop"] .ico{color:#ffa973}
+#markTools .tool[data-tool="free"] .ico{color:#66dbea}
+#markTools .tool[data-tool="surface"] .ico{color:#a5d993}
+#markTools .tool[data-tool="light"] .ico{color:#f4cb70}
+#showMarks[aria-pressed=true],#lower[aria-pressed=true]{background:none;color:var(--accent)}
+#showMarks[aria-pressed=false],#lower[aria-pressed=false]{color:var(--muted)}
+select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radius:4px;max-width:155px;padding:4px;cursor:pointer;outline-color:var(--accent)}
+.levelGroup{min-width:0}
+#level{min-width:74px;font-size:13px;font-weight:600;height:32px;flex:1}
+#selActions{display:flex;align-items:center;gap:4px;position:absolute;background:#24232f;border:1px solid #51466c;padding:2px 5px;border-radius:9px;box-shadow:0 3px 12px #0004;max-width:95%}
+#selSize{font-size:12px;margin:0 6px}
+#selActions .icon{width:28px;height:27px}
+#selActions .ico{width:16px}
+.danger{color:#ff9baf}
+.tick{display:flex;align-items:center;margin:12px 0}
+#markForm>label{margin-bottom:12px}
+#markText{height:84px;font-size:14px}
+#lightColor{padding:2px 5px;cursor:pointer}
+#exportLevel{margin:0 0 10px;color:var(--accent)}
+#inkMarksRow{margin-top:-3px}
+@media(max-height:830px){
+  .tools{padding:11px 10px 10px}
+  .tool{height:34px}
+  .tooltabs{margin-bottom:8px}
+  #toolList .rule{margin:2px 9px}
+  .grid{padding-top:12px;padding-bottom:12px}
+  #reference{padding-top:12px}
+}
+@media(max-width:1100px){
+  :root{--side:225px}
+  #toolOptions{margin-left:2px;margin-right:2px}
+  #level{max-width:130px}
+}
+@media(min-width:701px) and (max-width:880px){
+  .bar{gap:2px;padding:10px 6px 0}
+  .group .icon{width:27px;height:30px}
+  #zoom{min-width:39px;padding:0 2px}
+  .group{padding:1px;gap:0}
+  .group .sep{margin:0 2px}
+  #level{max-width:92px;min-width:63px}
+}
+@media(max-width:700px){
+  .bar{flex-wrap:wrap;justify-content:space-between;row-gap:4px}
+  .bar>.grow{display:none}
+  .bar .group{gap:0}
+  .group .icon{width:28px}
+  .group .sep{margin:0 1px}
+  .levelGroup{order:3;flex:0 0 100%;justify-content:center}
+  #level{max-width:65vw;height:26px;text-align:center}
+  .levelGroup .icon{height:26px}
+  .tools{padding:4px 3px}
+  #toolList,#markTools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+  #toolList{grid-template-columns:repeat(4,minmax(0,1fr))}
+  .tooltabs{margin:0 5px 3px;padding:2px}
+  .tooltabs button{height:26px}
+  .tool{height:42px;gap:2px;font-size:10px}
+  .tool .ico{width:17px;height:17px}
+  #toolList .tool{flex-direction:row;gap:4px}
+  #toolList .swatch{display:none}
+  #toolList .tool{height:28px}
+  #markTools .tool{height:54px;white-space:normal;line-height:1.15}
+  #toolOptions{margin:2px 8px}
+  #toolOptions p{font-size:11px;margin:3px 0}
+  #toolOptions .tabs{margin:3px 0}
+  #materials{grid-template-columns:repeat(5,1fr)}
+  #materials button{height:24px;font-size:10px}
+  #materials .swatch{width:8px;height:8px}
+  #toolList .tool{justify-content:center}
+  #presetList{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  #showMarks{flex-shrink:0}
+  #presetList{max-height:62px}
+  aside{max-height:43dvh}
+  #levelBox .fields{gap:10px}
+  .end{gap:5px}
+  .end button:not(.icon){padding:0 10px;font-size:13px}
+  #help{display:flex}
+}
+@media(max-width:365px){
+  #materials{grid-template-columns:repeat(3,1fr)}
+  .bar .group .icon{width:25px}
+  .grid{gap:5px;padding:6px}
+  .grid input[type=number]{padding-left:6px;padding-right:2px}
+  .grid input[type=number]::-webkit-inner-spin-button{display:none}
+  .grid .cell{width:35%}
+  .tooltabs .tabs{padding:0}
+  #markForm .fields{gap:8px}
+  #toolList .tool .ico{width:14px}
+  .bar{padding:6px 4px 0}
+  #markTools .tool{font-size:9px}
+  #toolList .tool{font-size:9px}
+}

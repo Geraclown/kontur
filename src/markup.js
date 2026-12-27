@@ -1,0 +1,226 @@
+// Cell keys do not change when the sheet is resized.
+const keyOf=(x,y)=>200*y+x;
+const cellAt=p=>({x:clamp(Math.floor(p.x),0,doc.cols-1),y:clamp(Math.floor(p.y),0,doc.rows-1)});
+const cellBox=(a,b)=>({x:Math.min(a.x,b.x),y:Math.min(a.y,b.y),w:Math.abs(a.x-b.x)+1,h:Math.abs(a.y-b.y)+1});
+function covers(m,x,y){
+  if(x<m.x||x>=m.x+m.w||y<m.y||y>=m.y+m.h)return false;
+  return !m.oval||((x+.5-m.x)*2/m.w-1)**2+((y+.5-m.y)*2/m.h-1)**2<=1.00001;
+}
+function eachCell(m,fn){
+  for(let y=m.y;y<m.y+m.h;y++)for(let x=m.x;x<m.x+m.w;x++)if(covers(m,x,y))fn(keyOf(x,y),x,y);
+}
+// Intersect wall segments with the links between adjacent cell centres.
+// Doors and windows bound a room too. Sample arcs more finely than one cell.
+function enclosed(start){
+  const blocked=new Set(),stride=201;
+  const block=(x,y,vertical)=>2*(y*stride+x)+vertical;
+  function cross(x,y,u,v,vertical){
+    if(x===u)return;
+    if(x>u){[x,u]=[u,x];[y,v]=[v,y]}
+    for(let a=Math.ceil(x-.5);a+.5<u;a++){
+      const b=Math.round(y+(v-y)*(a+.5-x)/(u-x));
+      blocked.add(vertical?block(b,a,1):block(a,b,0));
+    }
+  }
+  for(const {s} of layer().edges.values()){
+    const parts=s.length===5?8:1;
+    for(let j=0;j<parts;j++){
+      const [x,y,u,v]=parts===1?s:[...pointAt(s,j/parts),...pointAt(s,(j+1)/parts)];
+      cross(x,y,u,v,false);cross(y,x,v,u,true);
+    }
+  }
+  const cells=new Set([keyOf(start.x,start.y)]);
+  let open=false,x1=start.x,x2=x1,y1=start.y,y2=y1;
+  for(const k of cells){
+    const x=k%200,y=Math.floor(k/200);
+    x1=Math.min(x,x1);y1=Math.min(y,y1);x2=Math.max(x,x2);y2=Math.max(y,y2);
+    for(const [a,b] of [[1,0],[-1,0],[0,1],[0,-1]]){
+      if(blocked.has(block(x+Math.max(0,a),y+Math.max(0,b),Math.abs(a))))continue;
+      if(x+a<0||x+a>=doc.cols||y+b<0||y+b>=doc.rows)open=true;
+      else cells.add(keyOf(x+a,y+b));
+    }
+  }
+  return {cells,open,box:cellBox({x:x1,y:y1},{x:x2,y:y2})};
+}
+let brushMode="paint",material="stone",oval=false,editing;
+function markCode(m){
+  if(m.kind==="room")return String(m.num);
+  if(m.kind==="light")return "L"+m.num;
+  let n=m.num,s="";
+  while(n){n--;s=String.fromCharCode(65+n%26)+s;n=Math.floor(n/26)}
+  return s;
+}
+function nextNumber(kind){
+  const nums=new Set(layer().marks.filter(m=>m.kind===kind).map(m=>m.num));
+  let n=1;while(nums.has(n))n++;
+  return n;
+}
+function templateKey(m){
+  return m.kind==="room"?m.num:JSON.stringify([m.text,m.color,m.radius,m.game,m.oval,m.w,m.h]);
+}
+function syncMarkup(){
+  const plan=!planning.includes(tool),brush=["free","surface","rub"].includes(tool);
+  $("planTab").setAttribute("aria-pressed",plan);$("markTab").setAttribute("aria-pressed",!plan);
+  $("markTools").hidden=plan;$("toolList").hidden=!plan;$("toolOptions").hidden=plan;
+  $("showMarks").setAttribute("aria-pressed",showMarkup);$("showMarks").innerHTML=icon(showMarkup?"eye":"off");
+  $("materials").hidden=tool!=="surface";$("brushControls").hidden=!brush;
+  $("brushSizeRow").hidden=brushMode!=="paint";
+  $("brushLabel").textContent=$("brushSize").value+" × "+$("brushSize").value;
+  $("brushHint").textContent=tool==="rub"?"Стирает все виды разметки. Стены останутся.":(brushMode==="fill"?"Заливка до стен и проёмов. ":"")+"ПКМ стирает только этот слой.";
+  document.querySelectorAll("[data-brush]").forEach(b=>b.setAttribute("aria-pressed",brushMode===b.dataset.brush));
+  document.querySelectorAll("[data-material]").forEach(b=>b.setAttribute("aria-pressed",material===b.dataset.material));
+  $("objectMode").hidden=tool!=="prop";
+  $("squareProp").setAttribute("aria-pressed",!oval);$("roundProp").setAttribute("aria-pressed",oval);
+  const list=$("presetList");list.replaceChildren();
+  const seen=new Set();
+  const sources=tool==="light"?[layer(),...doc.levels.filter(l=>l!==layer())]:[layer()];
+  if(repeatMark&&!sources.some(l=>l.marks.includes(repeatMark)))repeatMark=null;
+  for(const source of sources)for(const m of source.marks){
+    if(tool!==m.kind)continue;
+    const key=templateKey(m);
+    if(seen.has(key))continue;
+    seen.add(key);
+    const b=document.createElement("button"),badge=document.createElement("span"),label=document.createElement("span");
+    badge.className="badge "+m.kind;badge.textContent=source===layer()?markCode(m):"+";label.textContent=m.text;
+    b.append(badge,label);b.title="Повторить · "+m.text+" · "+source.title;
+    b.setAttribute("aria-pressed",repeatMark===m);
+    b.onclick=()=>{repeatMark=repeatMark===m?null:m;if(repeatMark&&tool==="prop")oval=!!m.oval;syncMarkup();render()};
+    list.append(b);
+  }
+  $("presets").hidden=!seen.size;$("stopRepeat").hidden=!repeatMark;
+  $("optionsHint").textContent=brush?"":repeatMark?"Ставьте копии щелчком. Esc завершает повтор.":({
+    room:"Один номер может обозначать несколько комнат. Щёлкните по метке для правки.",
+    light:"Поставьте точку и опишите любой светильник. Шаблон можно повторять.",
+    prop:"Обведите место для объекта. Потяните готовую метку, чтобы переместить её."
+  }[tool]||"");
+}
+$("stopRepeat").onclick=()=>{repeatMark=null;syncMarkup();render()};
+$("brushSize").oninput=syncMarkup;
+$("squareProp").onclick=()=>{oval=false;syncMarkup()};
+$("roundProp").onclick=()=>{oval=true;syncMarkup()};
+document.querySelectorAll("[data-brush]").forEach(b=>b.onclick=()=>{brushMode=b.dataset.brush;syncMarkup()});
+for(const [key,[name,color]] of Object.entries(palette)){
+  const b=document.createElement("button");b.dataset.material=key;
+  b.innerHTML='<span class="swatch" style="background:'+color+'"></span>'+name;
+  b.onclick=()=>{material=key;syncMarkup()};
+  $("materials").append(b);
+}
+function openMark(m,index){
+  editing={m,index};
+  const room=m.kind==="room",light=m.kind==="light";
+  $("numberRow").hidden=!room;$("lightControls").hidden=!light;
+  $("roomNum").value=m.num;$("roomNum").disabled=!room;
+  $("lightRadius").value=m.radius||4;$("lightRadius").disabled=!light;
+  $("gameLight").checked=m.game!==false;$("lightColor").value=m.color||"#ffb961";
+  $("markTitle").textContent=room?"Номер комнаты":(light?"Источник света ":"Объект ")+markCode(m);
+  $("markText").placeholder=room?"Башня с винтовой лестницей на второй этаж":light?"Светящийся кристалл на пьедестале":"Каменный алтарь со свечами";
+  $("markText").value=m.text||"";$("markText").setCustomValidity("");
+  $("deleteMark").hidden=index===-1;
+  $("markHelp").textContent=(room?"У одинаковых номеров на этаже одно описание.":light?"«Повторить» сохранит точку и включит расстановку копий.":"Зона "+m.w+" × "+m.h+" кл. Размеры попадут в промпт.")+" Ctrl+Enter сохраняет.";
+  $("markBox").showModal();$("markText").focus();
+}
+$("roomNum").oninput=()=>{
+  const prev=layer().marks.find(m=>m.kind==="room"&&m.num===$("roomNum").valueAsNumber);
+  if(prev){$("markText").value=prev.text;$("markText").setCustomValidity("")}
+};
+$("markText").oninput=()=>$("markText").setCustomValidity("");
+$("markText").onkeydown=e=>{if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();$("applyMark").click()}};
+$("deleteMark").onclick=()=>{
+  $("markBox").close();repeatMark=null;
+  editLayer({marks:layer().marks.filter((_,i)=>i!==editing.index)});
+};
+function placeMark(m,index,repeat){
+  if(m.num>9999){notify("Закончились свободные номера.");return}
+  const marks=layer().marks.slice();
+  marks[index<0?marks.length:index]=m;
+  if(m.kind==="room")for(let i=0;i<marks.length;i++){
+    const a=marks[i];
+    if(a.kind==="room"&&a.num===m.num&&a.text!==m.text)marks[i]={...a,text:m.text};
+  }
+  repeatMark=repeat?marks.find(v=>v.kind===m.kind&&templateKey(v)===templateKey(m)):null;
+  editLayer({marks});
+}
+function saveMark(repeat){
+  if(!$("markForm").reportValidity())return;
+  const {m,index}=editing,text=$("markText").value.trim();
+  if(!text){$("markText").setCustomValidity("Введите описание");$("markText").reportValidity();return}
+  const extra=m.kind==="room"?{num:$("roomNum").valueAsNumber}:m.kind==="light"?
+    {game:$("gameLight").checked,color:$("lightColor").value,radius:$("lightRadius").valueAsNumber}:{};
+  $("markBox").close();placeMark({...m,...extra,text},index,repeat);
+}
+$("markForm").onsubmit=e=>{e.preventDefault();saveMark(false)};
+$("duplicateMark").onclick=()=>saveMark(true);
+function stamp(c,cells){
+  const r=(+$("brushSize").value-1)/2;
+  for(let y=Math.max(0,c.y-r);y<=Math.min(doc.rows-1,c.y+r);y++)
+    for(let x=Math.max(0,c.x-r);x<=Math.min(doc.cols-1,c.x+r);x++)cells.add(keyOf(x,y));
+}
+function beginMarkup(d,p,erase){
+  d.mode="markup";d.erase=erase||tool==="rub";d.first=cellAt(p);
+  if(!showMarkup){showMarkup=true;syncMarkup()}
+  if(["free","surface","rub"].includes(tool)){
+    d.cells=brushMode==="fill"?enclosed(d.first).cells:new Set();
+  }else{
+    d.index=layer().marks.findIndex(m=>m.kind===tool&&covers(m,d.first.x,d.first.y));
+    d.mark=layer().marks[d.index]||{...repeatMark,kind:tool,num:tool==="room"&&repeatMark?repeatMark.num:nextNumber(tool),
+      ...d.first,w:1,h:1};
+  }
+  moveMarkup(d,p);
+}
+function moveMarkup(d,p){
+  const c=cellAt(p);
+  if(d.cells){
+    if(brushMode==="paint"){
+      const n=Math.ceil(Math.hypot(d.last.x-p.x,d.last.y-p.y)*2)||1;
+      for(let i=1;i<=n;i++)stamp(cellAt({x:d.last.x+(p.x-d.last.x)*i/n,y:d.last.y+(p.y-d.last.y)*i/n}),d.cells);
+      d.last=p;
+    }else if(brushMode==="box"){
+      d.cells.clear();eachCell(cellBox(d.first,c),k=>d.cells.add(k));
+    }
+    return;
+  }
+  const m=d.mark;
+  if(d.index!==-1)d.next={...m,x:clamp(m.x+c.x-d.first.x,0,doc.cols-m.w),y:clamp(m.y+c.y-d.first.y,0,doc.rows-m.h)};
+  else if(tool==="prop"){
+    const b=repeatMark&&c.x===d.first.x&&c.y===d.first.y?
+      {x:Math.min(c.x,doc.cols-repeatMark.w),y:Math.min(c.y,doc.rows-repeatMark.h),w:repeatMark.w,h:repeatMark.h}:cellBox(d.first,c);
+    d.next={...m,...b,oval};
+  }else d.next={...m,...c};
+}
+function finishMarkup(d){
+  const l=layer();
+  if(d.cells){
+    const free=new Set(l.free),materials=new Map(l.materials);
+    let marks=l.marks,skipped=false;
+    if(tool==="rub")marks=marks.filter(m=>{
+      for(let y=m.y;y<m.y+m.h;y++)for(let x=m.x;x<m.x+m.w;x++)if(covers(m,x,y)&&d.cells.has(keyOf(x,y)))return false;
+      return true;
+    });
+    const blocked=new Set();
+    if(tool==="free"&&!d.erase)for(const m of marks)if(m.kind==="prop")eachCell(m,k=>blocked.add(k));
+    for(const k of d.cells){
+      if(tool!=="surface"){
+        if(d.erase)free.delete(k);
+        else if(blocked.has(k))skipped=true;
+        else free.add(k);
+      }
+      if(tool!=="free")d.erase?materials.delete(k):materials.set(k,material);
+    }
+    if(skipped)notify("Клетки с объектами пропущены.");
+    editLayer({free,materials,marks});return;
+  }
+  const {index,next:m}=d;
+  if(d.erase){
+    if(index!==-1){repeatMark=null;editLayer({marks:l.marks.filter((_,i)=>i!==index)})}
+    return;
+  }
+  if(index!==-1&&m.x===d.mark.x&&m.y===d.mark.y){openMark(m,index);return}
+  let error="";
+  eachCell(m,(k,x,y)=>{
+    if(m.kind==="prop"&&l.free.has(k))error="Здесь отмечен проход. Выберите «Свободно» и сотрите его правой кнопкой мыши.";
+    if(l.marks.some((a,i)=>i!==index&&a.kind===m.kind&&covers(a,x,y)))error="Здесь уже есть такая метка.";
+  });
+  if(error){notify(error);return}
+  if(index!==-1||repeatMark)placeMark(m,index,!!repeatMark);
+  else openMark(m,index);
+}

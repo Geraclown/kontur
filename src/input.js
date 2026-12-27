@@ -17,10 +17,10 @@ function closestSide({x,y}){
 }
 function nearest(p){
   let best=null,dist=clamp(10/layout.cell,.21,.44);
-  for(const {s,t} of doc.edges.values()){
+  for(const {s,t} of layer().edges.values()){
     const [a,b,u,v,n]=s;
     let d;
-    if(n&&t!=="door"){
+    if(n&&t!=="door"&&t!=="secret"){
       const ang=((Math.atan2(p.y-b,p.x-a)/TAU+1)%1)*n;
       if(ang<v||ang>=v+1)continue;
       d=Math.abs(Math.hypot(p.x-a,p.y-b)-u);
@@ -50,7 +50,7 @@ function addStroke(d,p){
     const a=horizontal?x0:y0,b=horizontal?p.x:p.y;
     const from=Math.floor(Math.min(a,b)+.19),to=Math.ceil(Math.max(a,b)-.19);
     const spans=horizontal?line(from,k,to,k):line(k,from,k,to);
-    const hits=spans.filter(s=>doc.edges.has(s.join(",")));
+    const hits=spans.filter(s=>layer().edges.has(s.join(",")));
     if(hits.length)return hits;
   }
   return [...d.stroke.values()];
@@ -100,8 +100,10 @@ board.addEventListener("pointerdown",e=>{
   const type=e.button===2?"erase":tool;
   board.setPointerCapture(e.pointerId);hover=p;
   drag={id:e.pointerId,mode,origin:p,last:p,start:nodeOf(p),type,preview:[],dx:view.dx,dy:view.dy,ix:underlay?.x,iy:underlay?.y};
-  if(mode==="draw"){
-    if(type==="erase"||(["door","window"].includes(type)&&nearest(p)))drag.stroke=new Map();
+  if(mode==="draw"&&planning.includes(tool))beginMarkup(drag,p,e.button===2);
+  else if(mode==="draw"&&tool==="select"&&e.button===0)beginSelection(drag,p);
+  else if(mode==="draw"){
+    if(type==="erase"||(["door","window","secret"].includes(type)&&nearest(p)))drag.stroke=new Map();
     moveStroke(p,e.shiftKey);
   }
   render();
@@ -119,7 +121,9 @@ function pointerMove(e){
     }else if(drag.mode==="pull"){
       drag.lastPointerX=p.mx;drag.lastPointerY=p.my;
       drag.target=targetPoint(p,e.altKey);
-    }else moveStroke(p,e.shiftKey);
+    }else if(drag.mode==="markup")moveMarkup(drag,p);
+    else if(drag.mode==="selection")moveSelection(drag,p);
+    else moveStroke(p,e.shiftKey);
   }
   render();
 }
@@ -134,6 +138,8 @@ board.addEventListener("pointerup",e=>{
   if(!drag||e.pointerId!==drag.id)return;
   pointerMove(e);
   const d=drag;release();
+  if(d.mode==="markup"){finishMarkup(d);return}
+  if(d.mode==="selection"){finishSelection(d);return}
   if(d.mode==="pull"){applyPull(d);return}
   if(d.mode==="align"){
     if(underlay.x!==d.ix||underlay.y!==d.iy)recordAdjustment({x:d.ix,y:d.iy,scale:underlay.scale});
@@ -141,10 +147,10 @@ board.addEventListener("pointerup",e=>{
     return;
   }
   if(d.mode!=="draw"||!d.preview.length)return;
-  const edges=new Map(doc.edges);
+  const edges=new Map(layer().edges);
   const room=d.type==="rect"||d.type==="round";
   paint(edges,d.preview,room?"wall":d.type,room);
-  if(d.preview.some(s=>edges.get(s.join(","))?.t!==doc.edges.get(s.join(","))?.t))commit({...doc,edges});
+  if(d.preview.some(s=>edges.get(s.join(","))?.t!==layer().edges.get(s.join(","))?.t))editLayer({edges});
 });
 board.addEventListener("lostpointercapture",e=>{if(e.pointerId===drag?.id)release()});
 board.addEventListener("pointercancel",release);
@@ -162,12 +168,14 @@ $("minus").onclick=()=>zoomAt(.8);
 $("undo").onclick=()=>stepHistory(historyBack,historyNext);
 $("redo").onclick=()=>stepHistory(historyNext,historyBack);
 $("toggleGrid").onclick=()=>{gridVisible=!gridVisible;syncGrid();render()};
-$("clear").onclick=()=>ask("Очистить план?","Все стены и проёмы будут удалены. Размер сетки сохранится.","Очистить",()=>commit({...doc,edges:new Map()}));
-function replacePlan(next){
-  if(!doc.edges.size&&!underlay){newPlan(next);return}
-  ask("Открыть другой план?",underlay?"Подложка будет снята. Сохраните её отдельно, если она нужна.":"Текущий чертёж можно вернуть через Ctrl+Z, пока вкладка открыта.","Продолжить",()=>newPlan(next));
+$("clear").onclick=()=>ask("Очистить этаж?","Стены, проёмы и разметка текущего этажа будут удалены. Размер сетки сохранится.","Очистить",()=>editLayer({edges:new Map(),marks:[],free:new Set(),materials:new Map()}));
+function replacePlan(next,initialTool="wall"){
+  const replace=()=>{newPlan(next);selectTool(initialTool)};
+  if(doc.levels.length===1&&!hasArt(layer())&&!underlay){replace();return}
+  ask("Открыть другой план?",doc.levels.some(l=>l.photo.value)?"Подложки будут сняты. Сохраните их отдельно, если они нужны.":"Текущий чертёж можно вернуть через Ctrl+Z, пока вкладка открыта.","Продолжить",replace);
 }
 $("new").onclick=()=>replacePlan({...blank(doc.cols,doc.rows,doc.px),units:doc.units,distance:doc.distance});
+$("annotated").onclick=()=>{$("helpBox").close();replacePlan(annotatedDemo(),"room")};
 $("example").onclick=()=>{$("helpBox").close();replacePlan(demo())};
 $("help").onclick=()=>$("helpBox").showModal();
 for(const k of ["cols","rows","px"])$(k).onchange=()=>changeGrid(k);
@@ -185,13 +193,13 @@ document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{
 window.addEventListener("keydown",e=>{
   if(document.querySelector("dialog[open]"))return;
   const mod=e.ctrlKey||e.metaKey;
-  if(["INPUT","TEXTAREA"].includes(e.target.tagName)){
+  if(["INPUT","TEXTAREA","SELECT"].includes(e.target.tagName)){
     if(e.code==="Enter"){e.preventDefault();e.target.blur()}
     if(e.code==="Escape"){e.target.value=doc[e.target.id]??e.target.value;e.target.blur()}
     if(!mod||!["KeyS","KeyO"].includes(e.code))return;
     e.target.blur();
   }
-  if(e.code==="Escape"){release();aligning=false;hand=false;updateImageUI();render();return}
+  if(e.code==="Escape"){release();selection=null;repeatMark=null;syncMarkup();aligning=false;hand=false;updateImageUI();render();return}
   if(drag)return;
   if(mod){
     if(aligning&&e.code==="KeyZ"&&!e.shiftKey){
@@ -204,7 +212,10 @@ window.addEventListener("keydown",e=>{
   if(e.code==="Space"){space=true;e.preventDefault();render()}
   if(e.code==="KeyG")$("toggleGrid").click();
   if(e.code==="KeyF")fit();
-  if(/^Digit[1-6]$/.test(e.code))selectTool(toolData[Number(e.code.at(-1))-1][0]);
+  if(selection&&e.code==="Delete")$("delSel").click();
+  const hot=["KeyN","KeyP","KeyB","KeyM","KeyL","KeyE"].indexOf(e.code);
+  if(hot>=0)selectTool(planning[hot]);
+  if(/^Digit[1-8]$/.test(e.code))selectTool(toolData[Number(e.code.at(-1))-1][0]);
   if(aligning==="align"&&e.code.startsWith("Arrow")){
     e.preventDefault();const n=(e.shiftKey?10:1)/doc.px;
     if(!e.repeat)recordAdjustment(currentTransform());
