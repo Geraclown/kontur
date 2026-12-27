@@ -252,6 +252,31 @@ async function check(browser){
   await page.reload();
   assert.deepEqual(await snapshot(),legacy);
   assert.notEqual(await page.evaluate(()=>materialFor("gravel").color),"#94899f");
+
+  await click("new");await click("accept");await click("markTab");await tool("prop");
+  await draw(3.5,3.5,5.5,4.5);await page.fill("#markText","Штабель дров");await click("applyMark");
+  assert.equal((await plan()).walls.length,0);
+  await draw(4.5,4.5);await click("terrainMark");await click("applyMark");
+  const rectangle=await plan();
+  assert.equal(rectangle.walls.length,4);
+  assert.ok(rectangle.walls.some(w=>w.c.join()==="300,300,600,300"));
+  await click("terrainProp");await click("roundProp");await draw(9.5,3.5,12.5,6.5);
+  assert.ok(await page.isChecked("#terrainMark"));
+  await page.fill("#markText","Полотняная палатка");await click("duplicateMark");
+  await draw(16.5,3.5);await page.keyboard.press("Escape");
+  const camp=await plan(),vertices=new Map();
+  assert.ok(camp.walls.length>20);
+  for(const w of camp.walls){
+    assert.deepEqual([w.sight,w.light,w.sound,w.move,w.door],[10,10,10,20,0]);
+    for(const v of [w.c.slice(0,2).join(),w.c.slice(2).join()])vertices.set(v,(vertices.get(v)||0)+1);
+  }
+  assert.ok([...vertices.values()].every(n=>n===2));
+  await page.reload();assert.deepEqual(await plan(),camp);
+  await click("export");
+  assert.match(await page.inputValue("#prompt"),/оливковый контур, овал 4 × 4/);
+  await click("inkMarks");assert.doesNotMatch(await page.inputValue("#prompt"),/Полотняная палатка/);
+  await click("sceneTab");assert.match(await page.textContent("#sceneInfo"),/объектов со стенами — 3/);
+  assert.deepEqual(await plan(),camp);
   assert.deepEqual(errors,[]);
 }
 (async()=>{

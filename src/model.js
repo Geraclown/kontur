@@ -231,6 +231,7 @@ function decode(str){
       if(!["room","prop","light","note"].includes(m.kind)||!valid(m.x,0,cols-1)||!valid(m.y,0,rows-1)||
         !valid(m.w,1,cols-m.x)||!valid(m.h,1,rows-m.y)||!valid(m.num,1,9999)||
         typeof m.text!=="string"||m.text.length>(m.kind==="note"?20000:600)||!m.text.trim()||
+        (m.kind==="prop"&&m.terrain!==undefined&&typeof m.terrain!=="boolean")||
         (m.kind==="light"&&(!/^#[0-9a-f]{6}$/i.test(m.color)||!valid(m.radius,1,100))))throw Error("mark");
       if(m.kind==="note"){
         if(m.w!==1||m.h!==1||typeof m.uid!=="string"||!/^[0-9a-f]{24}$/.test(m.uid)||noteIds.has(m.uid)||

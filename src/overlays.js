@@ -96,6 +96,24 @@ function drawTerrain(c,l,stroke){
     }
   }
 }
+function drawTerrainProps(c,l,p,alpha=1,interactive=false){
+  const active=interactive&&drag?.mode==="markup"&&drag.next?drag:null;
+  c.save();c.scale(p,p);c.globalAlpha=alpha;
+  function outline(m){
+    const points=terrainOutline(m);
+    c.beginPath();c.moveTo(...points[0]);
+    for(const v of points.slice(1))c.lineTo(...v);
+    c.closePath();c.fillStyle="#b7cd484f";c.fill();
+    c.lineJoin="round";c.lineWidth=Math.max(1/p,.07);c.strokeStyle="#526411";c.stroke();
+    if(interactive&&tool==="prop"&&p>=16){
+      c.lineWidth=.04;c.fillStyle="#d9f36a";
+      for(const v of points){c.beginPath();c.arc(...v,.09,0,TAU);c.fill();c.stroke()}
+    }
+  }
+  l.marks.forEach((m,i)=>{if(i!==active?.index&&isTerrain(m))outline(m)});
+  if(active&&!active.erase&&isTerrain(active.next))outline(active.next);
+  c.restore();
+}
 function drawCells(c,l,p,alpha=1,interactive=false){
   c.save();c.scale(p,p);c.globalAlpha=alpha;
   const stroke=interactive&&drag?.cells?drag:null;
@@ -120,6 +138,7 @@ function drawCells(c,l,p,alpha=1,interactive=false){
   c.stroke();
   if(stroke&&stroke.erase)for(const k of stroke.cells)fill(k,"#ef42602e");
   c.restore();
+  drawTerrainProps(c,l,p,alpha,interactive);
 }
 function drawMarks(c,l,p,alpha=1,interactive=false){
   c.save();c.globalAlpha=alpha;
@@ -140,7 +159,7 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
     }
   }
   for(const m of marks){
-    if(m.kind!=="prop")continue;
+    if(m.kind!=="prop"||isTerrain(m))continue;
     c.beginPath();
     if(m.oval)c.ellipse(m.x+m.w/2,m.y+m.h/2,m.w/2-.09,m.h/2-.09,0,0,TAU);
     else c.rect(m.x+.09,m.y+.09,m.w-.18,m.h-.18);
@@ -162,7 +181,7 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
     c.beginPath();
     if(prop)c.roundRect(x-r,y-r,2*r,2*r,r*.32);
     else c.arc(x,y,r,0,TAU);
-    c.fillStyle=prop?"#963d00":light?"#ffda60":"#214792";c.fill();
+    c.fillStyle=isTerrain(m)?"#485b10":prop?"#963d00":light?"#ffda60":"#214792";c.fill();
     c.strokeStyle=light?"#986111":"#fff";c.lineWidth=.04*p;c.stroke();
     c.fillStyle=light?"#412500":"white";c.font="bold "+r*(code.length>1?1.05:1.32)+"px Arial, sans-serif";
     c.fillText(code,x,y+.045*r,1.71*r);
@@ -172,5 +191,5 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
 function markHint(){
   if(!hover||!showMarkup||drag)return "";
   const {x,y}=cellAt(hover);
-  return layer().marks.filter(m=>covers(m,x,y)).map(m=>markCode(m)+" · "+(m.kind==="note"?m.title:m.text)).join("  /  ");
+  return layer().marks.filter(m=>covers(m,x,y)).map(m=>markCode(m)+" · "+(isTerrain(m)?"Ландшафтный объект · ":"")+(m.kind==="note"?m.title:m.text)).join("  /  ");
 }

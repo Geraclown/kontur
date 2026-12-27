@@ -185,6 +185,12 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
 #presetList button span:last-child,#selSize{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .badge{min-width:21px;height:21px;display:grid;place-content:center;font-size:11px;font-weight:700;border-radius:6px;color:#fff;padding:0 4px;background:#254589}
 .badge.prop{background:#924000}
+.badge.terrain{background:#536318}
+#terrainProp{flex:1.45}
+#objectMode #terrainProp[aria-pressed=true]{background:#404b29;color:#e1f59c}
+#terrainControls{border-radius:8px;padding:10px 12px;background:#181920}
+#terrainControls .tick{margin:0;font-size:14px;color:var(--ink)}
+#terrainHelp{font-size:12px;margin:5px 0 0 23px}
 .badge.light{background:#ffd15c;color:#352311;border-radius:50%}
 #materials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #materials [data-material]{font-size:11px;gap:4px;padding:0;height:32px;background:#292a32;border:1px solid transparent}
@@ -453,7 +459,13 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
           <label class="row" id="brushSizeRow">Кисть <input id="brushSize" type="range" min="1" max="7" step="2" value="1"><span id="brushLabel">1 × 1</span></label>
           <p id="brushHint"></p>
         </div>
-        <div id="objectMode" class="tabs" hidden><button id="squareProp">Прямоуг.</button><button id="roundProp">Овал</button></div>
+        <div id="objectMode" hidden>
+          <div class="tabs" role="group" aria-label="Тип объекта">
+            <button id="plainProp">Обычный</button>
+            <button id="terrainProp" title="Добавить ландшафтные стены в Foundry">Ландшафтный</button>
+          </div>
+          <div class="tabs" role="group" aria-label="Форма объекта"><button id="squareProp">Прямоуг.</button><button id="roundProp">Овал</button></div>
+        </div>
         <div id="noteTools" hidden>
           <h2>На этом этаже</h2>
           <div id="noteList"></div>
@@ -601,6 +613,10 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
     <div class="dialogHeader"><h1 id="markTitle"></h1><button type="button" class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
     <label id="numberRow">Номер помещения<input id="roomNum" required type="number" min="1" max="9999" step="1"></label>
     <label>Описание для генератора<textarea id="markText" maxlength="600" required></textarea></label>
+    <div id="terrainControls" hidden>
+      <label class="tick"><input id="terrainMark" type="checkbox">Ландшафтный объект</label>
+      <p id="terrainHelp"></p>
+    </div>
     <div id="lightControls" hidden>
       <div class="fields"><label>Цвет света<input type="color" id="lightColor" value="#ffb961"></label><label>Радиус в клетках<input id="lightRadius" required type="number" min="1" max="100" value="4"></label></div>
       <label class="tick"><input id="gameLight" type="checkbox" checked>Добавить игровой свет в Foundry</label>
@@ -679,6 +695,7 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   <p>«Выделить» распознаёт замкнутую комнату по щелчку. Для сложного участка протяните рамку. Тяните за середину для переноса, за углы для изменения размера. Клавиша Esc снимает выделение.</p>
   <h3>3. Разметьте карту</h3>
   <p>На вкладке «Разметка» поставьте номер помещения, протяните рамку объекта или укажите источник света. Щелчок по метке открывает описание, перетаскивание сдвигает её. Выберите образец в списке «Повторить», чтобы расставить копии. Один номер можно дать нескольким комнатам.</p>
+  <p>«Объект → Ландшафтный» подходит для палаток, скал и других препятствий. В Foundry по оливковому контуру появятся ландшафтные стены. Сам объект виден, за ним обзор перекрыт. Внутрь войти нельзя. Чтобы изменить тип, щёлкните по объекту инструментом «Объект».</p>
   <p>«Свободно» оставляет клетки для игроков. Объект снимает штриховку «Свободно» только под собой, сохраняя материал. Кисть, «Зона» и «Залить» пропускают клетки с объектами при разметке проходов. Правая кнопка стирает только выбранный тип разметки.</p>
   <p>В «Материал» → «Свой материал» задайте название, цвет для разметки и по желанию описание фактуры. Карандаш меняет материал сразу на всех этажах. В описании каждого этажа перечисляются только нанесённые на него покрытия.</p>
   <p>«Записка» (J) создаёт заметку ведущего. Щёлкните по клетке, заполните заголовок и текст, выберите значок. Переносите записку мышью. Для правки нажмите на неё или выберите название в списке. Проект .plan.json содержит все записки. В разделе Foundry VTT найдёте макрос для создания записей журнала со ссылками на карте.</p>
@@ -934,6 +951,7 @@ function decode(str){
       if(!["room","prop","light","note"].includes(m.kind)||!valid(m.x,0,cols-1)||!valid(m.y,0,rows-1)||
         !valid(m.w,1,cols-m.x)||!valid(m.h,1,rows-m.y)||!valid(m.num,1,9999)||
         typeof m.text!=="string"||m.text.length>(m.kind==="note"?20000:600)||!m.text.trim()||
+        (m.kind==="prop"&&m.terrain!==undefined&&typeof m.terrain!=="boolean")||
         (m.kind==="light"&&(!/^#[0-9a-f]{6}$/i.test(m.color)||!valid(m.radius,1,100))))throw Error("mark");
       if(m.kind==="note"){
         if(m.w!==1||m.h!==1||typeof m.uid!=="string"||!/^[0-9a-f]{24}$/.test(m.uid)||noteIds.has(m.uid)||
@@ -1510,7 +1528,21 @@ function enclosed(start){
   }
   return {cells,open,box:cellBox({x:x1,y:y1},{x:x2,y:y2})};
 }
-let brushMode="paint",oval=false,editing;
+let brushMode="paint",oval=false,terrainMode=false,editing;
+const isTerrain=m=>m.kind==="prop"&&m.terrain===true;
+// Share the exact contour between the template and Foundry's straight wall segments.
+function terrainOutline({x,y,w,h,oval}){
+  if(!oval)return [[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+  const n=4*Math.ceil(Math.sqrt(2*Math.max(w,h)));
+  return Array.from({length:n},(_,i)=>{
+    const a=TAU*i/n;
+    return [x+w*(1+Math.cos(a))/2,y+h*(1+Math.sin(a))/2];
+  });
+}
+function usePropStyle(m){
+  oval=!!m.oval;
+  terrainMode=isTerrain(m);
+}
 function markCode(m){
   if(m.kind==="note")return "J"+m.num;
   if(m.kind==="room")return String(m.num);
@@ -1525,7 +1557,7 @@ function nextNumber(kind){
   return n;
 }
 function templateKey(m){
-  return m.kind==="room"?m.num:JSON.stringify([m.text,m.color,m.radius,m.game,m.oval,m.w,m.h]);
+  return m.kind==="room"?m.num:JSON.stringify([m.text,m.color,m.radius,m.game,m.oval,m.w,m.h,isTerrain(m)]);
 }
 function syncMarkup(){
   const plan=!planning.includes(tool),brush=["free","surface","rub"].includes(tool);
@@ -1540,6 +1572,7 @@ function syncMarkup(){
   document.querySelectorAll("[data-brush]").forEach(b=>b.setAttribute("aria-pressed",brushMode===b.dataset.brush));
   syncMaterials();
   $("objectMode").hidden=tool!=="prop";
+  $("plainProp").setAttribute("aria-pressed",!terrainMode);$("terrainProp").setAttribute("aria-pressed",terrainMode);
   $("squareProp").setAttribute("aria-pressed",!oval);$("roundProp").setAttribute("aria-pressed",oval);
   const list=$("presetList");list.replaceChildren();
   syncNotes();
@@ -1552,10 +1585,10 @@ function syncMarkup(){
     if(seen.has(key))continue;
     seen.add(key);
     const b=document.createElement("button"),badge=document.createElement("span"),label=document.createElement("span");
-    badge.className="badge "+m.kind;badge.textContent=source===layer()?markCode(m):"+";label.textContent=m.text;
-    b.append(badge,label);b.title="Повторить · "+m.text+" · "+source.title;
+    badge.className="badge "+(isTerrain(m)?"terrain":m.kind);badge.textContent=source===layer()?markCode(m):"+";label.textContent=m.text;
+    b.append(badge,label);b.title="Повторить · "+(isTerrain(m)?"Ландшафтный объект · ":"")+m.text+" · "+source.title;
     b.setAttribute("aria-pressed",repeatMark===m);
-    b.onclick=()=>{repeatMark=repeatMark===m?null:m;if(repeatMark&&tool==="prop")oval=!!m.oval;syncMarkup();render()};
+    b.onclick=()=>{repeatMark=repeatMark===m?null:m;if(repeatMark&&tool==="prop")usePropStyle(m);syncMarkup();render()};
     list.append(b);
   }
   $("presets").hidden=!seen.size;$("stopRepeat").hidden=!repeatMark;
@@ -1563,14 +1596,22 @@ function syncMarkup(){
     room:"Один номер может обозначать несколько комнат. Щёлкните по метке для правки.",
     light:"Поставьте точку и опишите любой светильник. Шаблон можно повторять.",
     note:"Записки хранятся в проекте. Перенос в журнал — через «Экспорт → Foundry VTT». В PNG и промпт они не попадут.",
-    prop:"Обведите место для объекта или перетащите готовый. Штриховка «Свободно» под ним исчезнет."
+    prop:terrainMode?"Обведите палатку, скалу или другое препятствие. В Foundry по контуру появятся ландшафтные стены.":"Обведите место для объекта или перетащите готовый. Штриховка «Свободно» под ним исчезнет."
   }[tool]||"");
 }
 $("stopRepeat").onclick=()=>{repeatMark=null;syncMarkup();render()};
 $("brushSize").oninput=syncMarkup;
+$("plainProp").onclick=()=>{terrainMode=false;syncMarkup()};
+$("terrainProp").onclick=()=>{terrainMode=true;syncMarkup()};
 $("squareProp").onclick=()=>{oval=false;syncMarkup()};
 $("roundProp").onclick=()=>{oval=true;syncMarkup()};
 document.querySelectorAll("[data-brush]").forEach(b=>b.onclick=()=>{brushMode=b.dataset.brush;syncMarkup()});
+function syncTerrainDialog(){
+  const enabled=$("terrainMark").checked;
+  $("markText").placeholder=enabled?"Круглая палатка из выцветшей парусины":"Каменный алтарь со свечами";
+  $("terrainHelp").textContent=enabled?"Foundry создаст замкнутый контур из ландшафтных стен. Объект виден, за ним обзор перекрыт. Войти внутрь нельзя.":"Включите, чтобы добавить ландшафтные стены по контуру объекта в Foundry.";
+}
+$("terrainMark").onchange=syncTerrainDialog;
 function openMark(m,index){
   if(m.kind==="note"){openNote(m,index);return}
   editing={m,index};
@@ -1580,7 +1621,9 @@ function openMark(m,index){
   $("lightRadius").value=m.radius||4;$("lightRadius").disabled=!light;
   $("gameLight").checked=m.game!==false;$("lightColor").value=m.color||"#ffb961";
   $("markTitle").textContent=room?"Номер комнаты":(light?"Источник света ":"Объект ")+markCode(m);
-  $("markText").placeholder=room?"Башня с винтовой лестницей на второй этаж":light?"Светящийся кристалл на пьедестале":"Каменный алтарь со свечами";
+  $("terrainControls").hidden=m.kind!=="prop";
+  if(m.kind==="prop"){$("terrainMark").checked=isTerrain(m);syncTerrainDialog()}
+  else $("markText").placeholder=room?"Башня с винтовой лестницей на второй этаж":"Светящийся кристалл на пьедестале";
   $("markText").value=m.text||"";$("markText").setCustomValidity("");
   $("deleteMark").hidden=index===-1;
   $("markHelp").textContent=(room?"У одинаковых номеров на этаже одно описание.":light?"«Повторить» сохранит точку и включит расстановку копий.":"Зона "+m.w+" × "+m.h+" кл. Размеры попадут в промпт.")+" Ctrl+Enter сохраняет.";
@@ -1617,7 +1660,8 @@ function saveMark(repeat){
   const {m,index}=editing,text=$("markText").value.trim();
   if(!text){$("markText").setCustomValidity("Введите описание");$("markText").reportValidity();return}
   const extra=m.kind==="room"?{num:$("roomNum").valueAsNumber}:m.kind==="light"?
-    {game:$("gameLight").checked,color:$("lightColor").value,radius:$("lightRadius").valueAsNumber}:{};
+    {game:$("gameLight").checked,color:$("lightColor").value,radius:$("lightRadius").valueAsNumber}:{terrain:$("terrainMark").checked};
+  if(m.kind==="prop"&&(repeat||index<0))usePropStyle({...m,...extra});
   $("markBox").close();placeMark({...m,...extra,text},index,repeat);
 }
 $("markForm").onsubmit=e=>{e.preventDefault();saveMark(false)};
@@ -1660,7 +1704,7 @@ function moveMarkup(d,p){
   else if(tool==="prop"){
     const b=repeatMark&&c.x===d.first.x&&c.y===d.first.y?
       {x:Math.min(c.x,doc.cols-repeatMark.w),y:Math.min(c.y,doc.rows-repeatMark.h),w:repeatMark.w,h:repeatMark.h}:cellBox(d.first,c);
-    d.next={...m,...b,oval};
+    d.next={...m,...b,oval,terrain:terrainMode};
   }else d.next={...m,...c};
 }
 function finishMarkup(d){
@@ -1987,6 +2031,24 @@ function drawTerrain(c,l,stroke){
     }
   }
 }
+function drawTerrainProps(c,l,p,alpha=1,interactive=false){
+  const active=interactive&&drag?.mode==="markup"&&drag.next?drag:null;
+  c.save();c.scale(p,p);c.globalAlpha=alpha;
+  function outline(m){
+    const points=terrainOutline(m);
+    c.beginPath();c.moveTo(...points[0]);
+    for(const v of points.slice(1))c.lineTo(...v);
+    c.closePath();c.fillStyle="#b7cd484f";c.fill();
+    c.lineJoin="round";c.lineWidth=Math.max(1/p,.07);c.strokeStyle="#526411";c.stroke();
+    if(interactive&&tool==="prop"&&p>=16){
+      c.lineWidth=.04;c.fillStyle="#d9f36a";
+      for(const v of points){c.beginPath();c.arc(...v,.09,0,TAU);c.fill();c.stroke()}
+    }
+  }
+  l.marks.forEach((m,i)=>{if(i!==active?.index&&isTerrain(m))outline(m)});
+  if(active&&!active.erase&&isTerrain(active.next))outline(active.next);
+  c.restore();
+}
 function drawCells(c,l,p,alpha=1,interactive=false){
   c.save();c.scale(p,p);c.globalAlpha=alpha;
   const stroke=interactive&&drag?.cells?drag:null;
@@ -2011,6 +2073,7 @@ function drawCells(c,l,p,alpha=1,interactive=false){
   c.stroke();
   if(stroke&&stroke.erase)for(const k of stroke.cells)fill(k,"#ef42602e");
   c.restore();
+  drawTerrainProps(c,l,p,alpha,interactive);
 }
 function drawMarks(c,l,p,alpha=1,interactive=false){
   c.save();c.globalAlpha=alpha;
@@ -2031,7 +2094,7 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
     }
   }
   for(const m of marks){
-    if(m.kind!=="prop")continue;
+    if(m.kind!=="prop"||isTerrain(m))continue;
     c.beginPath();
     if(m.oval)c.ellipse(m.x+m.w/2,m.y+m.h/2,m.w/2-.09,m.h/2-.09,0,0,TAU);
     else c.rect(m.x+.09,m.y+.09,m.w-.18,m.h-.18);
@@ -2053,7 +2116,7 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
     c.beginPath();
     if(prop)c.roundRect(x-r,y-r,2*r,2*r,r*.32);
     else c.arc(x,y,r,0,TAU);
-    c.fillStyle=prop?"#963d00":light?"#ffda60":"#214792";c.fill();
+    c.fillStyle=isTerrain(m)?"#485b10":prop?"#963d00":light?"#ffda60":"#214792";c.fill();
     c.strokeStyle=light?"#986111":"#fff";c.lineWidth=.04*p;c.stroke();
     c.fillStyle=light?"#412500":"white";c.font="bold "+r*(code.length>1?1.05:1.32)+"px Arial, sans-serif";
     c.fillText(code,x,y+.045*r,1.71*r);
@@ -2063,7 +2126,7 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
 function markHint(){
   if(!hover||!showMarkup||drag)return "";
   const {x,y}=cellAt(hover);
-  return layer().marks.filter(m=>covers(m,x,y)).map(m=>markCode(m)+" · "+(m.kind==="note"?m.title:m.text)).join("  /  ");
+  return layer().marks.filter(m=>covers(m,x,y)).map(m=>markCode(m)+" · "+(isTerrain(m)?"Ландшафтный объект · ":"")+(m.kind==="note"?m.title:m.text)).join("  /  ");
 }
 
 const board=$("board"),ctx=board.getContext("2d");
@@ -2343,13 +2406,15 @@ function renderScenePreview(){
     canvas.width=Math.round(doc.cols*p);canvas.height=Math.round(doc.rows*p);
     const c=canvas.getContext("2d");
     c.fillStyle="white";c.fillRect(0,0,canvas.width,canvas.height);
-    if(underlay)drawImage(c,p,underlay);else drawCells(c,layer(),p);
+    if(underlay){drawImage(c,p,underlay);drawTerrainProps(c,layer(),p)}else drawCells(c,layer(),p);
     drawHexGrid(c,p);drawWalls(c,layer().edges,p,underlay?.75:1);
     $("hexExplanation").textContent=previewDoors(c,p);
   }
   $("sceneInfo").textContent=gridNames[doc.gridType]+" · "+(hex?"шаг "+doc.px+" px":doc.cols+" × "+doc.rows+" · "+doc.px+" px/клетку");
   const count=doc.levels.reduce((n,l)=>n+l.marks.filter(m=>m.kind==="light"&&m.game).length,0);
   $("sceneInfo").append(document.createElement("br"),dimensions()+" · Поля 0% · Сдвиг 0, 0",document.createElement("br"),"Уровней — "+doc.levels.length+" · Источников света — "+count);
+  const terrain=doc.levels.reduce((n,l)=>n+l.marks.filter(isTerrain).length,0);
+  if(terrain)$("sceneInfo").append(document.createElement("br"),"Ландшафтных объектов со стенами — "+terrain);
 }
 for(const id of ["gridType","sceneGridType"]){
   const menu=$(id);
@@ -2839,9 +2904,13 @@ function promptGuide(f){
   for(const [num,r] of [...rooms].sort(([a],[b])=>a-b))
     lines.push("Комната "+num+" · "+r.locations.join(" и ")+" — "+r.text+(r.locations.length>1?". Применить к каждому помещению с этим номером.":""));
   for(const m of f.marks){
-    if(m.kind==="prop")lines.push(markCode(m)+" · оранжевая область, "+(m.oval?"овал":"прямоугольник")+" "+m.w+" × "+m.h+" кл., верхний левый угол "+pos(m)+" — "+m.text+". В пределах указанной области.");
+    if(m.kind==="prop"){
+      const area=isTerrain(m)?"ландшафтный объект, оливковый контур":"оранжевая область";
+      lines.push(markCode(m)+" · "+area+", "+(m.oval?"овал":"прямоугольник")+" "+m.w+" × "+m.h+" кл., верхний левый угол "+pos(m)+" — "+m.text+". В пределах указанной области.");
+    }
     if(m.kind==="light")lines.push(markCode(m)+" · жёлтый значок в клетке "+pos(m)+" — "+m.text+". Оттенок света "+m.color+", радиус около "+m.radius+" кл. Сохрани проходимость пола.");
   }
+  if(f.marks.some(isTerrain))lines.push("Покажи ландшафтные объекты целиком строго сверху, сохрани их верхнее покрытие и внешний силуэт по оливковому контуру. Правило снятых крыш на них не распространяется. Убери оливковую разметку, не добавляй по краям объекта стену или ограду.");
   if(f.materials.size){
     lines.push("Покрытия пола и земли по цвету заливки. Передай фактуру и естественный цвет материала.");
     for(const key of new Set(f.materials.values())){
@@ -3007,6 +3076,22 @@ function runs(edges){
   }
   return [...out,...arcs];
 }
+function emitTerrainWalls(f,emit){
+  const straight=new Map();
+  for(const m of f.marks){
+    if(!isTerrain(m))continue;
+    if(m.oval){
+      const points=terrainOutline(m);
+      points.forEach((v,i)=>emit("terrain",[...v,...points[(i+1)%points.length]]));
+    }else{
+      // Shared rectangle sides need one wall. Keep hand-drawn walls and openings intact.
+      const {x,y,w,h}=m;
+      paint(straight,box(x,y,x+w,y+h),"terrain");
+    }
+  }
+  for(const key of straight.keys())if(f.edges.has(key))straight.delete(key);
+  for(const {s} of runs(straight))emit("terrain",s);
+}
 function sceneData(){
   const p=doc.px,walls=[],lights=[],levels=[];
   const id=(key,i)=>key+i.toString(36).padStart(15,"0");
@@ -3019,9 +3104,10 @@ function sceneData(){
     const emit=(t,v)=>{
       const c=v.map(n=>Math.round(n*p));
       if((c[0]===c[2])&&(c[1]===c[3]))return;
-      const sense=t==="window"?0:20;
+      // Foundry 14 Terrain Wall preset: LIMITED for senses, NORMAL for movement.
+      const terrain=t==="terrain",sense=terrain?10:t==="window"?0:20;
       walls.push({_id:id("K",walls.length),c,levels:[level],
-        light:sense,sight:sense,move:20,sound:20,door:t==="door"?1:t==="secret"?2:0,ds:0,dir:0});
+        light:sense,sight:sense,move:20,sound:terrain?10:20,door:t==="door"?1:t==="secret"?2:0,ds:0,dir:0});
     };
     for(const {s,t} of runs(f.edges)){
       if(s.length===4||t==="door"||t==="secret"){emit(t,endpoints(s));continue}
@@ -3029,6 +3115,7 @@ function sceneData(){
       const parts=Math.max(1,Math.ceil((TAU/s[4])/(2*Math.acos(1-.5/(s[2]*p)))));
       for(let j=0;j<parts;j++)emit(t,[...pointAt(s,j/parts),...pointAt(s,(j+1)/parts)]);
     }
+    emitTerrainWalls(f,emit);
     for(const m of f.marks)if(m.kind==="light"&&m.game){
       const dim=+(m.radius*doc.distance).toFixed(6);
       lights.push({_id:id("L",lights.length),name:m.text.slice(0,100),x:Math.round((m.x+.5)*p),y:Math.round((m.y+.5)*p),

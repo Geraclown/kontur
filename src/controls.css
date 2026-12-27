@@ -28,6 +28,12 @@
 #presetList button span:last-child,#selSize{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .badge{min-width:21px;height:21px;display:grid;place-content:center;font-size:11px;font-weight:700;border-radius:6px;color:#fff;padding:0 4px;background:#254589}
 .badge.prop{background:#924000}
+.badge.terrain{background:#536318}
+#terrainProp{flex:1.45}
+#objectMode #terrainProp[aria-pressed=true]{background:#404b29;color:#e1f59c}
+#terrainControls{border-radius:8px;padding:10px 12px;background:#181920}
+#terrainControls .tick{margin:0;font-size:14px;color:var(--ink)}
+#terrainHelp{font-size:12px;margin:5px 0 0 23px}
 .badge.light{background:#ffd15c;color:#352311;border-radius:50%}
 #materials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
 #materials [data-material]{font-size:11px;gap:4px;padding:0;height:32px;background:#292a32;border:1px solid transparent}

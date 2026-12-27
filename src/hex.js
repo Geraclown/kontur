@@ -109,13 +109,15 @@ function renderScenePreview(){
     canvas.width=Math.round(doc.cols*p);canvas.height=Math.round(doc.rows*p);
     const c=canvas.getContext("2d");
     c.fillStyle="white";c.fillRect(0,0,canvas.width,canvas.height);
-    if(underlay)drawImage(c,p,underlay);else drawCells(c,layer(),p);
+    if(underlay){drawImage(c,p,underlay);drawTerrainProps(c,layer(),p)}else drawCells(c,layer(),p);
     drawHexGrid(c,p);drawWalls(c,layer().edges,p,underlay?.75:1);
     $("hexExplanation").textContent=previewDoors(c,p);
   }
   $("sceneInfo").textContent=gridNames[doc.gridType]+" · "+(hex?"шаг "+doc.px+" px":doc.cols+" × "+doc.rows+" · "+doc.px+" px/клетку");
   const count=doc.levels.reduce((n,l)=>n+l.marks.filter(m=>m.kind==="light"&&m.game).length,0);
   $("sceneInfo").append(document.createElement("br"),dimensions()+" · Поля 0% · Сдвиг 0, 0",document.createElement("br"),"Уровней — "+doc.levels.length+" · Источников света — "+count);
+  const terrain=doc.levels.reduce((n,l)=>n+l.marks.filter(isTerrain).length,0);
+  if(terrain)$("sceneInfo").append(document.createElement("br"),"Ландшафтных объектов со стенами — "+terrain);
 }
 for(const id of ["gridType","sceneGridType"]){
   const menu=$(id);

@@ -76,9 +76,13 @@ function promptGuide(f){
   for(const [num,r] of [...rooms].sort(([a],[b])=>a-b))
     lines.push("Комната "+num+" · "+r.locations.join(" и ")+" — "+r.text+(r.locations.length>1?". Применить к каждому помещению с этим номером.":""));
   for(const m of f.marks){
-    if(m.kind==="prop")lines.push(markCode(m)+" · оранжевая область, "+(m.oval?"овал":"прямоугольник")+" "+m.w+" × "+m.h+" кл., верхний левый угол "+pos(m)+" — "+m.text+". В пределах указанной области.");
+    if(m.kind==="prop"){
+      const area=isTerrain(m)?"ландшафтный объект, оливковый контур":"оранжевая область";
+      lines.push(markCode(m)+" · "+area+", "+(m.oval?"овал":"прямоугольник")+" "+m.w+" × "+m.h+" кл., верхний левый угол "+pos(m)+" — "+m.text+". В пределах указанной области.");
+    }
     if(m.kind==="light")lines.push(markCode(m)+" · жёлтый значок в клетке "+pos(m)+" — "+m.text+". Оттенок света "+m.color+", радиус около "+m.radius+" кл. Сохрани проходимость пола.");
   }
+  if(f.marks.some(isTerrain))lines.push("Покажи ландшафтные объекты целиком строго сверху, сохрани их верхнее покрытие и внешний силуэт по оливковому контуру. Правило снятых крыш на них не распространяется. Убери оливковую разметку, не добавляй по краям объекта стену или ограду.");
   if(f.materials.size){
     lines.push("Покрытия пола и земли по цвету заливки. Передай фактуру и естественный цвет материала.");
     for(const key of new Set(f.materials.values())){
@@ -244,6 +248,22 @@ function runs(edges){
   }
   return [...out,...arcs];
 }
+function emitTerrainWalls(f,emit){
+  const straight=new Map();
+  for(const m of f.marks){
+    if(!isTerrain(m))continue;
+    if(m.oval){
+      const points=terrainOutline(m);
+      points.forEach((v,i)=>emit("terrain",[...v,...points[(i+1)%points.length]]));
+    }else{
+      // Shared rectangle sides need one wall. Keep hand-drawn walls and openings intact.
+      const {x,y,w,h}=m;
+      paint(straight,box(x,y,x+w,y+h),"terrain");
+    }
+  }
+  for(const key of straight.keys())if(f.edges.has(key))straight.delete(key);
+  for(const {s} of runs(straight))emit("terrain",s);
+}
 function sceneData(){
   const p=doc.px,walls=[],lights=[],levels=[];
   const id=(key,i)=>key+i.toString(36).padStart(15,"0");
@@ -256,9 +276,10 @@ function sceneData(){
     const emit=(t,v)=>{
       const c=v.map(n=>Math.round(n*p));
       if((c[0]===c[2])&&(c[1]===c[3]))return;
-      const sense=t==="window"?0:20;
+      // Foundry 14 Terrain Wall preset: LIMITED for senses, NORMAL for movement.
+      const terrain=t==="terrain",sense=terrain?10:t==="window"?0:20;
       walls.push({_id:id("K",walls.length),c,levels:[level],
-        light:sense,sight:sense,move:20,sound:20,door:t==="door"?1:t==="secret"?2:0,ds:0,dir:0});
+        light:sense,sight:sense,move:20,sound:terrain?10:20,door:t==="door"?1:t==="secret"?2:0,ds:0,dir:0});
     };
     for(const {s,t} of runs(f.edges)){
       if(s.length===4||t==="door"||t==="secret"){emit(t,endpoints(s));continue}
@@ -266,6 +287,7 @@ function sceneData(){
       const parts=Math.max(1,Math.ceil((TAU/s[4])/(2*Math.acos(1-.5/(s[2]*p)))));
       for(let j=0;j<parts;j++)emit(t,[...pointAt(s,j/parts),...pointAt(s,(j+1)/parts)]);
     }
+    emitTerrainWalls(f,emit);
     for(const m of f.marks)if(m.kind==="light"&&m.game){
       const dim=+(m.radius*doc.distance).toFixed(6);
       lights.push({_id:id("L",lights.length),name:m.text.slice(0,100),x:Math.round((m.x+.5)*p),y:Math.round((m.y+.5)*p),

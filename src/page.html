@@ -55,7 +55,13 @@
           <label class="row" id="brushSizeRow">Кисть <input id="brushSize" type="range" min="1" max="7" step="2" value="1"><span id="brushLabel">1 × 1</span></label>
           <p id="brushHint"></p>
         </div>
-        <div id="objectMode" class="tabs" hidden><button id="squareProp">Прямоуг.</button><button id="roundProp">Овал</button></div>
+        <div id="objectMode" hidden>
+          <div class="tabs" role="group" aria-label="Тип объекта">
+            <button id="plainProp">Обычный</button>
+            <button id="terrainProp" title="Добавить ландшафтные стены в Foundry">Ландшафтный</button>
+          </div>
+          <div class="tabs" role="group" aria-label="Форма объекта"><button id="squareProp">Прямоуг.</button><button id="roundProp">Овал</button></div>
+        </div>
         <div id="noteTools" hidden>
           <h2>На этом этаже</h2>
           <div id="noteList"></div>
@@ -203,6 +209,10 @@
     <div class="dialogHeader"><h1 id="markTitle"></h1><button type="button" class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
     <label id="numberRow">Номер помещения<input id="roomNum" required type="number" min="1" max="9999" step="1"></label>
     <label>Описание для генератора<textarea id="markText" maxlength="600" required></textarea></label>
+    <div id="terrainControls" hidden>
+      <label class="tick"><input id="terrainMark" type="checkbox">Ландшафтный объект</label>
+      <p id="terrainHelp"></p>
+    </div>
     <div id="lightControls" hidden>
       <div class="fields"><label>Цвет света<input type="color" id="lightColor" value="#ffb961"></label><label>Радиус в клетках<input id="lightRadius" required type="number" min="1" max="100" value="4"></label></div>
       <label class="tick"><input id="gameLight" type="checkbox" checked>Добавить игровой свет в Foundry</label>
@@ -281,6 +291,7 @@
   <p>«Выделить» распознаёт замкнутую комнату по щелчку. Для сложного участка протяните рамку. Тяните за середину для переноса, за углы для изменения размера. Клавиша Esc снимает выделение.</p>
   <h3>3. Разметьте карту</h3>
   <p>На вкладке «Разметка» поставьте номер помещения, протяните рамку объекта или укажите источник света. Щелчок по метке открывает описание, перетаскивание сдвигает её. Выберите образец в списке «Повторить», чтобы расставить копии. Один номер можно дать нескольким комнатам.</p>
+  <p>«Объект → Ландшафтный» подходит для палаток, скал и других препятствий. В Foundry по оливковому контуру появятся ландшафтные стены. Сам объект виден, за ним обзор перекрыт. Внутрь войти нельзя. Чтобы изменить тип, щёлкните по объекту инструментом «Объект».</p>
   <p>«Свободно» оставляет клетки для игроков. Объект снимает штриховку «Свободно» только под собой, сохраняя материал. Кисть, «Зона» и «Залить» пропускают клетки с объектами при разметке проходов. Правая кнопка стирает только выбранный тип разметки.</p>
   <p>В «Материал» → «Свой материал» задайте название, цвет для разметки и по желанию описание фактуры. Карандаш меняет материал сразу на всех этажах. В описании каждого этажа перечисляются только нанесённые на него покрытия.</p>
   <p>«Записка» (J) создаёт заметку ведущего. Щёлкните по клетке, заполните заголовок и текст, выберите значок. Переносите записку мышью. Для правки нажмите на неё или выберите название в списке. Проект .plan.json содержит все записки. В разделе Foundry VTT найдёте макрос для создания записей журнала со ссылками на карте.</p>

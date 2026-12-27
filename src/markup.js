@@ -53,7 +53,21 @@ function enclosed(start){
   }
   return {cells,open,box:cellBox({x:x1,y:y1},{x:x2,y:y2})};
 }
-let brushMode="paint",oval=false,editing;
+let brushMode="paint",oval=false,terrainMode=false,editing;
+const isTerrain=m=>m.kind==="prop"&&m.terrain===true;
+// Share the exact contour between the template and Foundry's straight wall segments.
+function terrainOutline({x,y,w,h,oval}){
+  if(!oval)return [[x,y],[x+w,y],[x+w,y+h],[x,y+h]];
+  const n=4*Math.ceil(Math.sqrt(2*Math.max(w,h)));
+  return Array.from({length:n},(_,i)=>{
+    const a=TAU*i/n;
+    return [x+w*(1+Math.cos(a))/2,y+h*(1+Math.sin(a))/2];
+  });
+}
+function usePropStyle(m){
+  oval=!!m.oval;
+  terrainMode=isTerrain(m);
+}
 function markCode(m){
   if(m.kind==="note")return "J"+m.num;
   if(m.kind==="room")return String(m.num);
@@ -68,7 +82,7 @@ function nextNumber(kind){
   return n;
 }
 function templateKey(m){
-  return m.kind==="room"?m.num:JSON.stringify([m.text,m.color,m.radius,m.game,m.oval,m.w,m.h]);
+  return m.kind==="room"?m.num:JSON.stringify([m.text,m.color,m.radius,m.game,m.oval,m.w,m.h,isTerrain(m)]);
 }
 function syncMarkup(){
   const plan=!planning.includes(tool),brush=["free","surface","rub"].includes(tool);
@@ -83,6 +97,7 @@ function syncMarkup(){
   document.querySelectorAll("[data-brush]").forEach(b=>b.setAttribute("aria-pressed",brushMode===b.dataset.brush));
   syncMaterials();
   $("objectMode").hidden=tool!=="prop";
+  $("plainProp").setAttribute("aria-pressed",!terrainMode);$("terrainProp").setAttribute("aria-pressed",terrainMode);
   $("squareProp").setAttribute("aria-pressed",!oval);$("roundProp").setAttribute("aria-pressed",oval);
   const list=$("presetList");list.replaceChildren();
   syncNotes();
@@ -95,10 +110,10 @@ function syncMarkup(){
     if(seen.has(key))continue;
     seen.add(key);
     const b=document.createElement("button"),badge=document.createElement("span"),label=document.createElement("span");
-    badge.className="badge "+m.kind;badge.textContent=source===layer()?markCode(m):"+";label.textContent=m.text;
-    b.append(badge,label);b.title="Повторить · "+m.text+" · "+source.title;
+    badge.className="badge "+(isTerrain(m)?"terrain":m.kind);badge.textContent=source===layer()?markCode(m):"+";label.textContent=m.text;
+    b.append(badge,label);b.title="Повторить · "+(isTerrain(m)?"Ландшафтный объект · ":"")+m.text+" · "+source.title;
     b.setAttribute("aria-pressed",repeatMark===m);
-    b.onclick=()=>{repeatMark=repeatMark===m?null:m;if(repeatMark&&tool==="prop")oval=!!m.oval;syncMarkup();render()};
+    b.onclick=()=>{repeatMark=repeatMark===m?null:m;if(repeatMark&&tool==="prop")usePropStyle(m);syncMarkup();render()};
     list.append(b);
   }
   $("presets").hidden=!seen.size;$("stopRepeat").hidden=!repeatMark;
@@ -106,14 +121,22 @@ function syncMarkup(){
     room:"Один номер может обозначать несколько комнат. Щёлкните по метке для правки.",
     light:"Поставьте точку и опишите любой светильник. Шаблон можно повторять.",
     note:"Записки хранятся в проекте. Перенос в журнал — через «Экспорт → Foundry VTT». В PNG и промпт они не попадут.",
-    prop:"Обведите место для объекта или перетащите готовый. Штриховка «Свободно» под ним исчезнет."
+    prop:terrainMode?"Обведите палатку, скалу или другое препятствие. В Foundry по контуру появятся ландшафтные стены.":"Обведите место для объекта или перетащите готовый. Штриховка «Свободно» под ним исчезнет."
   }[tool]||"");
 }
 $("stopRepeat").onclick=()=>{repeatMark=null;syncMarkup();render()};
 $("brushSize").oninput=syncMarkup;
+$("plainProp").onclick=()=>{terrainMode=false;syncMarkup()};
+$("terrainProp").onclick=()=>{terrainMode=true;syncMarkup()};
 $("squareProp").onclick=()=>{oval=false;syncMarkup()};
 $("roundProp").onclick=()=>{oval=true;syncMarkup()};
 document.querySelectorAll("[data-brush]").forEach(b=>b.onclick=()=>{brushMode=b.dataset.brush;syncMarkup()});
+function syncTerrainDialog(){
+  const enabled=$("terrainMark").checked;
+  $("markText").placeholder=enabled?"Круглая палатка из выцветшей парусины":"Каменный алтарь со свечами";
+  $("terrainHelp").textContent=enabled?"Foundry создаст замкнутый контур из ландшафтных стен. Объект виден, за ним обзор перекрыт. Войти внутрь нельзя.":"Включите, чтобы добавить ландшафтные стены по контуру объекта в Foundry.";
+}
+$("terrainMark").onchange=syncTerrainDialog;
 function openMark(m,index){
   if(m.kind==="note"){openNote(m,index);return}
   editing={m,index};
@@ -123,7 +146,9 @@ function openMark(m,index){
   $("lightRadius").value=m.radius||4;$("lightRadius").disabled=!light;
   $("gameLight").checked=m.game!==false;$("lightColor").value=m.color||"#ffb961";
   $("markTitle").textContent=room?"Номер комнаты":(light?"Источник света ":"Объект ")+markCode(m);
-  $("markText").placeholder=room?"Башня с винтовой лестницей на второй этаж":light?"Светящийся кристалл на пьедестале":"Каменный алтарь со свечами";
+  $("terrainControls").hidden=m.kind!=="prop";
+  if(m.kind==="prop"){$("terrainMark").checked=isTerrain(m);syncTerrainDialog()}
+  else $("markText").placeholder=room?"Башня с винтовой лестницей на второй этаж":"Светящийся кристалл на пьедестале";
   $("markText").value=m.text||"";$("markText").setCustomValidity("");
   $("deleteMark").hidden=index===-1;
   $("markHelp").textContent=(room?"У одинаковых номеров на этаже одно описание.":light?"«Повторить» сохранит точку и включит расстановку копий.":"Зона "+m.w+" × "+m.h+" кл. Размеры попадут в промпт.")+" Ctrl+Enter сохраняет.";
@@ -160,7 +185,8 @@ function saveMark(repeat){
   const {m,index}=editing,text=$("markText").value.trim();
   if(!text){$("markText").setCustomValidity("Введите описание");$("markText").reportValidity();return}
   const extra=m.kind==="room"?{num:$("roomNum").valueAsNumber}:m.kind==="light"?
-    {game:$("gameLight").checked,color:$("lightColor").value,radius:$("lightRadius").valueAsNumber}:{};
+    {game:$("gameLight").checked,color:$("lightColor").value,radius:$("lightRadius").valueAsNumber}:{terrain:$("terrainMark").checked};
+  if(m.kind==="prop"&&(repeat||index<0))usePropStyle({...m,...extra});
   $("markBox").close();placeMark({...m,...extra,text},index,repeat);
 }
 $("markForm").onsubmit=e=>{e.preventDefault();saveMark(false)};
@@ -203,7 +229,7 @@ function moveMarkup(d,p){
   else if(tool==="prop"){
     const b=repeatMark&&c.x===d.first.x&&c.y===d.first.y?
       {x:Math.min(c.x,doc.cols-repeatMark.w),y:Math.min(c.y,doc.rows-repeatMark.h),w:repeatMark.w,h:repeatMark.h}:cellBox(d.first,c);
-    d.next={...m,...b,oval};
+    d.next={...m,...b,oval,terrain:terrainMode};
   }else d.next={...m,...c};
 }
 function finishMarkup(d){
