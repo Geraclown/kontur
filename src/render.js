@@ -88,7 +88,10 @@ function drawBoard(){
   const f=drag?.ghost||layer();
   if(showMarkup)drawCells(c,f,p,alpha,true);
   if(showLower&&doc.active)drawWalls(c,doc.levels[doc.active-1].edges,p,.16*alpha);
-  if(gridVisible)gridLayer(c,p,alpha);
+  if(gridVisible){
+    if(doc.gridType!==1&&hexVisible)drawHexGrid(c,p,alpha);
+    else gridLayer(c,p,alpha);
+  }
   if(underlay&&alpha>0){
     c.save();c.shadowColor="white";c.shadowBlur=3;
     drawWalls(c,f.edges,p,alpha);c.restore();
@@ -130,10 +133,10 @@ function drawBoard(){
   }
   $("hint").textContent=pan?"Перетащите лист":aligning==="pull"?"Потяните угол фона к узлу · Alt без привязки":aligning?"Перетащите фон · Стрелки для сдвига на 1 px":markHint()||toolData.find(t=>t[0]===tool)[2];
 }
-function outputCanvas(kind,target){
+function outputCanvas(kind,target,f=layer(),thumbnail=false){
   const preview=!!target;
   const c=target||document.createElement("canvas");
-  const p=preview?Math.min(820/doc.cols,428/doc.rows):doc.px;
+  const p=preview?Math.min(820/doc.cols,428/doc.rows)*(thumbnail?.55:1):doc.px;
   const w=Math.round(doc.cols*p),h=Math.round(doc.rows*p);
   if(w>16384||h>16384||w*h>67108864)throw Error("Для PNG уменьшите размер клетки. Ограничения — 16 384 px по стороне и 64 Мп.");
   c.width=w;c.height=h;
@@ -141,10 +144,10 @@ function outputCanvas(kind,target){
   g.fillStyle="#fff";g.fillRect(0,0,w,h);
   if(kind==="map")drawImage(g,p,underlay);
   else{
-    if($("inkMarks").checked)drawCells(g,layer(),p);
+    if($("inkMarks").checked)drawCells(g,f,p);
     if($("inkGrid").checked)gridLayer(g,p,1,true);
-    drawWalls(g,layer().edges,p,1,false,true);
-    if($("inkMarks").checked)drawMarks(g,layer(),p);
+    drawWalls(g,f.edges,p,1,false,true);
+    if($("inkMarks").checked)drawMarks(g,f,p);
   }
   return c;
 }

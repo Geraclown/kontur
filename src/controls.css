@@ -16,8 +16,8 @@
 #semiSides [data-side="left"] svg{transform:rotate(-90deg)}
 #semiHelp{color:var(--sub);font-size:12px;margin:7px 2px 0}
 #toolOptions{margin:12px 6px 0}
-#toolOptions p,#exportLevel{font-size:12px;color:var(--sub);margin:9px 0 2px}
-#toolOptions p:empty,#exportLevel:empty{display:none}
+#toolOptions p{font-size:12px;color:var(--sub);margin:9px 0 2px}
+#toolOptions p:empty{display:none}
 #toolOptions .tabs{margin:9px 0}
 #toolOptions .tabs button{padding:0 5px;font-size:12px;height:29px}
 #toolOptions h2{margin:0}
@@ -110,7 +110,64 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
 #markForm>label{margin-bottom:12px}
 #markText{height:84px;font-size:14px}
 #lightColor{padding:2px 5px;cursor:pointer}
-#exportLevel{margin:0 0 10px;color:var(--accent)}
+#exportBox{width:min(560px,94vw)}
+#gameGridTools{padding:0 20px 15px}
+#gridType,#sceneGridType{display:block;width:100%;max-width:100%;margin-top:5px;height:34px;color:var(--ink);background:var(--input);border:1px solid #3b3c47;border-radius:7px;font-size:13px;padding:0 6px}
+#hexTools .tabs{margin:8px 0 5px;padding:3px}
+#hexTools .tabs button{font-size:12px;height:26px}
+#hexTools p{margin:0;font-size:12px;color:var(--sub)}
+#sceneGridRow{margin-bottom:12px}
+#saveScene{margin-top:14px}
+#hexCanvas{width:100%;height:100%;object-fit:contain}
+#hexExample .preview{padding:6px}
+#hexExplanation{font-size:12px}
+@media(max-width:1100px){
+  #gameGridTools{padding:0 14px 12px}
+  #gridType{font-size:12px;padding:0 4px}
+}
+@media(max-width:700px){
+  #gameGridTools{padding:2px 13px 7px}
+  #gameGridTools label{display:flex;align-items:center;gap:8px;font-size:12px}
+  #gridType{flex:1;margin:0;min-width:0;height:30px}
+  #hexTools .tabs{margin:4px 0}
+  #hexTools p{font-size:11px;text-align:center}
+}
+#exportLevel{margin-bottom:9px;gap:10px;justify-content:space-between}
+#exportScope{background:var(--input);border:1px solid var(--edge);font-size:13px;max-width:62%;padding:5px 9px;color:var(--accent)}
+#floorPreviews{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;max-height:clamp(128px,21vh,204px);overflow:auto;scrollbar-width:thin}
+#floorPreviews button{display:grid;grid-template-rows:minmax(0,1fr) auto;background:#15161c;padding:10px 10px 6px;height:clamp(128px,21vh,204px);gap:5px;color:var(--sub);border:1px solid transparent;font-size:12px}
+#floorPreviews button:hover{border-color:var(--accent);color:var(--accent)}
+#floorPreviews canvas{width:100%;height:100%;min-width:0;object-fit:contain}
+#floorPreviews span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#commonLabel{margin:11px 0 7px;color:var(--ink);font-size:14px}
+#commonLabel span{font-size:12px;color:var(--sub)}
+#commonDescription{height:62px;font-size:13px;padding:8px 10px}
+#exportTip{font-size:12px;margin:8px 0 13px}
+#exportError{color:#ffb4b4}
+#prompt{margin-top:4px;height:clamp(80px,13vh,146px)}
+#singlePreview{height:clamp(116px,21vh,206px)}
+#hexExample .preview{height:clamp(135px,23vh,230px)}
+@media(max-height:830px){
+  #exportBox{padding-top:14px;padding-bottom:16px}
+  #exportBox .dialogHeader,#exportBox .tabs{margin-bottom:9px}
+  #floorPreviews,#floorPreviews button,#singlePreview{height:clamp(95px,17vh,140px);max-height:none}
+  #sceneInfo{padding:9px 12px;margin-bottom:10px;font-size:13px}
+  #hexExplanation{margin:6px 0 10px}
+  #pngPanel .checkrow{margin:7px 0 10px}
+  #commonLabel{margin:6px 0}
+  #commonDescription{height:54px}
+  #prompt{height:80px}
+}
+@media(max-width:460px){
+  #floorPreviews button{padding:6px;gap:3px;height:114px}
+  #floorPreviews{height:auto;max-height:114px;gap:5px}
+  #exportScope{max-width:53%}
+  #commonLabel b,#promptLabel{font-size:13px}
+  #pngPanel .row{flex-wrap:wrap}
+  #pngPanel .checkrow{font-size:12px}
+  #exportLevel label{font-size:12px}
+  #copy{padding:0 3px}
+}
 #inkMarksRow{margin-top:-3px}
 @media(max-height:830px){
   .tools{padding:11px 10px 10px}

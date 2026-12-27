@@ -124,7 +124,7 @@ function paint(map,segments,type,keep=false){
 function emptyLayer(title="Этаж 1"){
   return {title,height:4,edges:new Map(),marks:[],free:new Set(),materials:new Map(),photo:{}};
 }
-const blank=(cols=32,rows=20,px=100)=>({name:"Новый план",cols,rows,px,distance:5,units:"ft",active:0,levels:[emptyLayer()],customMaterials:{}});
+const blank=(cols=32,rows=20,px=100)=>({name:"Новый план",description:"",cols,rows,px,gridType:1,distance:5,units:"ft",active:0,levels:[emptyLayer()],customMaterials:{}});
 function layer(d=doc){return d.levels[d.active]}
 function editLayer(changes){
   const levels=doc.levels.slice();
@@ -196,9 +196,10 @@ function encode(d){
   return JSON.stringify({...d,format:"kontur-2",levels});
 }
 function decode(str){
-  const data=JSON.parse(str),{cols,rows,px,distance,units,name}=data;
+  const data=JSON.parse(str),{cols,rows,px,distance,units,name,description="",gridType=1}=data;
+  if(typeof description!=="string"||description.length>6000)throw Error("description");
   const valid=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
-  if(!["kontur-1","kontur-2"].includes(data.format)||!valid(cols,2,200)||!valid(rows,2,200)||!valid(px,20,500)||
+  if(!["kontur-1","kontur-2"].includes(data.format)||!valid(gridType,1,5)||!valid(cols,2,200)||!valid(rows,2,200)||!valid(px,20,500)||
     typeof name!=="string"||!Number.isFinite(distance)||distance<=0||typeof units!=="string")throw Error("format");
   const src=data.format==="kontur-1"?[{title:"Этаж 1",height:4,edges:data.edges,marks:[],free:[],materials:[]}]:data.levels;
   if(!Array.isArray(src)||!valid(src.length,1,100))throw Error("levels");
@@ -240,7 +241,7 @@ function decode(str){
     }
     return out;
   });
-  return {cols,rows,px,name:name.slice(0,48),distance,units:units.slice(0,16),levels,customMaterials,active:valid(data.active,0,levels.length-1)?data.active:0};
+  return {cols,rows,px,name:name.slice(0,48),description,gridType,distance,units:units.slice(0,16),levels,customMaterials,active:valid(data.active,0,levels.length-1)?data.active:0};
 }
 const storageKey="kontur-plan-v1";
 const palette={
@@ -283,7 +284,9 @@ function remember(){
   catch{notify("Автосохранение недоступно. Сохраните проект через Ctrl+S.")}
 }
 function sync(){
-  for(const k of ["cols","rows","px","name","units","distance"])$(k).value=doc[k];
+  for(const k of ["cols","rows","px","name"])$(k).value=doc[k];
+  if(!$("exportBox").open)for(const k of ["units","distance"])$(k).value=doc[k];
+  syncGameGrid();
   $("dimensions").textContent=dimensions();
   $("cells").textContent=doc.cols+" × "+doc.rows+" клеток";
   $("clear").disabled=!hasArt(layer());
@@ -308,7 +311,7 @@ function stepHistory(from,to){
 }
 function newPlan(next){
   underlay=null;aligning=false;selectTool("wall");
-  gridVisible=true;syncGrid();commit(next,true);
+  gridVisible=true;hexVisible=true;syncGrid();commit(next,true);
 }
 function selectTool(t){
   if(drag)return;

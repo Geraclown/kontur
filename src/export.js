@@ -1,5 +1,5 @@
-function filename(suffix){
-  const tag=doc.levels.length>1&&suffix.endsWith(".png")?"-"+(doc.active+1)+"-"+layer().title:"";
+function filename(suffix,index=doc.active){
+  const tag=doc.levels.length>1&&suffix.endsWith(".png")?"-"+(index+1)+"-"+doc.levels[index].title:"";
   return ((doc.name+tag).replace(/[<>:"/\\|?*\x00-\x1f]/g,"_").trim().slice(0,64)||"Карта")+"-"+doc.cols+"x"+doc.rows+"-"+doc.px+"px"+suffix;
 }
 function download(blob,suffix,name=filename(suffix)){
@@ -21,9 +21,10 @@ $("projectFile").onchange=async e=>{
 function saveCanvas(kind){
   const b=kind==="map"?$("saveImg"):$("savePng");
   try{
-    const canvas=outputCanvas(kind);b.disabled=true;
+    const index=kind==="map"?doc.active:exportIndex;
+    const canvas=outputCanvas(kind,null,doc.levels[index]);b.disabled=true;
     const size=dimensions(),suffix=kind==="map"?".map.png":$("inkGrid").checked?".grid.png":".plan.png";
-    const basename=filename(suffix);
+    const basename=filename(suffix,index);
     canvas.toBlob(blob=>{
       b.disabled=false;
       if(!blob){notify("Не удалось сохранить PNG. Уменьшите размер клетки.");return}
@@ -32,7 +33,37 @@ function saveCanvas(kind){
     },"image/png");
   }catch(err){b.disabled=false;$("exportBox").close();notify(err.message)}
 }
-$("savePng").onclick=()=>saveCanvas("plan");
+function endPacking(){
+  packing=null;
+  $("pngPanel").inert=false;$("sceneTab").disabled=false;
+  setSaveLabel();
+}
+async function saveFloors(){
+  if(packing)return;
+  const zip=zipStore(),prompt=$("prompt").value;
+  packing=zip;
+  $("pngPanel").inert=true;$("sceneTab").disabled=true;
+  $("exportError").hidden=true;
+  try{
+    for(const [i,f] of doc.levels.entries()){
+      if(packing!==zip)return;
+      $("savePng").textContent="Подготовка PNG · "+(i+1)+" из "+doc.levels.length;
+      const canvas=outputCanvas("plan",null,f);
+      const blob=await new Promise(resolve=>canvas.toBlob(resolve,"image/png"));
+      canvas.width=canvas.height=1;
+      if(!blob)throw Error("Не удалось создать PNG. Уменьшите размер клетки.");
+      if(packing!==zip)return;
+      await zip.add(floorFilename(i),blob);
+    }
+    await zip.add("prompt.txt",new Blob([prompt],{type:"text/plain;charset=utf-8"}));
+    if(packing!==zip)return;
+    download(zip.finish(),".plans.zip");
+    $("exportBox").close();notify("ZIP · "+doc.levels.length+" PNG и общий промпт");
+  }catch(err){
+    if(packing===zip){$("exportError").textContent=err.message;$("exportError").hidden=false}
+  }finally{if(packing===zip)endPacking()}
+}
+$("savePng").onclick=()=>allFloors()?saveFloors():saveCanvas("plan");
 $("saveImg").onclick=()=>saveCanvas("map");
 function promptGuide(f){
   const lines=[],rooms=new Map(),pos=m=>"("+[m.x+1,m.y+1].join(", ")+")";
@@ -61,57 +92,121 @@ function promptGuide(f){
   return lines.length?"\n\nРазметка на шаблоне. Координаты клеток (столбец, строка) считаются от (1, 1) в левом верхнем углу, вправо и вниз.\n"+lines.join("\n")+"\nУбери из результата все цифры, буквы, значки, штриховку и границы зон. Не переноси цвета разметки на объекты.":"";
 }
 const gridPrompt="Тонкие линии сетки служат только для привязки. ";
-function makePrompt(){
-  const f=layer();
-  return "Создай игровую карту для виртуального стола по приложенному чертежу. Строгая ортографическая проекция, камера точно вертикально вниз, 90° к плоскости пола. Крыши сняты. Видны горизонтальные срезы стен. Исключи перспективу, наклон, изометрию, фасады и видимые боковые плоскости стен.\n\n"+
-  "Сохрани весь кадр, поля и пропорции "+doc.cols+":"+doc.rows+" ("+dimensions()+"). Сетка "+doc.cols+" × "+doc.rows+" клеток, шаг "+doc.px+" px. Начало в левом верхнем углу. Чёрные линии задают оси стен, зелёные — дверные проёмы, фиолетовые — окна. "+($("inkGrid").checked?gridPrompt:"")+
+let exportIndex=0,packing=null;
+const allFloors=()=>exportIndex===null;
+const pngSuffix=()=>$("inkGrid").checked?".grid.png":".plan.png";
+function floorFilename(i){
+  const number=String(i+1).padStart(Math.max(2,String(doc.levels.length).length),"0");
+  return number+"-"+doc.levels[i].title.replace(/[<>:"/\\|?*\x00-\x1f]/g,"_").trim()+pngSuffix();
+}
+function locationDescription(){
+  const custom=$("commonDescription").value.trim();
+  if(custom)return "Общее описание локации\n"+custom;
+  return doc.name==="Северный форт"?"Средневековая крепость из серого камня, трава и грунт снаружи.":
+    doc.name==="Новый план"?"Подбери обстановку по назначению помещений.":"Локация «"+doc.name+"».";
+}
+function drawingInstructions(){
+  const intro=allFloors()?
+    "Создай комплект игровых карт одной локации. Всего этажей — "+doc.levels.length+". Каждый приложенный PNG задаёт план одного этажа. Выдай по одному отдельному изображению на каждый этаж в порядке файлов. Не объединяй этажи на одном изображении, не накладывай их друг на друга. Сохрани единые масштаб, палитру, материалы и стиль. Совмести лестницы и переходы по координатам на планах. Номера комнат и обозначения действуют только в пределах своего этажа.":
+    "Создай игровую карту для виртуального стола по приложенному чертежу."+(doc.levels.length>1?" Покажи только уровень «"+doc.levels[exportIndex].title+"».":"");
+  return intro+"\n\nСтрогая ортографическая проекция, камера точно вертикально вниз, 90° к плоскости пола. Крыши сняты. Видны горизонтальные срезы стен. Исключи перспективу, наклон, изометрию, фасады и видимые боковые плоскости стен.\n\n"+
+  "Сохрани весь кадр, поля и пропорции "+doc.cols+":"+doc.rows+" ("+dimensions()+"). Вспомогательная квадратная сетка чертежа "+doc.cols+" × "+doc.rows+" клеток, шаг "+doc.px+" px. Начало в левом верхнем углу. Чёрные линии задают оси стен, зелёные — дверные проёмы, фиолетовые — окна. "+($("inkGrid").checked?gridPrompt:"")+
   "Сохрани точные положения, длины и толщину стен, наклон диагоналей, форму кругов и полукругов, ширину проходов и все проёмы. Не достраивай дуги до полных окружностей. Не добавляй комнаты и не сдвигай их. Не обрезай края.\n\n"+
-  "Цвета чертежа служат только для указания типа объекта. Полностью убери их с готовой карты. На месте каждого зелёного отрезка изобрази дверь из подходящего для локации материала. На месте каждого фиолетового отрезка изобрази окно с обычным бесцветным стеклом в тонкой раме. Без зелёной краски на дверях и фиолетовых стёкол. Не рисуй сетку, подписи, легенду, рамку, персонажей или жетоны. Декор не должен перекрывать двери и проходы.\n\n"+
-  (doc.name==="Северный форт"?"Средневековая крепость из серого камня, трава и грунт снаружи.":doc.name==="Новый план"?"Подбери обстановку по назначению помещений.":"Локация «"+doc.name+"».")+
-  (doc.levels.length>1?" Покажи только уровень «"+f.title+"».":"")+
-  ($("inkMarks").checked?promptGuide(f):"");
+  "Цвета чертежа служат только для указания типа объекта. Полностью убери их с готовой карты. На месте каждого зелёного отрезка изобрази дверь из подходящего для локации материала. На месте каждого фиолетового отрезка изобрази окно с обычным бесцветным стеклом в тонкой раме. Без зелёной краски на дверях и фиолетовых стёкол. Не рисуй сетку, подписи, легенду, рамку, персонажей или жетоны. Декор не должен перекрывать двери и проходы.";
+}
+function floorInstructions(){
+  const guide=f=>$("inkMarks").checked?promptGuide(f):"";
+  if(!allFloors())return guide(doc.levels[exportIndex]);
+  return doc.levels.map((f,i)=>"\n\n"+(i+1)+". «"+f.title+"» · "+floorFilename(i)+guide(f)).join("");
 }
 function setTab(scene){
   $("pngTab").setAttribute("aria-pressed",!scene);$("sceneTab").setAttribute("aria-pressed",scene);
   $("pngPanel").hidden=scene;$("scenePanel").hidden=!scene;
+  if(scene)renderScenePreview();
 }
 $("pngTab").onclick=()=>setTab(false);
 $("sceneTab").onclick=()=>setTab(true);
-const promptDrafts=new WeakMap();
-let original="",guide="";
-function refreshPreview(){
-  outputCanvas("plan",$("preview"));
-  const prev=original,oldGuide=guide;
-  original=makePrompt();guide=$("inkMarks").checked?promptGuide(layer()):"";
-  let value=$("prompt").value;
-  if(!prev||value===prev)value=original;
-  else{
-    if(!$("inkGrid").checked)value=value.replace(gridPrompt,"");
-    else if(!value.includes(gridPrompt))value+="\n"+gridPrompt;
-    if(oldGuide!==guide){
-      if(oldGuide&&value.includes(oldGuide))value=value.replace(oldGuide,()=>guide);
-      else if(guide)value+=guide;
-      else if(oldGuide)value=original;
+
+// Keep manual edits separate for the combined prompt and each individual floor.
+const promptDrafts=new WeakMap(),combinedDrafts=new WeakMap();
+let currentDraft;
+function rememberDraft(){
+  if(currentDraft)currentDraft.value=$("prompt").value;
+}
+function refreshPrompt(){
+  rememberDraft();
+  const drafts=allFloors()?combinedDrafts:promptDrafts;
+  const key=doc.levels[exportIndex??0].photo;
+  const previous=drafts.get(key);
+  const parts=[drawingInstructions(),"\n\n"+locationDescription(),floorInstructions()];
+  const generated=parts.join("");
+  let value=generated;
+  if(previous&&previous.value!==previous.generated){
+    value=previous.value;
+    // Replace complete auto-generated sections, retaining user additions.
+    for(let i=0;i<parts.length;i++){
+      const old=previous.parts[i],next=parts[i];
+      if(old===next)continue;
+      if(old&&value.includes(old))value=value.replace(old,()=>next);
+      else if(!old)value+=next;
+      else if(i===0&&old.replace(gridPrompt,"")===next.replace(gridPrompt,"")){
+        if(!next.includes(gridPrompt))value=value.replace(gridPrompt,"");
+        else if(!value.includes(gridPrompt))value+="\n"+gridPrompt;
+      }else{value=generated;break}
     }
   }
-  $("prompt").value=value;
-}
-$("inkGrid").onchange=$("inkMarks").onchange=refreshPreview;
-$("exportBox").addEventListener("close",()=>promptDrafts.set(layer().photo,{original,value:$("prompt").value}));
-$("export").onclick=()=>{
-  const f=layer();
-  $("inkMarksRow").hidden=!f.marks.some(m=>m.kind!=="note")&&!f.free.size&&!f.materials.size;
-  syncNoteExport();
-  $("exportLevel").textContent=doc.levels.length>1?"Только «"+f.title+"» · "+(doc.active+1)+" из "+doc.levels.length:"";
-  $("pngSize").textContent=dimensions();
-  $("sceneInfo").textContent="Квадратная сетка · "+doc.cols+" × "+doc.rows+" · "+doc.px+" px/клетку";
-  const count=doc.levels.reduce((n,l)=>n+l.marks.filter(m=>m.kind==="light"&&m.game).length,0);
-  $("sceneInfo").append(document.createElement("br"),dimensions()+" · Поля 0% · Сдвиг 0, 0",document.createElement("br"),"Уровней — "+doc.levels.length+" · Источников света — "+count);
-  const draft=promptDrafts.get(f.photo);
-  original=makePrompt();guide=$("inkMarks").checked?promptGuide(f):"";
-  $("prompt").value=draft?.original===original?draft.value:original;
+  currentDraft={generated,value,parts};drafts.set(key,currentDraft);
+  if($("prompt").value!==value)$("prompt").value=value;
   $("copy").innerHTML=icon("copy")+"Копировать";
-  setTab(false);refreshPreview();$("exportBox").showModal();
+}
+function renderExportPreviews(){
+  const gallery=$("floorPreviews");
+  $("singlePreview").hidden=allFloors();gallery.hidden=!allFloors();
+  gallery.replaceChildren();
+  if(!allFloors()){
+    outputCanvas("plan",$("preview"),doc.levels[exportIndex]);return;
+  }
+  for(const [i,f] of doc.levels.entries()){
+    const b=document.createElement("button"),c=document.createElement("canvas"),label=document.createElement("span");
+    outputCanvas("plan",c,f,true);
+    label.textContent=(i+1)+" · "+f.title;b.title="Только «"+f.title+"»";
+    b.append(c,label);b.onclick=()=>chooseFloors(i);gallery.append(b);
+  }
+}
+function setSaveLabel(){
+  $("savePng").innerHTML=icon("download")+(allFloors()?"Скачать ZIP · "+doc.levels.length+" PNG и промпт":"Скачать PNG");
+}
+function chooseFloors(index){
+  exportIndex=index;
+  $("exportScope").value=index===null?"all":String(index);
+  $("exportError").hidden=true;
+  const floors=allFloors()?doc.levels:[doc.levels[index]];
+  $("inkMarksRow").hidden=!floors.some(f=>f.marks.some(m=>m.kind!=="note")||f.free.size||f.materials.size);
+  $("pngSize").textContent=(allFloors()?"Каждый PNG · ":"")+dimensions();
+  $("promptLabel").textContent=allFloors()?"Общий промпт":"Промпт для генерации";
+  $("exportTip").textContent=allFloors()?"Распакуйте ZIP и приложите все PNG по порядку к тексту из prompt.txt. Для экспорта одного этажа нажмите на его план.":"Приложите PNG к промпту. После генерации проверьте расположение стен через «Сверить с картой».";
+  setSaveLabel();renderExportPreviews();refreshPrompt();
+}
+$("exportScope").onchange=e=>chooseFloors(e.target.value==="all"?null:Number(e.target.value));
+$("inkGrid").onchange=$("inkMarks").onchange=()=>{renderExportPreviews();refreshPrompt()};
+function saveDescription(){
+  const description=$("commonDescription").value;
+  if(description!==doc.description)commit({...doc,description});
+}
+$("commonDescription").oninput=refreshPrompt;
+$("commonDescription").onchange=saveDescription;
+$("exportBox").addEventListener("close",()=>{
+  rememberDraft();currentDraft=null;
+  saveDescription();endPacking();
+});
+$("export").onclick=()=>{
+  syncNoteExport();
+  $("exportLevel").hidden=doc.levels.length===1;
+  $("exportScope").replaceChildren(new Option("Все этажи ("+doc.levels.length+")","all"),
+    ...doc.levels.map((l,i)=>new Option((i+1)+" · "+l.title,String(i))));
+  $("commonDescription").value=doc.description;
+  setTab(false);chooseFloors(doc.levels.length>1?null:0);
+  $("exportBox").showModal();$("exportBox").scrollTop=0;
 };
 $("copy").onclick=async()=>{
   let ok=false;
@@ -179,7 +274,7 @@ function sceneData(){
   return {
     name:doc.name,width:doc.cols*p,height:doc.rows*p,padding:0,shiftX:0,shiftY:0,
     initialLevel:levels[0]._id,levels,lights,
-    grid:{type:1,size:p,distance:doc.distance,units:doc.units,style:"solidLines",thickness:1,alpha:.2,color:"#000000"},
+    grid:{type:doc.gridType,size:p,distance:doc.distance,units:doc.units,style:"solidLines",thickness:1,alpha:.2,color:"#000000"},
     walls,_stats:{coreVersion:"14.365"}
   };
 }

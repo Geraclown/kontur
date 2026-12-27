@@ -90,7 +90,7 @@ async function importKonturNotes(){
   try{
     const plan=JSON.parse(await file.text());
     if(plan.format!=="kontur-2"||!Array.isArray(plan.levels))return message.warn("Выберите проект .plan.json из «Контура».");
-    if(scene.width!==plan.cols*plan.px||scene.height!==plan.rows*plan.px||scene.grid.size!==plan.px||scene.padding!==0)
+    if(scene.width!==plan.cols*plan.px||scene.height!==plan.rows*plan.px||scene.grid.size!==plan.px||scene.grid.type!==(plan.gridType??1)||scene.padding!==0)
       return message.warn("Размеры сцены или сетка не совпадают с проектом. Откройте сцену из «Контура».");
     const tasks=[],seen=new Set();
     const icons=["book","chest","trap","skull","mystery-man","castle"];

@@ -1,8 +1,27 @@
 // Optional browser regression check. The editor itself has no dependencies.
 const {chromium}=require("playwright");
+const fs=require("node:fs");
 const path=require("node:path");
 const {pathToFileURL}=require("node:url");
 const assert=require("node:assert/strict");
+
+// The offline exporter stores PNGs and text uncompressed, with UTF-8 names.
+function readArchive(bytes){
+  const files=new Map();
+  let pos=0;
+  while(bytes.readUInt32LE(pos)===0x04034b50){
+    assert.equal(bytes.readUInt16LE(pos+6),0x800);
+    assert.equal(bytes.readUInt16LE(pos+8),0);
+    const start=pos+30+bytes.readUInt16LE(pos+26);
+    const end=start+bytes.readUInt32LE(pos+18);
+    files.set(bytes.toString("utf8",pos+30,start),bytes.subarray(start,end));
+    pos=end;
+  }
+  assert.equal(bytes.readUInt32LE(pos),0x02014b50);
+  assert.equal(bytes.readUInt32LE(bytes.length-22),0x06054b50);
+  assert.equal(bytes.readUInt16LE(bytes.length-12),files.size);
+  return files;
+}
 
 async function check(browser){
   const page=await browser.newPage({viewport:{width:1366,height:850},offline:true});
@@ -29,9 +48,9 @@ async function check(browser){
   assert.equal(initial.walls.length,190);
   assert.equal(initial.walls.filter(w=>w.door===1).length,11);
   assert.equal(await page.evaluate(()=>{
-    const {levels,...data}=JSON.parse(encode(doc));
+    const {levels,gridType,description,...data}=JSON.parse(encode(doc));
     const old=decode(JSON.stringify({...data,format:"kontur-1",edges:levels[0].edges}));
-    return layer(old).edges.size;
+    return old.gridType===1&&old.description===""&&layer(old).edges.size;
   }),178);
 
   await click("markTab");
@@ -141,6 +160,61 @@ async function check(browser){
   assert.ok(await page.evaluate(()=>curveGroups(layer().edges).some(g=>g.side==="up"&&g.complete)));
   await tool("rect");await draw(15,10,21,16);await tool("wall");await draw(15,10,21,16);
   assert.deepEqual(await page.evaluate(()=>[enclosed({x:16,y:14}).cells.size,enclosed({x:19,y:11}).cells.size]),[15,21]);
+
+  await click("help");await click("annotated");await click("accept");
+  await page.selectOption("#level","1");
+  await click("export");
+  assert.equal(await page.inputValue("#exportScope"),"all");
+  assert.equal(await page.locator("#floorPreviews canvas").count(),2);
+  const description="Зимняя крепость. Медные фонари.";
+  await page.fill("#commonDescription",description);
+  const combined=await page.inputValue("#prompt")+"\nПокажи сумерки.";
+  for(const label of ["Оружейная","Кристалл",description])assert.ok(combined.includes(label));
+  await page.fill("#prompt",combined);
+  await page.locator("#floorPreviews button").first().click();
+  assert.equal(await page.inputValue("#exportScope"),"0");
+  assert.doesNotMatch(await page.inputValue("#prompt"),/Кристалл/);
+  assert.ok((await page.inputValue("#prompt")).includes(description));
+  await page.selectOption("#exportScope","1");
+  assert.doesNotMatch(await page.inputValue("#prompt"),/Оружейная/);
+  assert.match(await page.inputValue("#prompt"),/Кристалл/);
+  await page.selectOption("#exportScope","all");
+  const [zip]=await Promise.all([page.waitForEvent("download"),click("savePng")]);
+  const files=readArchive(fs.readFileSync(await zip.path()));
+  assert.equal(files.size,3);
+  assert.equal(files.get("prompt.txt").toString(),combined);
+  for(const name of ["01-Этаж 1.plan.png","02-Этаж 2 · Башни.plan.png"]){
+    assert.ok(combined.includes(name));
+    const png=files.get(name);
+    assert.equal(png.readUInt32BE(16),3200);assert.equal(png.readUInt32BE(20),2000);
+  }
+  assert.equal((await snapshot()).active,1);
+  await page.selectOption("#level","0");
+  const square=await plan();
+  for(const type of [2,3,4,5]){
+    await page.selectOption("#gridType",String(type));
+    assert.deepEqual(await plan(),{...square,grid:{...square.grid,type}});
+    const {x,y}=await page.evaluate(t=>hexGeometry(0,0,t,100),type);
+    const across=type%2?50:0;
+    assert.deepEqual([x,y],type<4?[across,100/Math.sqrt(3)]:[100/Math.sqrt(3),across]);
+    const doors=await page.evaluate(()=>checkHexDoors(layer(),doc.gridType));
+    assert.equal(doors.total,11);
+    assert.equal(doors.flagged.length,[2,2,0,1][type-2]);
+  }
+  await page.keyboard.press("h");assert.equal(await page.getAttribute("#showDraft","aria-pressed"),"true");
+  assert.equal((await plan()).grid.type,5);
+  await click("export");await click("sceneTab");
+  await page.fill("#distance","2.5");await page.selectOption("#sceneGridType","2");
+  assert.equal(await page.inputValue("#distance"),"2.5");
+  assert.ok(await page.isVisible("#hexCanvas"));
+  assert.match(await page.textContent("#hexExplanation"),/9 из 11/);
+  const [download]=await Promise.all([page.waitForEvent("download"),click("saveScene")]);
+  const result=JSON.parse(fs.readFileSync(await download.path(),"utf8"));
+  assert.equal(result.grid.type,2);assert.equal(result.grid.distance,2.5);
+  assert.deepEqual(result.walls,square.walls);
+  await page.reload();
+  assert.equal((await snapshot()).description,description);
+  assert.equal(await page.inputValue("#gridType"),"2");
   assert.deepEqual(errors,[]);
 }
 (async()=>{
