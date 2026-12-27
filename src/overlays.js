@@ -34,7 +34,7 @@ function drawTerrain(c,l,stroke){
   const bounds=materialBorders(l.edges);
   for(const [k,v] of data){
     if(bounds.has(k))continue;
-    c.fillStyle=palette[v][1];
+    c.fillStyle=materialFor(v).color;
     c.fillRect(k%200,Math.floor(k/200),1.001,1.001);
   }
   for(const [k,{a,b,r,inner,outer}] of bounds){
@@ -45,7 +45,7 @@ function drawTerrain(c,l,stroke){
       c.beginPath();
       if(side===outer)c.rect(x,y,1.001,1.001);
       c.moveTo(a+r,b);c.arc(a,b,r,0,TAU);
-      c.fillStyle=palette[data.get(side)][1];c.fill("evenodd");c.restore();
+      c.fillStyle=materialFor(data.get(side)).color;c.fill("evenodd");c.restore();
     }
   }
 }
@@ -72,7 +72,7 @@ function drawCells(c,l,p,alpha=1,interactive=false){
 function drawMarks(c,l,p,alpha=1,interactive=false){
   c.save();c.globalAlpha=alpha;
   const active=interactive&&drag?.mode==="markup"&&drag.next?drag:null;
-  const marks=active?l.marks.filter((_,i)=>i!==active.index):l.marks.slice();
+  const marks=l.marks.filter((m,i)=>(interactive||m.kind!=="note")&&i!==active?.index);
   if(active&&!active.erase)marks.push(active.next);
   const cell=interactive&&hover&&!hand&&!aligning?cellAt(hover):null;
   c.save();c.scale(p,p);
@@ -101,6 +101,9 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
     const k=keyOf(Math.floor(x),Math.floor(y));
     const n=counts.get(k)||0;counts.set(k,n+1);
     if(n){x+=x<doc.cols-1?.37:-.37;y+=n===1?-.35:.35}
+    if(m.kind==="note"){
+      drawNote(c,x,y,p,n);continue;
+    }
     const light=m.kind==="light",prop=m.kind==="prop",code=markCode(m);
     const r=(n?.25:light?.325:.35)*p;
     x=clamp(x*p,r+.02*p,(doc.cols-.02)*p-r);y=clamp(y*p,r+.02*p,(doc.rows-.02)*p-r);
@@ -117,5 +120,5 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
 function markHint(){
   if(!hover||!showMarkup||drag)return "";
   const {x,y}=cellAt(hover);
-  return layer().marks.filter(m=>covers(m,x,y)).map(m=>markCode(m)+" · "+m.text).join("  /  ");
+  return layer().marks.filter(m=>covers(m,x,y)).map(m=>markCode(m)+" · "+(m.kind==="note"?m.title:m.text)).join("  /  ");
 }

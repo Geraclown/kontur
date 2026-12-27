@@ -48,7 +48,8 @@ $("levelForm").onsubmit=e=>{
   const levels=doc.levels.slice(),active=doc.active+1;
   // Layer data is immutable between edits. Raster backgrounds are per level and per tab.
   const source=$("duplicateLevel").checked?layer():emptyLayer();
-  levels.splice(active,0,{...source,title,height,photo:{}});
+  const marks=source.marks.map(m=>m.kind==="note"?{...m,uid:noteId()}:m);
+  levels.splice(active,0,{...source,title,height,marks,photo:{}});
   showLower=true;commit({...doc,levels,active});
 };
 $("deleteLevel").onclick=()=>{

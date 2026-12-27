@@ -50,7 +50,12 @@ function promptGuide(f){
   }
   if(f.materials.size){
     lines.push("Покрытия пола и земли по цвету заливки. Передай фактуру и естественный цвет материала.");
-    for(const key of new Set(f.materials.values()))lines.push(palette[key][1]+" — "+palette[key][0].toLowerCase()+".");
+    for(const key of new Set(f.materials.values())){
+      const {name,color,description}=materialFor(key);
+      const label=Object.hasOwn(palette,key)?name.toLowerCase():name;
+      const text=description?label+" — "+description:label;
+      lines.push(color+" — "+text+(/[.!?…]$/.test(text)?"":"."));
+    }
   }
   if(f.free.size)lines.push("Бирюзовая диагональная штриховка — свободные игровые клетки. Оставь их проходимыми и свободными от любых объектов, мебели, завалов и напольного декора. Продолжай текстуру поверхности. Это требование важнее описания комнаты.");
   return lines.length?"\n\nРазметка на шаблоне. Координаты клеток (столбец, строка) считаются от (1, 1) в левом верхнем углу, вправо и вниз.\n"+lines.join("\n")+"\nУбери из результата все цифры, буквы, значки, штриховку и границы зон. Не переноси цвета разметки на объекты.":"";
@@ -95,7 +100,8 @@ $("inkGrid").onchange=$("inkMarks").onchange=refreshPreview;
 $("exportBox").addEventListener("close",()=>promptDrafts.set(layer().photo,{original,value:$("prompt").value}));
 $("export").onclick=()=>{
   const f=layer();
-  $("inkMarksRow").hidden=!f.marks.length&&!f.free.size&&!f.materials.size;
+  $("inkMarksRow").hidden=!f.marks.some(m=>m.kind!=="note")&&!f.free.size&&!f.materials.size;
+  syncNoteExport();
   $("exportLevel").textContent=doc.levels.length>1?"Только «"+f.title+"» · "+(doc.active+1)+" из "+doc.levels.length:"";
   $("pngSize").textContent=dimensions();
   $("sceneInfo").textContent="Квадратная сетка · "+doc.cols+" × "+doc.rows+" · "+doc.px+" px/клетку";
@@ -182,7 +188,9 @@ $("saveScene").onclick=()=>{
   if(!Number.isFinite(distance)||distance<.01){$("distance").focus();$("distance").reportValidity();return}
   if(!units){$("units").focus();$("units").placeholder="ft или м";return}
   doc={...doc,distance,units};remember();
-  jsonFile(JSON.stringify(sceneData(),null,2),".scene.json");$("exportBox").close();
+  jsonFile(JSON.stringify(sceneData(),null,2),".scene.json");
+  if($("notesExport").hidden)$("exportBox").close();
+  else $("jumpNotes").click();
 };
 function updateImageUI(){
   $("hand").setAttribute("aria-pressed",hand);

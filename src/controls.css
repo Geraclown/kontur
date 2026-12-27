@@ -28,6 +28,36 @@
 #cursor{min-width:0}
 #materials button{min-width:0}
 #materials button[aria-pressed=true]{background:var(--selected)}
+#addMaterial{height:32px;margin-top:7px;font-size:12px;gap:6px;color:var(--accent)}
+#addMaterial .ico,#customMaterials .ico{width:16px;height:16px}
+#customMaterials{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;max-height:142px;overflow:auto;scrollbar-width:thin}
+#customMaterials:not(:empty){margin-top:6px}
+#customMaterials .row{gap:2px}
+#customMaterials [data-material]{flex:1;min-width:0;justify-content:flex-start;font-size:12px;gap:7px;height:32px;padding:0 8px;border:1px solid transparent;background:#292a32}
+#customMaterials [data-material][aria-pressed=true]{background:var(--selected);border-color:var(--accent)}
+#customMaterials [data-material] span:last-child{overflow:hidden;text-overflow:ellipsis}
+#customMaterials .swatch{position:static;width:12px;height:12px}
+#customMaterials .icon{width:30px;height:30px;color:var(--sub)}
+#materialForm>label{margin-top:13px}
+#materialForm .optional{color:var(--muted);font-size:12px}
+#materialDescription{height:80px}
+.colorControls{margin-top:6px;gap:9px}
+#materialForm .colorControls input{margin:0}
+#materialForm #materialColor{flex:0 0 55px;padding:2px 5px;cursor:pointer}
+#materialForm #materialHex{flex:0 0 102px;font-family:Consolas,monospace}
+#materialSuggestions{margin-left:auto;gap:9px}
+#materialSuggestions button{width:24px;height:24px;border-radius:50%;border:1px solid #fff3;padding:0}
+#materialSuggestions button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+#materialForm p{font-size:12px;overflow-wrap:anywhere}
+#materialForm .warning{color:#ffc484}
+#materialScope{border-top:1px solid var(--edge);padding-top:12px;color:var(--muted)}
+#askTitle{overflow-wrap:anywhere}
+@media(max-width:430px){
+  #materialForm #materialColor{flex-basis:40px}
+  #materialForm #materialHex{flex-basis:81px;padding:0 6px}
+  .colorControls,#materialSuggestions{gap:6px}
+  #materialSuggestions button{width:19px;height:19px}
+}
 #levelForm .fields label:first-child{flex:1.4}
 #markForm>label{display:block}
 #toolOptions p{overflow-wrap:anywhere}
@@ -40,6 +70,23 @@
 #markTools .tool[data-tool="free"] .ico{color:#66dbea}
 #markTools .tool[data-tool="surface"] .ico{color:#a5d993}
 #markTools .tool[data-tool="light"] .ico{color:#f4cb70}
+#markTools .tool[data-tool="note"] .ico,#noteList .ico{color:#fe99cd}
+#noteList{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;margin-top:6px;max-height:155px;overflow:auto;scrollbar-width:thin}
+#noteList button{justify-content:flex-start;gap:6px;font-size:12px;height:31px;padding:0 6px;background:#292a32}
+#noteList .ico{width:15px;height:15px}
+#noteList span{overflow:hidden;text-overflow:ellipsis}
+#noteList small{color:var(--sub);margin-left:auto}
+#noteForm label{margin-bottom:13px}
+#notePosition{margin-top:0;color:var(--accent)}
+#noteBody{height:clamp(96px,20vh,200px);font-size:14px}
+#noteIcon{display:block;max-width:100%;width:100%;margin-top:6px;background:var(--input);border:1px solid #3b3c47;padding:8px;color:var(--ink)}
+#notesExport{padding:0;border-top:1px solid var(--edge);margin-top:18px}
+#jumpNotes{margin-bottom:14px;color:var(--accent);font-size:13px}
+#notesExport .row{gap:8px;flex-wrap:wrap}
+#notesExport button{flex:1;padding:0 10px;gap:6px;height:38px;font-size:13px}
+#notesExport details{margin-top:12px;color:var(--sub);font-size:12px}
+#notesExport summary{cursor:pointer}
+#notesScript{font:12px/1.5 Consolas,monospace;height:140px;white-space:pre;overflow:auto}
 #showMarks[aria-pressed=true],#lower[aria-pressed=true]{background:none;color:var(--accent)}
 #showMarks[aria-pressed=false],#lower[aria-pressed=false]{color:var(--muted)}
 select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radius:4px;max-width:155px;padding:4px;cursor:pointer;outline-color:var(--accent)}
@@ -87,7 +134,7 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   #level{max-width:65vw;height:26px;text-align:center}
   .levelGroup .icon{height:26px}
   .tools{padding:4px 3px}
-  #toolList,#markTools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+  #toolList,#markTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
   #toolList{grid-template-columns:repeat(4,minmax(0,1fr))}
   .tooltabs{margin:0 5px 3px;padding:2px}
   .tooltabs button{height:26px}
@@ -96,13 +143,16 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   #toolList .tool{flex-direction:row;gap:4px}
   #toolList .swatch{display:none}
   #toolList .tool{height:28px}
-  #markTools .tool{height:54px;white-space:normal;line-height:1.15}
+  #markTools .tool{height:32px;white-space:normal;line-height:1.15;flex-direction:row;justify-content:center;gap:4px}
+  #noteList{max-height:70px}
   #toolOptions{margin:2px 8px}
   #toolOptions p{font-size:11px;margin:3px 0}
   #toolOptions .tabs{margin:3px 0}
   #materials{grid-template-columns:repeat(5,1fr)}
   #materials button{height:24px;font-size:10px}
   #materials .swatch{width:8px;height:8px}
+  #customMaterials{max-height:74px}
+  #addMaterial{height:27px;margin-top:4px}
   #toolList .tool{justify-content:center}
   #presetList{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   #showMarks{flex-shrink:0}

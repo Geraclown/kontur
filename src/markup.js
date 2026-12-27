@@ -42,8 +42,9 @@ function enclosed(start){
   }
   return {cells,open,box:cellBox({x:x1,y:y1},{x:x2,y:y2})};
 }
-let brushMode="paint",material="stone",oval=false,editing;
+let brushMode="paint",oval=false,editing;
 function markCode(m){
+  if(m.kind==="note")return "J"+m.num;
   if(m.kind==="room")return String(m.num);
   if(m.kind==="light")return "L"+m.num;
   let n=m.num,s="";
@@ -63,20 +64,21 @@ function syncMarkup(){
   $("planTab").setAttribute("aria-pressed",plan);$("markTab").setAttribute("aria-pressed",!plan);
   $("markTools").hidden=plan;$("toolList").hidden=!plan;$("toolOptions").hidden=plan;
   $("showMarks").setAttribute("aria-pressed",showMarkup);$("showMarks").innerHTML=icon(showMarkup?"eye":"off");
-  $("materials").hidden=tool!=="surface";$("brushControls").hidden=!brush;
+  $("materialTools").hidden=tool!=="surface";$("brushControls").hidden=!brush;
   $("brushSizeRow").hidden=brushMode!=="paint";
   $("brushLabel").textContent=$("brushSize").value+" × "+$("brushSize").value;
   $("brushHint").textContent=tool==="rub"?"Стирает все виды разметки. Стены останутся.":(brushMode==="fill"?"Заливка до стен и проёмов. ":"")+"ПКМ стирает только этот слой.";
   document.querySelectorAll("[data-brush]").forEach(b=>b.setAttribute("aria-pressed",brushMode===b.dataset.brush));
-  document.querySelectorAll("[data-material]").forEach(b=>b.setAttribute("aria-pressed",material===b.dataset.material));
+  syncMaterials();
   $("objectMode").hidden=tool!=="prop";
   $("squareProp").setAttribute("aria-pressed",!oval);$("roundProp").setAttribute("aria-pressed",oval);
   const list=$("presetList");list.replaceChildren();
+  syncNotes();
   const seen=new Set();
   const sources=tool==="light"?[layer(),...doc.levels.filter(l=>l!==layer())]:[layer()];
   if(repeatMark&&!sources.some(l=>l.marks.includes(repeatMark)))repeatMark=null;
   for(const source of sources)for(const m of source.marks){
-    if(tool!==m.kind)continue;
+    if(tool!==m.kind||tool==="note")continue;
     const key=templateKey(m);
     if(seen.has(key))continue;
     seen.add(key);
@@ -91,6 +93,7 @@ function syncMarkup(){
   $("optionsHint").textContent=brush?"":repeatMark?"Ставьте копии щелчком. Esc завершает повтор.":({
     room:"Один номер может обозначать несколько комнат. Щёлкните по метке для правки.",
     light:"Поставьте точку и опишите любой светильник. Шаблон можно повторять.",
+    note:"Записки хранятся в проекте. Перенос в журнал — через «Экспорт → Foundry VTT». В PNG и промпт они не попадут.",
     prop:"Обведите место для объекта. Потяните готовую метку, чтобы переместить её."
   }[tool]||"");
 }
@@ -99,13 +102,8 @@ $("brushSize").oninput=syncMarkup;
 $("squareProp").onclick=()=>{oval=false;syncMarkup()};
 $("roundProp").onclick=()=>{oval=true;syncMarkup()};
 document.querySelectorAll("[data-brush]").forEach(b=>b.onclick=()=>{brushMode=b.dataset.brush;syncMarkup()});
-for(const [key,[name,color]] of Object.entries(palette)){
-  const b=document.createElement("button");b.dataset.material=key;
-  b.innerHTML='<span class="swatch" style="background:'+color+'"></span>'+name;
-  b.onclick=()=>{material=key;syncMarkup()};
-  $("materials").append(b);
-}
 function openMark(m,index){
+  if(m.kind==="note"){openNote(m,index);return}
   editing={m,index};
   const room=m.kind==="room",light=m.kind==="light";
   $("numberRow").hidden=!room;$("lightControls").hidden=!light;

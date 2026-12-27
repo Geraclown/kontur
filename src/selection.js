@@ -111,7 +111,7 @@ function transformSelection(s,b){
     const next={...m,x,y,w:point?1:Math.max(1,X(m.x+m.w)-x),h:point?1:Math.max(1,Y(m.y+m.h)-y)};
     movedMarks.add(next);marks.push(next);
   }
-  const used={prop:new Set(),light:new Set(),room:new Set()};
+  const used={prop:new Set(),light:new Set(),room:new Set(),note:new Set()};
   let conflict=false;
   for(const m of marks)eachCell(m,k=>{
     if(used[m.kind].has(k)||m.kind==="prop"&&free.has(k))conflict=true;

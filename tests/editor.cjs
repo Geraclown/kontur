@@ -69,6 +69,59 @@ async function check(browser){
   assert.equal(scene.lights.length,4);
   assert.equal(scene.walls.filter(w=>w.door===2).length,2);
   for(const l of scene.levels)assert.equal(scene.lights.filter(m=>m.levels.includes(l._id)).length,2);
+
+  await click("markTab");await tool("surface");
+  await click("addMaterial");
+  await page.fill("#materialName","Обсидиан");
+  await page.fill("#materialDescription","Чёрный камень с золотыми прожилками.");
+  await page.fill("#materialHex","#BFC4CE");
+  await click("applyMaterial");
+  assert.ok(await page.isVisible("#materialBox"));
+  await page.fill("#materialHex","#438DA0");
+  await click("applyMaterial");
+  await draw(1.5,1.5);
+  const painted=await snapshot();
+  assert.equal(painted.customMaterials.custom1.color,"#438da0");
+  await page.reload();assert.deepEqual(await snapshot(),painted);
+  await click("export");
+  assert.ok((await page.inputValue("#prompt")).includes("#438da0 — Обсидиан — Чёрный камень с золотыми прожилками."));
+  const pixel=()=>page.evaluate(()=>Array.from(outputCanvas("plan").getContext("2d").getImageData(150,150,1,1).data));
+  assert.deepEqual(await pixel(),[67,141,160,255]);
+  await page.keyboard.press("Escape");
+  await click("markTab");await tool("surface");
+  await page.click("#customMaterials .icon");await page.fill("#materialColor","#cc5544");await click("applyMaterial");
+  assert.deepEqual(await pixel(),[204,85,68,255]);
+  await page.click("#customMaterials .icon");await click("deleteMaterial");await click("accept");
+  assert.deepEqual(await pixel(),[255,255,255,255]);
+  await click("undo");assert.deepEqual(await pixel(),[204,85,68,255]);
+  assert.deepEqual(await plan(),scene);
+  // Compare the marked cell. Antialiasing along distant arcs can vary across canvas readbacks.
+  const template=()=>page.evaluate(()=>{
+    const patch=document.createElement("canvas");
+    patch.width=patch.height=100;
+    patch.getContext("2d").drawImage(outputCanvas("plan"),-100,-100);
+    return patch.toDataURL();
+  });
+  const withoutNotes=await template();
+  await tool("note");await draw(1.5,1.5);
+  await page.fill("#noteTitle","Тайник");
+  await page.fill("#noteBody","Рука в стене держит ключ.");
+  await page.selectOption("#noteIcon","chest");
+  await click("applyNote");
+  assert.ok(await template()===withoutNotes,"The note must stay out of the PNG");
+  await draw(1.5,1.5,2.5,1.5);
+  const withNotes=await snapshot();
+  const note=withNotes.levels[withNotes.active].marks.find(m=>m.kind==="note");
+  assert.equal(note.x,2);assert.equal(note.icon,"chest");
+  await page.reload();assert.deepEqual(await snapshot(),withNotes);
+  assert.deepEqual(await plan(),scene);
+  await click("export");
+  assert.doesNotMatch(await page.inputValue("#prompt"),/Тайник|держит ключ/);
+  await click("sceneTab");await click("jumpNotes");
+  const macro=await page.inputValue("#notesScript");
+  assert.doesNotMatch(macro,/Тайник|держит ключ/);
+  assert.match(macro,/JournalEntry\.create/);
+  assert.match(macro,/createEmbeddedDocuments\("Note"/);
   assert.deepEqual(errors,[]);
 }
 (async()=>{

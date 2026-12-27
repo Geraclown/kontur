@@ -17,9 +17,11 @@ const toolData=[
   ["free","Свободно","Красьте клетки без препятствий · ПКМ стирает только проходы"],
   ["surface","Материал","Выберите материал и покрасьте клетки · ПКМ стирает покрытие"],
   ["light","Источник света","Щёлкните на плане, чтобы разместить источник света"],
+  ["note","Записка","Щёлкните в клетке, чтобы добавить запись журнала Foundry. Потяните значок для переноса."],
   ["rub","Ластик","Стирает разметку, сохраняя стены. Чтобы стереть один слой, используйте ПКМ его инструментом"]
 ];
 const symbols={
+  note:"M5 3h14v18l-7-4-7 4zM9 7h6M9 11h4",
   layers:"M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
   select:"M3 8V3h5m8 0h5v5M3 16v5h5m13-5v5h-5M8 12h8m-4-4v8",
   secret:"M5 21V4h14v17M2 21h20M10 11a2 2 0 1 1 4 0q0 1.2-2 2v2m0 2v.1",
@@ -58,7 +60,12 @@ symbols.rub=symbols.erase;
 const icon=name=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+symbols[name]+'"/></svg>';
 document.querySelectorAll("[data-icon]").forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const architecture=["wall","door","window","secret","rect","round","select","erase"];
-const planning=["room","prop","free","surface","light","rub"];
+const planning=["room","prop","free","surface","light","note","rub"];
+const markKeys=["N","P","B","M","L","J","E"];
+const noteIcons={book:"Книга",chest:"Сундук",trap:"Ловушка",skull:"Опасность","mystery-man":"Персонаж",castle:"Место"};
+function noteId(){
+  return Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,"0")).join("");
+}
 for(const type of [...architecture,...planning]){
   const i=toolData.findIndex(t=>t[0]===type),title=toolData[i][1];
   const list=$(planning.includes(type)?"markTools":"toolList");
@@ -66,7 +73,7 @@ for(const type of [...architecture,...planning]){
   const button=document.createElement("button");
   button.className="tool";button.dataset.tool=type;
   const txt=type==="round"?"Круглая комната":title;
-  const hot=i<8?i+1:["N","P","B","M","L","E"][i-8];
+  const hot=i<8?i+1:markKeys[i-8];
   button.title=txt+" ("+hot+")";button.setAttribute("aria-label",txt);
   const dot=colors[type]?'<span class="swatch '+type+'" style="background:'+colors[type]+'"></span>':"";
   const desc=type==="round"?'<span class="moreTitle"> комната</span>':"";
@@ -109,7 +116,7 @@ function paint(map,segments,type,keep=false){
 function emptyLayer(title="Этаж 1"){
   return {title,height:4,edges:new Map(),marks:[],free:new Set(),materials:new Map(),photo:{}};
 }
-const blank=(cols=32,rows=20,px=100)=>({name:"Новый план",cols,rows,px,distance:5,units:"ft",active:0,levels:[emptyLayer()]});
+const blank=(cols=32,rows=20,px=100)=>({name:"Новый план",cols,rows,px,distance:5,units:"ft",active:0,levels:[emptyLayer()],customMaterials:{}});
 function layer(d=doc){return d.levels[d.active]}
 function editLayer(changes){
   const levels=doc.levels.slice();
@@ -187,6 +194,8 @@ function decode(str){
     typeof name!=="string"||!Number.isFinite(distance)||distance<=0||typeof units!=="string")throw Error("format");
   const src=data.format==="kontur-1"?[{title:"Этаж 1",height:4,edges:data.edges,marks:[],free:[],materials:[]}]:data.levels;
   if(!Array.isArray(src)||!valid(src.length,1,100))throw Error("levels");
+  const customMaterials=readMaterials(data.customMaterials);
+  const noteIds=new Set();
   const levels=src.map(l=>{
     if(typeof l.title!=="string"||!l.title.trim()||!valid(l.height,1,200)||!Array.isArray(l.edges)||l.edges.length>100000||
        !Array.isArray(l.marks)||!Array.isArray(l.free)||!Array.isArray(l.materials))throw Error("level");
@@ -204,26 +213,45 @@ function decode(str){
     const cellOK=k=>valid(k,0,39999)&&k%200<cols&&Math.floor(k/200)<rows;
     for(const k of l.free){if(!cellOK(k))throw Error("free");out.free.add(k)}
     for(const [k,v] of l.materials){
-      if(!cellOK(k)||!Object.hasOwn(palette,v))throw Error("material");
+      if(!cellOK(k)||typeof v!=="string"||!(Object.hasOwn(palette,v)||Object.hasOwn(customMaterials,v)))throw Error("material");
       out.materials.set(k,v);
     }
     for(const m of l.marks){
-      if(!["room","prop","light"].includes(m.kind)||!valid(m.x,0,cols-1)||!valid(m.y,0,rows-1)||
+      if(!["room","prop","light","note"].includes(m.kind)||!valid(m.x,0,cols-1)||!valid(m.y,0,rows-1)||
         !valid(m.w,1,cols-m.x)||!valid(m.h,1,rows-m.y)||!valid(m.num,1,9999)||
-        typeof m.text!=="string"||m.text.length>600||!m.text.trim()||
+        typeof m.text!=="string"||m.text.length>(m.kind==="note"?20000:600)||!m.text.trim()||
         (m.kind==="light"&&(!/^#[0-9a-f]{6}$/i.test(m.color)||!valid(m.radius,1,100))))throw Error("mark");
+      if(m.kind==="note"){
+        if(m.w!==1||m.h!==1||typeof m.uid!=="string"||!/^[0-9a-f]{24}$/.test(m.uid)||noteIds.has(m.uid)||
+           typeof m.title!=="string"||!m.title.trim()||m.title.length>120||!Object.hasOwn(noteIcons,m.icon))throw Error("note");
+        noteIds.add(m.uid);
+      }
       out.marks.push({...m});
     }
     return out;
   });
-  return {cols,rows,px,name:name.slice(0,48),distance,units:units.slice(0,16),levels,active:valid(data.active,0,levels.length-1)?data.active:0};
+  return {cols,rows,px,name:name.slice(0,48),distance,units:units.slice(0,16),levels,customMaterials,active:valid(data.active,0,levels.length-1)?data.active:0};
 }
 const storageKey="kontur-plan-v1";
 const palette={
-  stone:["Камень","#bfc4ce"],wood:["Дерево","#d6a16b"],sand:["Песок","#f4d986"],
-  grass:["Трава","#a2cf84"],water:["Вода","#779cee"],lava:["Лава","#f98264"],
-  dirt:["Земля","#ab8170"],ice:["Лёд","#b7e9f1"],tile:["Плитка","#eeadbd"]
+  stone:{name:"Камень",color:"#bfc4ce"},wood:{name:"Дерево",color:"#d6a16b"},sand:{name:"Песок",color:"#f4d986"},
+  grass:{name:"Трава",color:"#a2cf84"},water:{name:"Вода",color:"#779cee"},lava:{name:"Лава",color:"#f98264"},
+  dirt:{name:"Земля",color:"#ab8170"},ice:{name:"Лёд",color:"#b7e9f1"},tile:{name:"Плитка",color:"#eeadbd"}
 };
+const materialFor=key=>palette[key]??doc.customMaterials[key];
+function readMaterials(raw={}){
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))throw Error("palette");
+  const entries={},used=new Set(Object.values(palette).map(m=>m.color));
+  for(const [id,m] of Object.entries(raw)){
+    if(!/^custom[1-9][0-9]*$/.test(id)||!m||typeof m.name!=="string"||!m.name.trim()||m.name.length>80||
+       typeof m.description!=="string"||m.description.length>600||typeof m.color!=="string"||
+       !/^#[0-9a-f]{6}$/i.test(m.color)||used.has(m.color.toLowerCase()))throw Error("custom material");
+    const color=m.color.toLowerCase();
+    used.add(color);
+    entries[id]={name:m.name.trim(),color,description:m.description.trim()};
+  }
+  return entries;
+}
 let doc;
 try{doc=decode(localStorage.getItem(storageKey))}catch{doc=demo()}
 let historyBack=[],historyNext=[],toastTimer;

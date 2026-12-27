@@ -185,6 +185,36 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
 #cursor{min-width:0}
 #materials button{min-width:0}
 #materials button[aria-pressed=true]{background:var(--selected)}
+#addMaterial{height:32px;margin-top:7px;font-size:12px;gap:6px;color:var(--accent)}
+#addMaterial .ico,#customMaterials .ico{width:16px;height:16px}
+#customMaterials{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;max-height:142px;overflow:auto;scrollbar-width:thin}
+#customMaterials:not(:empty){margin-top:6px}
+#customMaterials .row{gap:2px}
+#customMaterials [data-material]{flex:1;min-width:0;justify-content:flex-start;font-size:12px;gap:7px;height:32px;padding:0 8px;border:1px solid transparent;background:#292a32}
+#customMaterials [data-material][aria-pressed=true]{background:var(--selected);border-color:var(--accent)}
+#customMaterials [data-material] span:last-child{overflow:hidden;text-overflow:ellipsis}
+#customMaterials .swatch{position:static;width:12px;height:12px}
+#customMaterials .icon{width:30px;height:30px;color:var(--sub)}
+#materialForm>label{margin-top:13px}
+#materialForm .optional{color:var(--muted);font-size:12px}
+#materialDescription{height:80px}
+.colorControls{margin-top:6px;gap:9px}
+#materialForm .colorControls input{margin:0}
+#materialForm #materialColor{flex:0 0 55px;padding:2px 5px;cursor:pointer}
+#materialForm #materialHex{flex:0 0 102px;font-family:Consolas,monospace}
+#materialSuggestions{margin-left:auto;gap:9px}
+#materialSuggestions button{width:24px;height:24px;border-radius:50%;border:1px solid #fff3;padding:0}
+#materialSuggestions button[aria-pressed=true]{outline:2px solid var(--ink);outline-offset:2px}
+#materialForm p{font-size:12px;overflow-wrap:anywhere}
+#materialForm .warning{color:#ffc484}
+#materialScope{border-top:1px solid var(--edge);padding-top:12px;color:var(--muted)}
+#askTitle{overflow-wrap:anywhere}
+@media(max-width:430px){
+  #materialForm #materialColor{flex-basis:40px}
+  #materialForm #materialHex{flex-basis:81px;padding:0 6px}
+  .colorControls,#materialSuggestions{gap:6px}
+  #materialSuggestions button{width:19px;height:19px}
+}
 #levelForm .fields label:first-child{flex:1.4}
 #markForm>label{display:block}
 #toolOptions p{overflow-wrap:anywhere}
@@ -197,6 +227,23 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
 #markTools .tool[data-tool="free"] .ico{color:#66dbea}
 #markTools .tool[data-tool="surface"] .ico{color:#a5d993}
 #markTools .tool[data-tool="light"] .ico{color:#f4cb70}
+#markTools .tool[data-tool="note"] .ico,#noteList .ico{color:#fe99cd}
+#noteList{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;margin-top:6px;max-height:155px;overflow:auto;scrollbar-width:thin}
+#noteList button{justify-content:flex-start;gap:6px;font-size:12px;height:31px;padding:0 6px;background:#292a32}
+#noteList .ico{width:15px;height:15px}
+#noteList span{overflow:hidden;text-overflow:ellipsis}
+#noteList small{color:var(--sub);margin-left:auto}
+#noteForm label{margin-bottom:13px}
+#notePosition{margin-top:0;color:var(--accent)}
+#noteBody{height:clamp(96px,20vh,200px);font-size:14px}
+#noteIcon{display:block;max-width:100%;width:100%;margin-top:6px;background:var(--input);border:1px solid #3b3c47;padding:8px;color:var(--ink)}
+#notesExport{padding:0;border-top:1px solid var(--edge);margin-top:18px}
+#jumpNotes{margin-bottom:14px;color:var(--accent);font-size:13px}
+#notesExport .row{gap:8px;flex-wrap:wrap}
+#notesExport button{flex:1;padding:0 10px;gap:6px;height:38px;font-size:13px}
+#notesExport details{margin-top:12px;color:var(--sub);font-size:12px}
+#notesExport summary{cursor:pointer}
+#notesScript{font:12px/1.5 Consolas,monospace;height:140px;white-space:pre;overflow:auto}
 #showMarks[aria-pressed=true],#lower[aria-pressed=true]{background:none;color:var(--accent)}
 #showMarks[aria-pressed=false],#lower[aria-pressed=false]{color:var(--muted)}
 select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radius:4px;max-width:155px;padding:4px;cursor:pointer;outline-color:var(--accent)}
@@ -244,7 +291,7 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   #level{max-width:65vw;height:26px;text-align:center}
   .levelGroup .icon{height:26px}
   .tools{padding:4px 3px}
-  #toolList,#markTools{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2px}
+  #toolList,#markTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
   #toolList{grid-template-columns:repeat(4,minmax(0,1fr))}
   .tooltabs{margin:0 5px 3px;padding:2px}
   .tooltabs button{height:26px}
@@ -253,13 +300,16 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   #toolList .tool{flex-direction:row;gap:4px}
   #toolList .swatch{display:none}
   #toolList .tool{height:28px}
-  #markTools .tool{height:54px;white-space:normal;line-height:1.15}
+  #markTools .tool{height:32px;white-space:normal;line-height:1.15;flex-direction:row;justify-content:center;gap:4px}
+  #noteList{max-height:70px}
   #toolOptions{margin:2px 8px}
   #toolOptions p{font-size:11px;margin:3px 0}
   #toolOptions .tabs{margin:3px 0}
   #materials{grid-template-columns:repeat(5,1fr)}
   #materials button{height:24px;font-size:10px}
   #materials .swatch{width:8px;height:8px}
+  #customMaterials{max-height:74px}
+  #addMaterial{height:27px;margin-top:4px}
   #toolList .tool{justify-content:center}
   #presetList{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   #showMarks{flex-shrink:0}
@@ -313,12 +363,20 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
       <div id="markTools" hidden></div>
       <div id="toolOptions" hidden>
         <div id="brushControls" hidden>
-          <div id="materials" hidden></div>
+          <div id="materialTools" hidden>
+            <div id="materials"></div>
+            <div id="customMaterials"></div>
+            <button id="addMaterial" class="outline wide"><i data-icon="plus"></i>Свой материал</button>
+          </div>
           <div class="tabs" id="brushMode"><button data-brush="paint">Кисть</button><button data-brush="box">Зона</button><button data-brush="fill">Залить</button></div>
           <label class="row" id="brushSizeRow">Кисть <input id="brushSize" type="range" min="1" max="7" step="2" value="1"><span id="brushLabel">1 × 1</span></label>
           <p id="brushHint"></p>
         </div>
         <div id="objectMode" class="tabs" hidden><button id="squareProp">Прямоуг.</button><button id="roundProp">Овал</button></div>
+        <div id="noteTools" hidden>
+          <h2>На этом этаже</h2>
+          <div id="noteList"></div>
+        </div>
         <div id="presets" hidden>
           <div class="row"><h2>Повторить</h2><button class="link" id="stopRepeat">Сбросить</button></div>
           <div id="presetList"></div>
@@ -410,9 +468,44 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   <form id="levelForm">
     <div class="dialogHeader"><h1 id="levelHeading">Этаж</h1><button type="button" class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
     <div class="fields"><label>Название<input id="levelTitle" maxlength="50" required></label><label>Высота в клетках<input id="levelHeight" type="number" min="1" max="200" required value="4"></label></div>
-    <label id="duplicateRow" class="tick"><input type="checkbox" id="duplicateLevel">Скопировать стены и разметку текущего этажа</label>
+    <label id="duplicateRow" class="tick"><input type="checkbox" id="duplicateLevel">Скопировать стены, разметку и записки этажа</label>
     <p id="levelNote"></p>
     <div class="row end"><button class="danger" type="button" id="deleteLevel">Удалить этаж</button><span class="grow"></span><button class="primary" id="applyLevel" type="submit">Сохранить</button></div>
+  </form>
+</dialog>
+<dialog id="materialBox" aria-labelledby="materialHeading">
+  <form id="materialForm">
+    <div class="dialogHeader"><h1 id="materialHeading">Свой материал</h1><button type="button" class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+    <label>Название<input id="materialName" maxlength="80" placeholder="Например, обсидиан" required autocomplete="off"></label>
+    <label>Описание для генератора <span class="optional">· необязательно</span>
+      <textarea id="materialDescription" maxlength="600" placeholder="Чёрный вулканический камень с тонкими золотыми прожилками"></textarea>
+    </label>
+    <label for="materialColor">Цвет на шаблоне</label>
+    <div class="row colorControls">
+      <input type="color" id="materialColor" title="Выбрать цвет">
+      <input type="text" id="materialHex" aria-label="Код цвета HEX" placeholder="#8464DC" spellcheck="false" autocomplete="off" required maxlength="7">
+      <div id="materialSuggestions" class="row" aria-label="Варианты цвета"></div>
+    </div>
+    <p id="colorFeedback" aria-live="polite"></p>
+    <p id="materialScope"></p>
+    <div class="row end">
+      <button id="deleteMaterial" class="icon danger" type="button" title="Удалить материал" aria-label="Удалить материал"><i data-icon="trash"></i></button>
+      <span class="grow"></span><button type="button" class="outline close">Отмена</button><button id="applyMaterial" class="primary" type="submit">Создать</button>
+    </div>
+  </form>
+</dialog>
+<dialog id="noteBox" aria-labelledby="noteHeading">
+  <form id="noteForm">
+    <div class="dialogHeader"><h1 id="noteHeading">Записка</h1><button type="button" class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+    <p id="notePosition"></p>
+    <label>Заголовок<input id="noteTitle" placeholder="Тайник под алтарём" required maxlength="120"></label>
+    <label>Текст записи<textarea id="noteBody" placeholder="Что здесь происходит? Что найдут игроки?" required maxlength="20000"></textarea></label>
+    <label>Значок в Foundry<select id="noteIcon"></select></label>
+    <p>Макрос создаст запись журнала для ведущего и привяжет её к этой клетке. Доступ игрокам можно выдать в Foundry. В PNG и промпт текст и значок не попадут.</p>
+    <div class="row end">
+      <button class="icon danger" id="deleteNote" type="button" title="Удалить записку" aria-label="Удалить записку"><i data-icon="trash"></i></button>
+      <span class="grow"></span><button type="button" class="outline close">Отмена</button><button class="primary" id="applyNote" type="submit">Сохранить</button>
+    </div>
   </form>
 </dialog>
 <dialog id="markBox">
@@ -443,6 +536,7 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   </div>
   <div id="scenePanel" hidden>
     <div class="summary" id="sceneInfo"></div>
+    <button id="jumpNotes" class="outline wide" hidden><i data-icon="note"></i><span id="noteLinkLabel"></span></button>
     <div class="fields">
       <label>Дистанция на клетку<input type="number" id="distance" min="0.01" step="any" value="5"></label>
       <label>Единицы<input type="text" id="units" maxlength="16" value="ft"></label>
@@ -456,6 +550,18 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
     </ol>
     <p>Фон загружается отдельно. Его можно подготовить через «Сверить с картой» → «Фон PNG».</p>
     <button class="primary wide" id="saveScene"><i data-icon="download"></i>Скачать сцену JSON</button>
+    <section id="notesExport" hidden>
+      <h3 id="notesCount"></h3>
+      <p>Записки хранятся в проекте .plan.json отдельно от сцены. Передавайте этот файл только тем, кому можно читать ваши записи.</p>
+      <ol>
+        <li>Скачайте проект и скопируйте макрос. Откройте импортированную сцену в Foundry от имени ведущего.</li>
+        <li>Создайте макрос типа Script, вставьте код, сохраните и запустите его. Выберите файл .plan.json.</li>
+        <li>На слое записок дважды щёлкните по значку. Откроется запись журнала. Повторный запуск добавит только новые записки.</li>
+      </ol>
+      <div class="row"><button id="saveNotePlan" class="outline"><i data-icon="download"></i>Проект JSON</button>
+      <button id="copyNotes" class="primary"><i data-icon="copy"></i>Макрос записок</button></div>
+      <details><summary>Посмотреть код макроса</summary><textarea id="notesScript" aria-label="Код макроса" readonly></textarea></details>
+    </section>
   </div>
 </dialog>
 <dialog id="helpBox">
@@ -470,6 +576,8 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   <h3>3. Разметьте карту</h3>
   <p>На вкладке «Разметка» поставьте номер помещения, протяните рамку объекта или укажите источник света. Щелчок по метке открывает описание, перетаскивание сдвигает её. Выберите образец в списке «Повторить», чтобы расставить копии. Один номер можно дать нескольким комнатам.</p>
   <p>«Свободно» оставляет клетки для игроков. Покрытие и свободное место можно совмещать. Кисть рисует дорожки, «Зона» закрашивает прямоугольник, «Залить» заполняет комнату. Правая кнопка стирает только выбранный тип разметки.</p>
+  <p>В «Материал» → «Свой материал» задайте название, цвет для разметки и по желанию описание фактуры. Карандаш меняет материал сразу на всех этажах. В промпт попадают только покрытия, нанесённые на текущем этаже.</p>
+  <p>«Записка» (J) создаёт заметку ведущего. Щёлкните по клетке, заполните заголовок и текст, выберите значок. Переносите записку мышью. Для правки нажмите на неё или выберите название в списке. Проект .plan.json содержит все записки. В разделе Foundry VTT найдёте макрос для создания записей журнала со ссылками на карте.</p>
   <h3>4. Добавьте этажи</h3>
   <p>Нажмите плюс рядом с названием этажа. Кнопка слева от названия открывает его настройки. Глаз рядом с этажом показывает нижний план для совмещения лестниц. Каждый этаж получает отдельный PNG и промпт. В Foundry 14 все уровни входят в одну сцену.</p>
   <h3>5. Сохраните и сверяйте</h3>
@@ -507,9 +615,11 @@ const toolData=[
   ["free","Свободно","Красьте клетки без препятствий · ПКМ стирает только проходы"],
   ["surface","Материал","Выберите материал и покрасьте клетки · ПКМ стирает покрытие"],
   ["light","Источник света","Щёлкните на плане, чтобы разместить источник света"],
+  ["note","Записка","Щёлкните в клетке, чтобы добавить запись журнала Foundry. Потяните значок для переноса."],
   ["rub","Ластик","Стирает разметку, сохраняя стены. Чтобы стереть один слой, используйте ПКМ его инструментом"]
 ];
 const symbols={
+  note:"M5 3h14v18l-7-4-7 4zM9 7h6M9 11h4",
   layers:"M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
   select:"M3 8V3h5m8 0h5v5M3 16v5h5m13-5v5h-5M8 12h8m-4-4v8",
   secret:"M5 21V4h14v17M2 21h20M10 11a2 2 0 1 1 4 0q0 1.2-2 2v2m0 2v.1",
@@ -548,7 +658,12 @@ symbols.rub=symbols.erase;
 const icon=name=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+symbols[name]+'"/></svg>';
 document.querySelectorAll("[data-icon]").forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const architecture=["wall","door","window","secret","rect","round","select","erase"];
-const planning=["room","prop","free","surface","light","rub"];
+const planning=["room","prop","free","surface","light","note","rub"];
+const markKeys=["N","P","B","M","L","J","E"];
+const noteIcons={book:"Книга",chest:"Сундук",trap:"Ловушка",skull:"Опасность","mystery-man":"Персонаж",castle:"Место"};
+function noteId(){
+  return Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,"0")).join("");
+}
 for(const type of [...architecture,...planning]){
   const i=toolData.findIndex(t=>t[0]===type),title=toolData[i][1];
   const list=$(planning.includes(type)?"markTools":"toolList");
@@ -556,7 +671,7 @@ for(const type of [...architecture,...planning]){
   const button=document.createElement("button");
   button.className="tool";button.dataset.tool=type;
   const txt=type==="round"?"Круглая комната":title;
-  const hot=i<8?i+1:["N","P","B","M","L","E"][i-8];
+  const hot=i<8?i+1:markKeys[i-8];
   button.title=txt+" ("+hot+")";button.setAttribute("aria-label",txt);
   const dot=colors[type]?'<span class="swatch '+type+'" style="background:'+colors[type]+'"></span>':"";
   const desc=type==="round"?'<span class="moreTitle"> комната</span>':"";
@@ -599,7 +714,7 @@ function paint(map,segments,type,keep=false){
 function emptyLayer(title="Этаж 1"){
   return {title,height:4,edges:new Map(),marks:[],free:new Set(),materials:new Map(),photo:{}};
 }
-const blank=(cols=32,rows=20,px=100)=>({name:"Новый план",cols,rows,px,distance:5,units:"ft",active:0,levels:[emptyLayer()]});
+const blank=(cols=32,rows=20,px=100)=>({name:"Новый план",cols,rows,px,distance:5,units:"ft",active:0,levels:[emptyLayer()],customMaterials:{}});
 function layer(d=doc){return d.levels[d.active]}
 function editLayer(changes){
   const levels=doc.levels.slice();
@@ -677,6 +792,8 @@ function decode(str){
     typeof name!=="string"||!Number.isFinite(distance)||distance<=0||typeof units!=="string")throw Error("format");
   const src=data.format==="kontur-1"?[{title:"Этаж 1",height:4,edges:data.edges,marks:[],free:[],materials:[]}]:data.levels;
   if(!Array.isArray(src)||!valid(src.length,1,100))throw Error("levels");
+  const customMaterials=readMaterials(data.customMaterials);
+  const noteIds=new Set();
   const levels=src.map(l=>{
     if(typeof l.title!=="string"||!l.title.trim()||!valid(l.height,1,200)||!Array.isArray(l.edges)||l.edges.length>100000||
        !Array.isArray(l.marks)||!Array.isArray(l.free)||!Array.isArray(l.materials))throw Error("level");
@@ -694,26 +811,45 @@ function decode(str){
     const cellOK=k=>valid(k,0,39999)&&k%200<cols&&Math.floor(k/200)<rows;
     for(const k of l.free){if(!cellOK(k))throw Error("free");out.free.add(k)}
     for(const [k,v] of l.materials){
-      if(!cellOK(k)||!Object.hasOwn(palette,v))throw Error("material");
+      if(!cellOK(k)||typeof v!=="string"||!(Object.hasOwn(palette,v)||Object.hasOwn(customMaterials,v)))throw Error("material");
       out.materials.set(k,v);
     }
     for(const m of l.marks){
-      if(!["room","prop","light"].includes(m.kind)||!valid(m.x,0,cols-1)||!valid(m.y,0,rows-1)||
+      if(!["room","prop","light","note"].includes(m.kind)||!valid(m.x,0,cols-1)||!valid(m.y,0,rows-1)||
         !valid(m.w,1,cols-m.x)||!valid(m.h,1,rows-m.y)||!valid(m.num,1,9999)||
-        typeof m.text!=="string"||m.text.length>600||!m.text.trim()||
+        typeof m.text!=="string"||m.text.length>(m.kind==="note"?20000:600)||!m.text.trim()||
         (m.kind==="light"&&(!/^#[0-9a-f]{6}$/i.test(m.color)||!valid(m.radius,1,100))))throw Error("mark");
+      if(m.kind==="note"){
+        if(m.w!==1||m.h!==1||typeof m.uid!=="string"||!/^[0-9a-f]{24}$/.test(m.uid)||noteIds.has(m.uid)||
+           typeof m.title!=="string"||!m.title.trim()||m.title.length>120||!Object.hasOwn(noteIcons,m.icon))throw Error("note");
+        noteIds.add(m.uid);
+      }
       out.marks.push({...m});
     }
     return out;
   });
-  return {cols,rows,px,name:name.slice(0,48),distance,units:units.slice(0,16),levels,active:valid(data.active,0,levels.length-1)?data.active:0};
+  return {cols,rows,px,name:name.slice(0,48),distance,units:units.slice(0,16),levels,customMaterials,active:valid(data.active,0,levels.length-1)?data.active:0};
 }
 const storageKey="kontur-plan-v1";
 const palette={
-  stone:["Камень","#bfc4ce"],wood:["Дерево","#d6a16b"],sand:["Песок","#f4d986"],
-  grass:["Трава","#a2cf84"],water:["Вода","#779cee"],lava:["Лава","#f98264"],
-  dirt:["Земля","#ab8170"],ice:["Лёд","#b7e9f1"],tile:["Плитка","#eeadbd"]
+  stone:{name:"Камень",color:"#bfc4ce"},wood:{name:"Дерево",color:"#d6a16b"},sand:{name:"Песок",color:"#f4d986"},
+  grass:{name:"Трава",color:"#a2cf84"},water:{name:"Вода",color:"#779cee"},lava:{name:"Лава",color:"#f98264"},
+  dirt:{name:"Земля",color:"#ab8170"},ice:{name:"Лёд",color:"#b7e9f1"},tile:{name:"Плитка",color:"#eeadbd"}
 };
+const materialFor=key=>palette[key]??doc.customMaterials[key];
+function readMaterials(raw={}){
+  if(!raw||typeof raw!=="object"||Array.isArray(raw))throw Error("palette");
+  const entries={},used=new Set(Object.values(palette).map(m=>m.color));
+  for(const [id,m] of Object.entries(raw)){
+    if(!/^custom[1-9][0-9]*$/.test(id)||!m||typeof m.name!=="string"||!m.name.trim()||m.name.length>80||
+       typeof m.description!=="string"||m.description.length>600||typeof m.color!=="string"||
+       !/^#[0-9a-f]{6}$/i.test(m.color)||used.has(m.color.toLowerCase()))throw Error("custom material");
+    const color=m.color.toLowerCase();
+    used.add(color);
+    entries[id]={name:m.name.trim(),color,description:m.description.trim()};
+  }
+  return entries;
+}
 let doc;
 try{doc=decode(localStorage.getItem(storageKey))}catch{doc=demo()}
 let historyBack=[],historyNext=[],toastTimer;
@@ -845,7 +981,8 @@ $("levelForm").onsubmit=e=>{
   const levels=doc.levels.slice(),active=doc.active+1;
   // Layer data is immutable between edits. Raster backgrounds are per level and per tab.
   const source=$("duplicateLevel").checked?layer():emptyLayer();
-  levels.splice(active,0,{...source,title,height,photo:{}});
+  const marks=source.marks.map(m=>m.kind==="note"?{...m,uid:noteId()}:m);
+  levels.splice(active,0,{...source,title,height,marks,photo:{}});
   showLower=true;commit({...doc,levels,active});
 };
 $("deleteLevel").onclick=()=>{
@@ -859,6 +996,267 @@ $("levelBox").addEventListener("close",()=>$("levelTitle").setCustomValidity("")
 $("showMarks").onclick=()=>{showMarkup=!showMarkup;syncMarkup();render()};
 $("planTab").onclick=()=>selectTool("wall");
 $("markTab").onclick=()=>selectTool("room");
+
+// Painted cells store only an ID. The definition is shared by all levels of a project.
+let material="stone",editingMaterial=null,shownMaterials=null;
+function materialButton(key,{name,color,description}){
+  const b=document.createElement("button");
+  b.dataset.material=key;b.title=description?name+" — "+description:name;
+  const swatch=document.createElement("span"),label=document.createElement("span");
+  swatch.className="swatch";swatch.style.backgroundColor=color;
+  label.textContent=name;b.append(swatch,label);
+  b.onclick=()=>{material=key;syncMaterials()};
+  return b;
+}
+for(const [id,m] of Object.entries(palette))$("materials").append(materialButton(id,m));
+function syncMaterials(){
+  const entries=doc.customMaterials;
+  if(!materialFor(material))material="stone";
+  if(shownMaterials!==entries){
+    shownMaterials=entries;
+    const list=$("customMaterials");
+    list.replaceChildren();
+    for(const [id,m] of Object.entries(entries)){
+      const row=document.createElement("div"),edit=document.createElement("button");
+      row.className="row";
+      edit.className="icon";edit.innerHTML=icon("pencil");
+      edit.title="Изменить материал «"+m.name+"»";
+      edit.setAttribute("aria-label",edit.title);
+      edit.onclick=()=>openMaterial(id);
+      row.append(materialButton(id,m),edit);list.append(row);
+    }
+  }
+  for(const b of $("materialTools").querySelectorAll("[data-material]"))
+    b.setAttribute("aria-pressed",b.dataset.material===material);
+}
+function hexColor(){
+  const code=$("materialHex").value.trim().toLowerCase();
+  return /^#?[0-9a-f]{6}$/.test(code)?"#"+code.replace(/^#/,""):null;
+}
+function checkMaterialColor(){
+  const color=hexColor(),note=$("colorFeedback");
+  const conflict=Object.entries({...palette,...doc.customMaterials}).find(([id,m])=>id!==editingMaterial&&m.color===color);
+  const error=!color?"Введите шесть цифр или букв от A до F.":conflict?"Этот цвет уже у материала «"+conflict[1].name+"». Выберите другой.":"";
+  if(color)$("materialColor").value=color;
+  const reserved=["#ffffff",...Object.values(colors)].includes(color);
+  note.textContent=error||(reserved?"Этот цвет совпадает с фоном или линиями плана. Для наглядности лучше выбрать другой.":"Заливка обозначает материал на плане. Реальный цвет и фактуру укажите в описании.");
+  note.classList.toggle("warning",!!error||reserved);
+  $("materialHex").setCustomValidity(error);
+  for(const b of $("materialSuggestions").children)b.setAttribute("aria-pressed",b.dataset.color===color);
+}
+function setMaterialColor(color){
+  $("materialHex").value=color.toUpperCase();
+  checkMaterialColor();
+}
+function openMaterial(id=null){
+  editingMaterial=id;
+  const source=doc.customMaterials[id];
+  $("materialHeading").textContent=source?"Изменить материал":"Свой материал";
+  $("applyMaterial").textContent=source?"Сохранить":"Создать";
+  $("deleteMaterial").hidden=!source;
+  $("materialName").value=source?.name||"";$("materialName").setCustomValidity("");
+  $("materialDescription").value=source?.description||"";
+  $("materialScope").textContent=source?"Изменения затронут все клетки с этим материалом на всех этажах.":"Материал сохранится в проекте и будет доступен на всех этажах.";
+  const used=new Set(Object.entries({...palette,...doc.customMaterials}).filter(([key])=>key!==id).map(([,m])=>m.color));
+  const options=$("materialSuggestions");
+  options.replaceChildren();
+  const choices=["#49baa3","#f19755","#bd93fa","#8093ad","#db6e9c","#b7cf4b","#82614f","#69aff3","#f2cbad","#ed7166"].filter(c=>!used.has(c));
+  // Provide an unused default even after the predefined swatches have all been used.
+  for(let n=0;choices.length<5;n++){
+    const candidate="#"+((0xa358de+0x45771d*n)&0xffffff).toString(16).padStart(6,"0");
+    if(!used.has(candidate)&&!choices.includes(candidate))choices.push(candidate);
+  }
+  for(const color of choices.slice(0,5)){
+    const b=document.createElement("button");b.type="button";b.dataset.color=color;
+    b.style.backgroundColor=color;b.title=color.toUpperCase();b.setAttribute("aria-label","Выбрать "+b.title);
+    b.onclick=()=>setMaterialColor(color);options.append(b);
+  }
+  setMaterialColor(source?.color||options.firstChild.dataset.color);
+  $("materialBox").showModal();$("materialName").select();
+}
+$("materialHex").oninput=checkMaterialColor;
+$("materialColor").oninput=e=>setMaterialColor(e.target.value);
+$("materialName").oninput=()=>$("materialName").setCustomValidity("");
+$("addMaterial").onclick=()=>openMaterial();
+$("materialForm").onsubmit=e=>{
+  e.preventDefault();
+  const name=$("materialName").value.trim(),color=hexColor(),description=$("materialDescription").value.trim();
+  if(!name){
+    $("materialName").setCustomValidity("Введите название материала.");$("materialName").reportValidity();return;
+  }
+  let n=1;
+  while(Object.hasOwn(doc.customMaterials,"custom"+n))n++;
+  material=editingMaterial||"custom"+n;
+  $("materialBox").close();
+  showMarkup=true;
+  commit({...doc,customMaterials:{...doc.customMaterials,[material]:{name,color,description}}});
+  $("customMaterials").querySelector('[data-material="'+material+'"]').scrollIntoView({block:"nearest"});
+};
+$("deleteMaterial").onclick=()=>{
+  const id=editingMaterial,m=doc.customMaterials[id];
+  let count=0;
+  for(const l of doc.levels)for(const value of l.materials.values())if(value===id)count++;
+  const detail=count?"Клеток с этой заливкой на всех этажах — "+count+". Заливка исчезнет, остальная разметка сохранится.":"На плане этот материал не используется.";
+  $("materialBox").close();
+  ask("Удалить материал «"+m.name+"»?",detail+" Действие можно отменить.","Удалить",()=>{
+    const customMaterials={...doc.customMaterials};delete customMaterials[id];
+    const levels=doc.levels.map(l=>{
+      const materials=new Map(l.materials);
+      for(const [k,value] of materials)if(value===id)materials.delete(k);
+      return {...l,materials};
+    });
+    commit({...doc,levels,customMaterials});
+  });
+};
+
+let editingNote;
+for(const [key,label] of Object.entries(noteIcons))$("noteIcon").add(new Option(label,key));
+function syncNotes(){
+  const list=$("noteList");
+  list.replaceChildren();
+  if(tool==="note")layer().marks.forEach((m,index)=>{
+    if(m.kind!=="note")return;
+    const b=document.createElement("button"),name=document.createElement("span"),cell=document.createElement("small");
+    b.innerHTML=icon("note");b.title=m.title;
+    name.textContent=m.title;cell.textContent=(m.x+1)+", "+(m.y+1);
+    b.append(name,cell);b.onclick=()=>openNote(m,index);list.append(b);
+  });
+  $("noteTools").hidden=!list.childElementCount;
+}
+function drawNote(c,x,y,p,overlap){
+  const r=overlap?.245:.37;
+  x=clamp(x,r+.02,doc.cols-r-.02);y=clamp(y,r+.02,doc.rows-r-.02);
+  c.save();c.translate(x*p,y*p);c.scale(r*p,r*p);
+  c.beginPath();c.roundRect(-1,-1,2,2,.48);
+  c.fillStyle="#9e2059";c.fill();c.strokeStyle="#fff";c.lineWidth=.11;c.stroke();
+  c.beginPath();c.moveTo(-.45,-.6);c.lineTo(.45,-.6);c.lineTo(.45,.6);c.lineTo(0,.33);c.lineTo(-.45,.6);
+  c.closePath();c.fillStyle="#fff";c.fill();c.restore();
+}
+function openNote(m,index){
+  editingNote={m,index};
+  $("noteHeading").textContent=index<0?"Новая записка":"Изменить записку";
+  $("notePosition").textContent=layer().title+" · Клетка "+(m.x+1)+", "+(m.y+1);
+  $("noteTitle").value=m.title||"";$("noteBody").value=m.text||"";
+  $("noteIcon").value=m.icon||"book";$("deleteNote").hidden=index<0;
+  $("noteTitle").setCustomValidity("");$("noteBody").setCustomValidity("");
+  $("noteBox").showModal();$("noteTitle").focus();
+}
+for(const field of [$("noteTitle"),$("noteBody")])field.oninput=()=>field.setCustomValidity("");
+$("noteBody").onkeydown=e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==="Enter"){e.preventDefault();$("applyNote").click()}
+};
+$("noteForm").onsubmit=e=>{
+  e.preventDefault();
+  const {m,index}=editingNote;
+  const title=$("noteTitle").value.trim(),text=$("noteBody").value.trim();
+  if(!title||!text){
+    const field=$(!title?"noteTitle":"noteBody");
+    field.setCustomValidity("Заполните это поле");field.reportValidity();return;
+  }
+  $("noteBox").close();
+  placeMark({...m,uid:m.uid||noteId(),title,text,icon:$("noteIcon").value},index,false);
+};
+$("deleteNote").onclick=()=>{
+  $("noteBox").close();
+  editLayer({marks:layer().marks.filter((_,i)=>i!==editingNote.index)});
+};
+function syncNoteExport(){
+  const n=doc.levels.reduce((n,l)=>n+l.marks.filter(m=>m.kind==="note").length,0);
+  $("jumpNotes").hidden=$("notesExport").hidden=!n;
+  $("noteLinkLabel").textContent="Перенести записки в журнал ("+n+") ↓";
+  $("notesCount").textContent="Записки для журнала · "+n;
+  $("notesScript").value="await ("+importKonturNotes.toString()+")();";
+}
+$("jumpNotes").onclick=()=>$("notesExport").scrollIntoView({block:"start"});
+$("saveNotePlan").onclick=()=>jsonFile(encode(doc),".plan.json");
+$("copyNotes").onclick=async()=>{
+  let ok=false;
+  try{await navigator.clipboard.writeText($("notesScript").value);ok=true}
+  catch{
+    $("notesScript").closest("details").open=true;
+    $("notesScript").select();
+    try{ok=document.execCommand("copy")}catch{}
+  }
+  $("copyNotes").textContent=ok?"Скопировано":"Нажмите Ctrl+C";
+  setTimeout(()=>$("copyNotes").innerHTML=icon("copy")+"Макрос записок",2300);
+};
+
+// This function is copied as a standalone Foundry VTT 14 Script macro.
+// It contains no project data. Read the selected local plan only when the GM runs it.
+async function importKonturNotes(){
+  const message=ui.notifications;
+  if(!game.user.isGM)return message.warn("Импорт записок доступен ведущему.");
+  const scene=canvas.scene;
+  if(!scene)return message.warn("Откройте сцену из «Контура».");
+  const Dialog=foundry.applications.api.DialogV2;
+  const file=await Dialog.prompt({
+    window:{title:"Контур · Записки для журнала"},
+    content:'<label>Проект .plan.json<input name="plan" type="file" accept=".json" required></label>',
+    ok:{label:"Прочитать проект",callback:(_event,button)=>button.form.elements.plan.files[0]},
+    rejectClose:false
+  });
+  if(!file)return;
+  const escape=s=>s.replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#39;");
+  let added=0;
+  try{
+    const plan=JSON.parse(await file.text());
+    if(plan.format!=="kontur-2"||!Array.isArray(plan.levels))return message.warn("Выберите проект .plan.json из «Контура».");
+    if(scene.width!==plan.cols*plan.px||scene.height!==plan.rows*plan.px||scene.grid.size!==plan.px||scene.padding!==0)
+      return message.warn("Размеры сцены или сетка не совпадают с проектом. Откройте сцену из «Контура».");
+    const tasks=[],seen=new Set();
+    const icons=["book","chest","trap","skull","mystery-man","castle"];
+    for(const [i,floor] of plan.levels.entries()){
+      const marks=floor.marks.filter(m=>m.kind==="note");
+      if(!marks.length)continue;
+      const id=i?"F"+i.toString(36).padStart(15,"0"):"defaultLevel0000";
+      const level=scene.levels.find(l=>l.name===floor.title)||scene.levels.get(id);
+      if(!level)return message.warn("В сцене отсутствует этаж проекта. Проверьте уровни.");
+      for(const m of marks){
+        if(typeof m.uid!=="string"||!/^[a-f0-9]{24}$/.test(m.uid)||seen.has(m.uid)||
+          !Number.isInteger(m.x)||!Number.isInteger(m.y)||m.x<0||m.y<0||m.x>=plan.cols||m.y>=plan.rows||
+          typeof m.title!=="string"||!m.title.trim()||m.title.length>120||
+          typeof m.text!=="string"||!m.text.trim()||m.text.length>20000||!icons.includes(m.icon))
+          return message.warn("Проверьте данные записок в проекте.");
+        seen.add(m.uid);
+        const key=scene.id+"-"+m.uid;
+        if(!scene.notes.some(n=>n.flags.world?.konturNote===key))tasks.push({m,level,key});
+      }
+    }
+    if(!tasks.length)return message.info(seen.size?"Все записки уже на сцене.":"В файле нет записок.");
+    const accepted=await Dialog.confirm({
+      window:{title:"Контур · Импорт записок"},
+      content:"<p>Проект «"+escape(plan.name)+"» → сцена «"+escape(scene.name)+"».</p><p>Добавить записок — "+tasks.length+
+        ". Новые записи журнала будут доступны ведущему. Существующие записи останутся без изменений.</p>",
+      rejectClose:false
+    });
+    if(!accepted||canvas.scene?.id!==scene.id)return;
+    for(const {m,level,key} of tasks){
+      if(scene.notes.some(n=>n.flags.world?.konturNote===key))continue;
+      const flags={world:{konturNote:key}};
+      let entry=game.journal.find(e=>e.flags.world?.konturNote===key);
+      if(!entry){
+        const content="<p>"+escape(m.text).replace(/\r?\n/g,"<br>")+"</p>";
+        entry=await foundry.documents.JournalEntry.create({
+          name:m.title,ownership:{default:0},flags,
+          pages:[{name:m.title,type:"text",text:{format:1,content}}]
+        },{renderSheet:false});
+      }
+      const page=entry?.pages.contents[0];
+      if(!page)throw Error("Не удалось создать страницу журнала.");
+      await scene.createEmbeddedDocuments("Note",[{
+        entryId:entry.id,pageId:page.id,levels:[level.id],elevation:level.elevation.bottom,
+        x:Math.round((m.x+.5)*plan.px),y:Math.round((m.y+.5)*plan.px),
+        texture:{src:"icons/svg/"+m.icon+".svg"},iconSize:Math.max(32,Math.round(plan.px*.45)),
+        global:false,flags
+      }]);
+      added++;
+    }
+    message.info("Контур · Добавлено записок — "+added+". Откройте слой записок и дважды щёлкните по значку.");
+  }catch(err){
+    console.error("Контур",err);
+    message.error("Импорт прерван. Добавлено записок — "+added+". Проверьте файл и повторите запуск.");
+  }
+}
 
 // Cell keys do not change when the sheet is resized.
 const keyOf=(x,y)=>200*y+x;
@@ -904,8 +1302,9 @@ function enclosed(start){
   }
   return {cells,open,box:cellBox({x:x1,y:y1},{x:x2,y:y2})};
 }
-let brushMode="paint",material="stone",oval=false,editing;
+let brushMode="paint",oval=false,editing;
 function markCode(m){
+  if(m.kind==="note")return "J"+m.num;
   if(m.kind==="room")return String(m.num);
   if(m.kind==="light")return "L"+m.num;
   let n=m.num,s="";
@@ -925,20 +1324,21 @@ function syncMarkup(){
   $("planTab").setAttribute("aria-pressed",plan);$("markTab").setAttribute("aria-pressed",!plan);
   $("markTools").hidden=plan;$("toolList").hidden=!plan;$("toolOptions").hidden=plan;
   $("showMarks").setAttribute("aria-pressed",showMarkup);$("showMarks").innerHTML=icon(showMarkup?"eye":"off");
-  $("materials").hidden=tool!=="surface";$("brushControls").hidden=!brush;
+  $("materialTools").hidden=tool!=="surface";$("brushControls").hidden=!brush;
   $("brushSizeRow").hidden=brushMode!=="paint";
   $("brushLabel").textContent=$("brushSize").value+" × "+$("brushSize").value;
   $("brushHint").textContent=tool==="rub"?"Стирает все виды разметки. Стены останутся.":(brushMode==="fill"?"Заливка до стен и проёмов. ":"")+"ПКМ стирает только этот слой.";
   document.querySelectorAll("[data-brush]").forEach(b=>b.setAttribute("aria-pressed",brushMode===b.dataset.brush));
-  document.querySelectorAll("[data-material]").forEach(b=>b.setAttribute("aria-pressed",material===b.dataset.material));
+  syncMaterials();
   $("objectMode").hidden=tool!=="prop";
   $("squareProp").setAttribute("aria-pressed",!oval);$("roundProp").setAttribute("aria-pressed",oval);
   const list=$("presetList");list.replaceChildren();
+  syncNotes();
   const seen=new Set();
   const sources=tool==="light"?[layer(),...doc.levels.filter(l=>l!==layer())]:[layer()];
   if(repeatMark&&!sources.some(l=>l.marks.includes(repeatMark)))repeatMark=null;
   for(const source of sources)for(const m of source.marks){
-    if(tool!==m.kind)continue;
+    if(tool!==m.kind||tool==="note")continue;
     const key=templateKey(m);
     if(seen.has(key))continue;
     seen.add(key);
@@ -953,6 +1353,7 @@ function syncMarkup(){
   $("optionsHint").textContent=brush?"":repeatMark?"Ставьте копии щелчком. Esc завершает повтор.":({
     room:"Один номер может обозначать несколько комнат. Щёлкните по метке для правки.",
     light:"Поставьте точку и опишите любой светильник. Шаблон можно повторять.",
+    note:"Записки хранятся в проекте. Перенос в журнал — через «Экспорт → Foundry VTT». В PNG и промпт они не попадут.",
     prop:"Обведите место для объекта. Потяните готовую метку, чтобы переместить её."
   }[tool]||"");
 }
@@ -961,13 +1362,8 @@ $("brushSize").oninput=syncMarkup;
 $("squareProp").onclick=()=>{oval=false;syncMarkup()};
 $("roundProp").onclick=()=>{oval=true;syncMarkup()};
 document.querySelectorAll("[data-brush]").forEach(b=>b.onclick=()=>{brushMode=b.dataset.brush;syncMarkup()});
-for(const [key,[name,color]] of Object.entries(palette)){
-  const b=document.createElement("button");b.dataset.material=key;
-  b.innerHTML='<span class="swatch" style="background:'+color+'"></span>'+name;
-  b.onclick=()=>{material=key;syncMarkup()};
-  $("materials").append(b);
-}
 function openMark(m,index){
+  if(m.kind==="note"){openNote(m,index);return}
   editing={m,index};
   const room=m.kind==="room",light=m.kind==="light";
   $("numberRow").hidden=!room;$("lightControls").hidden=!light;
@@ -1200,7 +1596,7 @@ function transformSelection(s,b){
     const next={...m,x,y,w:point?1:Math.max(1,X(m.x+m.w)-x),h:point?1:Math.max(1,Y(m.y+m.h)-y)};
     movedMarks.add(next);marks.push(next);
   }
-  const used={prop:new Set(),light:new Set(),room:new Set()};
+  const used={prop:new Set(),light:new Set(),room:new Set(),note:new Set()};
   let conflict=false;
   for(const m of marks)eachCell(m,k=>{
     if(used[m.kind].has(k)||m.kind==="prop"&&free.has(k))conflict=true;
@@ -1285,7 +1681,7 @@ function drawTerrain(c,l,stroke){
   const bounds=materialBorders(l.edges);
   for(const [k,v] of data){
     if(bounds.has(k))continue;
-    c.fillStyle=palette[v][1];
+    c.fillStyle=materialFor(v).color;
     c.fillRect(k%200,Math.floor(k/200),1.001,1.001);
   }
   for(const [k,{a,b,r,inner,outer}] of bounds){
@@ -1296,7 +1692,7 @@ function drawTerrain(c,l,stroke){
       c.beginPath();
       if(side===outer)c.rect(x,y,1.001,1.001);
       c.moveTo(a+r,b);c.arc(a,b,r,0,TAU);
-      c.fillStyle=palette[data.get(side)][1];c.fill("evenodd");c.restore();
+      c.fillStyle=materialFor(data.get(side)).color;c.fill("evenodd");c.restore();
     }
   }
 }
@@ -1323,7 +1719,7 @@ function drawCells(c,l,p,alpha=1,interactive=false){
 function drawMarks(c,l,p,alpha=1,interactive=false){
   c.save();c.globalAlpha=alpha;
   const active=interactive&&drag?.mode==="markup"&&drag.next?drag:null;
-  const marks=active?l.marks.filter((_,i)=>i!==active.index):l.marks.slice();
+  const marks=l.marks.filter((m,i)=>(interactive||m.kind!=="note")&&i!==active?.index);
   if(active&&!active.erase)marks.push(active.next);
   const cell=interactive&&hover&&!hand&&!aligning?cellAt(hover):null;
   c.save();c.scale(p,p);
@@ -1352,6 +1748,9 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
     const k=keyOf(Math.floor(x),Math.floor(y));
     const n=counts.get(k)||0;counts.set(k,n+1);
     if(n){x+=x<doc.cols-1?.37:-.37;y+=n===1?-.35:.35}
+    if(m.kind==="note"){
+      drawNote(c,x,y,p,n);continue;
+    }
     const light=m.kind==="light",prop=m.kind==="prop",code=markCode(m);
     const r=(n?.25:light?.325:.35)*p;
     x=clamp(x*p,r+.02*p,(doc.cols-.02)*p-r);y=clamp(y*p,r+.02*p,(doc.rows-.02)*p-r);
@@ -1368,7 +1767,7 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
 function markHint(){
   if(!hover||!showMarkup||drag)return "";
   const {x,y}=cellAt(hover);
-  return layer().marks.filter(m=>covers(m,x,y)).map(m=>markCode(m)+" · "+m.text).join("  /  ");
+  return layer().marks.filter(m=>covers(m,x,y)).map(m=>markCode(m)+" · "+(m.kind==="note"?m.title:m.text)).join("  /  ");
 }
 
 const board=$("board"),ctx=board.getContext("2d");
@@ -1701,10 +2100,11 @@ $("toggleGrid").onclick=()=>{gridVisible=!gridVisible;syncGrid();render()};
 $("clear").onclick=()=>ask("Очистить этаж?","Стены, проёмы и разметка текущего этажа будут удалены. Размер сетки сохранится.","Очистить",()=>editLayer({edges:new Map(),marks:[],free:new Set(),materials:new Map()}));
 function replacePlan(next,initialTool="wall"){
   const replace=()=>{newPlan(next);selectTool(initialTool)};
-  if(doc.levels.length===1&&!hasArt(layer())&&!underlay){replace();return}
+  if(doc.levels.length===1&&!hasArt(layer())&&!underlay&&
+    (next.customMaterials===doc.customMaterials||!Object.keys(doc.customMaterials).length)){replace();return}
   ask("Открыть другой план?",doc.levels.some(l=>l.photo.value)?"Подложки будут сняты. Сохраните их отдельно, если они нужны.":"Текущий чертёж можно вернуть через Ctrl+Z, пока вкладка открыта.","Продолжить",replace);
 }
-$("new").onclick=()=>replacePlan({...blank(doc.cols,doc.rows,doc.px),units:doc.units,distance:doc.distance});
+$("new").onclick=()=>replacePlan({...blank(doc.cols,doc.rows,doc.px),units:doc.units,distance:doc.distance,customMaterials:doc.customMaterials});
 $("annotated").onclick=()=>{$("helpBox").close();replacePlan(annotatedDemo(),"room")};
 $("example").onclick=()=>{$("helpBox").close();replacePlan(demo())};
 $("help").onclick=()=>$("helpBox").showModal();
@@ -1743,7 +2143,7 @@ window.addEventListener("keydown",e=>{
   if(e.code==="KeyG")$("toggleGrid").click();
   if(e.code==="KeyF")fit();
   if(selection&&e.code==="Delete")$("delSel").click();
-  const hot=["KeyN","KeyP","KeyB","KeyM","KeyL","KeyE"].indexOf(e.code);
+  const hot=markKeys.indexOf(e.code.replace(/^Key/,""));
   if(hot>=0)selectTool(planning[hot]);
   if(/^Digit[1-8]$/.test(e.code))selectTool(toolData[Number(e.code.at(-1))-1][0]);
   if(aligning==="align"&&e.code.startsWith("Arrow")){
@@ -1898,7 +2298,12 @@ function promptGuide(f){
   }
   if(f.materials.size){
     lines.push("Покрытия пола и земли по цвету заливки. Передай фактуру и естественный цвет материала.");
-    for(const key of new Set(f.materials.values()))lines.push(palette[key][1]+" — "+palette[key][0].toLowerCase()+".");
+    for(const key of new Set(f.materials.values())){
+      const {name,color,description}=materialFor(key);
+      const label=Object.hasOwn(palette,key)?name.toLowerCase():name;
+      const text=description?label+" — "+description:label;
+      lines.push(color+" — "+text+(/[.!?…]$/.test(text)?"":"."));
+    }
   }
   if(f.free.size)lines.push("Бирюзовая диагональная штриховка — свободные игровые клетки. Оставь их проходимыми и свободными от любых объектов, мебели, завалов и напольного декора. Продолжай текстуру поверхности. Это требование важнее описания комнаты.");
   return lines.length?"\n\nРазметка на шаблоне. Координаты клеток (столбец, строка) считаются от (1, 1) в левом верхнем углу, вправо и вниз.\n"+lines.join("\n")+"\nУбери из результата все цифры, буквы, значки, штриховку и границы зон. Не переноси цвета разметки на объекты.":"";
@@ -1943,7 +2348,8 @@ $("inkGrid").onchange=$("inkMarks").onchange=refreshPreview;
 $("exportBox").addEventListener("close",()=>promptDrafts.set(layer().photo,{original,value:$("prompt").value}));
 $("export").onclick=()=>{
   const f=layer();
-  $("inkMarksRow").hidden=!f.marks.length&&!f.free.size&&!f.materials.size;
+  $("inkMarksRow").hidden=!f.marks.some(m=>m.kind!=="note")&&!f.free.size&&!f.materials.size;
+  syncNoteExport();
   $("exportLevel").textContent=doc.levels.length>1?"Только «"+f.title+"» · "+(doc.active+1)+" из "+doc.levels.length:"";
   $("pngSize").textContent=dimensions();
   $("sceneInfo").textContent="Квадратная сетка · "+doc.cols+" × "+doc.rows+" · "+doc.px+" px/клетку";
@@ -2030,7 +2436,9 @@ $("saveScene").onclick=()=>{
   if(!Number.isFinite(distance)||distance<.01){$("distance").focus();$("distance").reportValidity();return}
   if(!units){$("units").focus();$("units").placeholder="ft или м";return}
   doc={...doc,distance,units};remember();
-  jsonFile(JSON.stringify(sceneData(),null,2),".scene.json");$("exportBox").close();
+  jsonFile(JSON.stringify(sceneData(),null,2),".scene.json");
+  if($("notesExport").hidden)$("exportBox").close();
+  else $("jumpNotes").click();
 };
 function updateImageUI(){
   $("hand").setAttribute("aria-pressed",hand);

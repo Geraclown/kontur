@@ -171,10 +171,11 @@ $("toggleGrid").onclick=()=>{gridVisible=!gridVisible;syncGrid();render()};
 $("clear").onclick=()=>ask("Очистить этаж?","Стены, проёмы и разметка текущего этажа будут удалены. Размер сетки сохранится.","Очистить",()=>editLayer({edges:new Map(),marks:[],free:new Set(),materials:new Map()}));
 function replacePlan(next,initialTool="wall"){
   const replace=()=>{newPlan(next);selectTool(initialTool)};
-  if(doc.levels.length===1&&!hasArt(layer())&&!underlay){replace();return}
+  if(doc.levels.length===1&&!hasArt(layer())&&!underlay&&
+    (next.customMaterials===doc.customMaterials||!Object.keys(doc.customMaterials).length)){replace();return}
   ask("Открыть другой план?",doc.levels.some(l=>l.photo.value)?"Подложки будут сняты. Сохраните их отдельно, если они нужны.":"Текущий чертёж можно вернуть через Ctrl+Z, пока вкладка открыта.","Продолжить",replace);
 }
-$("new").onclick=()=>replacePlan({...blank(doc.cols,doc.rows,doc.px),units:doc.units,distance:doc.distance});
+$("new").onclick=()=>replacePlan({...blank(doc.cols,doc.rows,doc.px),units:doc.units,distance:doc.distance,customMaterials:doc.customMaterials});
 $("annotated").onclick=()=>{$("helpBox").close();replacePlan(annotatedDemo(),"room")};
 $("example").onclick=()=>{$("helpBox").close();replacePlan(demo())};
 $("help").onclick=()=>$("helpBox").showModal();
@@ -213,7 +214,7 @@ window.addEventListener("keydown",e=>{
   if(e.code==="KeyG")$("toggleGrid").click();
   if(e.code==="KeyF")fit();
   if(selection&&e.code==="Delete")$("delSel").click();
-  const hot=["KeyN","KeyP","KeyB","KeyM","KeyL","KeyE"].indexOf(e.code);
+  const hot=markKeys.indexOf(e.code.replace(/^Key/,""));
   if(hot>=0)selectTool(planning[hot]);
   if(/^Digit[1-8]$/.test(e.code))selectTool(toolData[Number(e.code.at(-1))-1][0]);
   if(aligning==="align"&&e.code.startsWith("Arrow")){
