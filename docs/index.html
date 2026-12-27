@@ -679,7 +679,7 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   <p>«Выделить» распознаёт замкнутую комнату по щелчку. Для сложного участка протяните рамку. Тяните за середину для переноса, за углы для изменения размера. Клавиша Esc снимает выделение.</p>
   <h3>3. Разметьте карту</h3>
   <p>На вкладке «Разметка» поставьте номер помещения, протяните рамку объекта или укажите источник света. Щелчок по метке открывает описание, перетаскивание сдвигает её. Выберите образец в списке «Повторить», чтобы расставить копии. Один номер можно дать нескольким комнатам.</p>
-  <p>«Свободно» оставляет клетки для игроков. Покрытие и свободное место можно совмещать. Кисть рисует дорожки, «Зона» закрашивает прямоугольник, «Залить» заполняет комнату. Правая кнопка стирает только выбранный тип разметки.</p>
+  <p>«Свободно» оставляет клетки для игроков. Объект снимает штриховку «Свободно» только под собой, сохраняя материал. Кисть, «Зона» и «Залить» пропускают клетки с объектами при разметке проходов. Правая кнопка стирает только выбранный тип разметки.</p>
   <p>В «Материал» → «Свой материал» задайте название, цвет для разметки и по желанию описание фактуры. Карандаш меняет материал сразу на всех этажах. В описании каждого этажа перечисляются только нанесённые на него покрытия.</p>
   <p>«Записка» (J) создаёт заметку ведущего. Щёлкните по клетке, заполните заголовок и текст, выберите значок. Переносите записку мышью. Для правки нажмите на неё или выберите название в списке. Проект .plan.json содержит все записки. В разделе Foundry VTT найдёте макрос для создания записей журнала со ссылками на карте.</p>
   <h3>4. Добавьте этажи</h3>
@@ -1563,7 +1563,7 @@ function syncMarkup(){
     room:"Один номер может обозначать несколько комнат. Щёлкните по метке для правки.",
     light:"Поставьте точку и опишите любой светильник. Шаблон можно повторять.",
     note:"Записки хранятся в проекте. Перенос в журнал — через «Экспорт → Foundry VTT». В PNG и промпт они не попадут.",
-    prop:"Обведите место для объекта. Потяните готовую метку, чтобы переместить её."
+    prop:"Обведите место для объекта или перетащите готовый. Штриховка «Свободно» под ним исчезнет."
   }[tool]||"");
 }
 $("stopRepeat").onclick=()=>{repeatMark=null;syncMarkup();render()};
@@ -1605,7 +1605,12 @@ function placeMark(m,index,repeat){
     if(a.kind==="room"&&a.num===m.num&&a.text!==m.text)marks[i]={...a,text:m.text};
   }
   repeatMark=repeat?marks.find(v=>v.kind===m.kind&&templateKey(v)===templateKey(m)):null;
-  editLayer({marks});
+  // Clear the footprint only on commit, so cancelling the dialog keeps the path.
+  if(m.kind==="prop"&&layer().free.size){
+    const free=new Set(layer().free);
+    eachCell(m,k=>free.delete(k));
+    editLayer({marks,free});
+  }else editLayer({marks});
 }
 function saveMark(repeat){
   if(!$("markForm").reportValidity())return;
@@ -1627,6 +1632,10 @@ function beginMarkup(d,p,erase){
   if(!showMarkup){showMarkup=true;syncMarkup()}
   if(["free","surface","rub"].includes(tool)){
     d.cells=brushMode==="fill"?enclosed(d.first).cells:new Set();
+    if(tool==="free"&&!d.erase){
+      d.blocked=new Set();
+      for(const m of layer().marks)if(m.kind==="prop")eachCell(m,k=>d.blocked.add(k));
+    }
   }else{
     d.index=layer().marks.findIndex(m=>m.kind===tool&&covers(m,d.first.x,d.first.y));
     d.mark=layer().marks[d.index]||{...repeatMark,kind:tool,num:tool==="room"&&repeatMark?repeatMark.num:nextNumber(tool),
@@ -1663,17 +1672,16 @@ function finishMarkup(d){
       for(let y=m.y;y<m.y+m.h;y++)for(let x=m.x;x<m.x+m.w;x++)if(covers(m,x,y)&&d.cells.has(keyOf(x,y)))return false;
       return true;
     });
-    const blocked=new Set();
-    if(tool==="free"&&!d.erase)for(const m of marks)if(m.kind==="prop")eachCell(m,k=>blocked.add(k));
     for(const k of d.cells){
       if(tool!=="surface"){
         if(d.erase)free.delete(k);
-        else if(blocked.has(k))skipped=true;
+        else if(d.blocked.has(k))skipped=true;
         else free.add(k);
       }
       if(tool!=="free")d.erase?materials.delete(k):materials.set(k,material);
     }
     if(skipped)notify("Клетки с объектами пропущены.");
+    if(tool==="free"&&free.size===l.free.size)return;
     editLayer({free,materials,marks});return;
   }
   const {index,next:m}=d;
@@ -1682,12 +1690,11 @@ function finishMarkup(d){
     return;
   }
   if(index!==-1&&m.x===d.mark.x&&m.y===d.mark.y){openMark(m,index);return}
-  let error="";
+  let occupied=false;
   eachCell(m,(k,x,y)=>{
-    if(m.kind==="prop"&&l.free.has(k))error="Здесь отмечен проход. Выберите «Свободно» и сотрите его правой кнопкой мыши.";
-    if(l.marks.some((a,i)=>i!==index&&a.kind===m.kind&&covers(a,x,y)))error="Здесь уже есть такая метка.";
+    if(l.marks.some((a,i)=>i!==index&&a.kind===m.kind&&covers(a,x,y)))occupied=true;
   });
-  if(error){notify(error);return}
+  if(occupied){notify("Здесь уже есть такая метка.");return}
   if(index!==-1||repeatMark)placeMark(m,index,!!repeatMark);
   else openMark(m,index);
 }
@@ -1830,9 +1837,13 @@ function transformSelection(s,b){
     movedMarks.add(next);marks.push(next);
   }
   const used={prop:new Set(),light:new Set(),room:new Set(),note:new Set()};
-  let conflict=false;
+  let conflict="";
   for(const m of marks)eachCell(m,k=>{
-    if(used[m.kind].has(k)||m.kind==="prop"&&free.has(k))conflict=true;
+    if(used[m.kind].has(k))conflict="Метки накладываются друг на друга.";
+    if(m.kind==="prop"&&free.has(k)){
+      if(movedMarks.has(m))free.delete(k);
+      else conflict="Нельзя перенести разметку «Свободно» на объект.";
+    }
     used[m.kind].add(k);
   });
   return {edges,free,materials,marks,mask,moved,movedMarks,conflict,nextShape};
@@ -1849,7 +1860,7 @@ function finishSelection(d){
     if(!selection)notify("В этой области нет целых стен или разметки.");
   }else if(d.changed){
     const {mask,moved,movedMarks,conflict,nextShape,...patch}=d.ghost;
-    if(conflict){notify("Метки накладываются друг на друга или объект закрывает проход. Выберите другое место или размер.");return}
+    if(conflict){notify(conflict+" Выберите другое место или размер.");return}
     const round=selection.round,masked=!!selection.mask;
     editLayer(patch);
     selection={...d.box,mask:masked?mask:null,cells:mask,marks:movedMarks,edges:moved,round,shape:nextShape};
@@ -1990,8 +2001,13 @@ function drawCells(c,l,p,alpha=1,interactive=false){
     c.moveTo(x,y+.5);c.lineTo(x+.5,y);
     c.moveTo(x+.5,y+1);c.lineTo(x+1,y+.5);
   }
-  for(const k of l.free)if(!(stroke&&tool!=="surface"&&stroke.cells.has(k)))stripes(k);
-  if(stroke&&tool==="free"&&!stroke.erase)for(const k of stroke.cells)stripes(k);
+  const prop=interactive&&drag?.mode==="markup"&&!drag.erase&&drag.next?.kind==="prop"?drag.next:null;
+  for(const k of l.free){
+    if(stroke&&tool!=="surface"&&stroke.cells.has(k))continue;
+    if(prop&&covers(prop,k%200,Math.floor(k/200)))continue;
+    stripes(k);
+  }
+  if(stroke?.blocked)for(const k of stroke.cells)if(!stroke.blocked.has(k))stripes(k);
   c.stroke();
   if(stroke&&stroke.erase)for(const k of stroke.cells)fill(k,"#ef42602e");
   c.restore();

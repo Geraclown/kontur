@@ -106,7 +106,7 @@ function syncMarkup(){
     room:"Один номер может обозначать несколько комнат. Щёлкните по метке для правки.",
     light:"Поставьте точку и опишите любой светильник. Шаблон можно повторять.",
     note:"Записки хранятся в проекте. Перенос в журнал — через «Экспорт → Foundry VTT». В PNG и промпт они не попадут.",
-    prop:"Обведите место для объекта. Потяните готовую метку, чтобы переместить её."
+    prop:"Обведите место для объекта или перетащите готовый. Штриховка «Свободно» под ним исчезнет."
   }[tool]||"");
 }
 $("stopRepeat").onclick=()=>{repeatMark=null;syncMarkup();render()};
@@ -148,7 +148,12 @@ function placeMark(m,index,repeat){
     if(a.kind==="room"&&a.num===m.num&&a.text!==m.text)marks[i]={...a,text:m.text};
   }
   repeatMark=repeat?marks.find(v=>v.kind===m.kind&&templateKey(v)===templateKey(m)):null;
-  editLayer({marks});
+  // Clear the footprint only on commit, so cancelling the dialog keeps the path.
+  if(m.kind==="prop"&&layer().free.size){
+    const free=new Set(layer().free);
+    eachCell(m,k=>free.delete(k));
+    editLayer({marks,free});
+  }else editLayer({marks});
 }
 function saveMark(repeat){
   if(!$("markForm").reportValidity())return;
@@ -170,6 +175,10 @@ function beginMarkup(d,p,erase){
   if(!showMarkup){showMarkup=true;syncMarkup()}
   if(["free","surface","rub"].includes(tool)){
     d.cells=brushMode==="fill"?enclosed(d.first).cells:new Set();
+    if(tool==="free"&&!d.erase){
+      d.blocked=new Set();
+      for(const m of layer().marks)if(m.kind==="prop")eachCell(m,k=>d.blocked.add(k));
+    }
   }else{
     d.index=layer().marks.findIndex(m=>m.kind===tool&&covers(m,d.first.x,d.first.y));
     d.mark=layer().marks[d.index]||{...repeatMark,kind:tool,num:tool==="room"&&repeatMark?repeatMark.num:nextNumber(tool),
@@ -206,17 +215,16 @@ function finishMarkup(d){
       for(let y=m.y;y<m.y+m.h;y++)for(let x=m.x;x<m.x+m.w;x++)if(covers(m,x,y)&&d.cells.has(keyOf(x,y)))return false;
       return true;
     });
-    const blocked=new Set();
-    if(tool==="free"&&!d.erase)for(const m of marks)if(m.kind==="prop")eachCell(m,k=>blocked.add(k));
     for(const k of d.cells){
       if(tool!=="surface"){
         if(d.erase)free.delete(k);
-        else if(blocked.has(k))skipped=true;
+        else if(d.blocked.has(k))skipped=true;
         else free.add(k);
       }
       if(tool!=="free")d.erase?materials.delete(k):materials.set(k,material);
     }
     if(skipped)notify("Клетки с объектами пропущены.");
+    if(tool==="free"&&free.size===l.free.size)return;
     editLayer({free,materials,marks});return;
   }
   const {index,next:m}=d;
@@ -225,12 +233,11 @@ function finishMarkup(d){
     return;
   }
   if(index!==-1&&m.x===d.mark.x&&m.y===d.mark.y){openMark(m,index);return}
-  let error="";
+  let occupied=false;
   eachCell(m,(k,x,y)=>{
-    if(m.kind==="prop"&&l.free.has(k))error="Здесь отмечен проход. Выберите «Свободно» и сотрите его правой кнопкой мыши.";
-    if(l.marks.some((a,i)=>i!==index&&a.kind===m.kind&&covers(a,x,y)))error="Здесь уже есть такая метка.";
+    if(l.marks.some((a,i)=>i!==index&&a.kind===m.kind&&covers(a,x,y)))occupied=true;
   });
-  if(error){notify(error);return}
+  if(occupied){notify("Здесь уже есть такая метка.");return}
   if(index!==-1||repeatMark)placeMark(m,index,!!repeatMark);
   else openMark(m,index);
 }

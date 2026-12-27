@@ -110,8 +110,13 @@ function drawCells(c,l,p,alpha=1,interactive=false){
     c.moveTo(x,y+.5);c.lineTo(x+.5,y);
     c.moveTo(x+.5,y+1);c.lineTo(x+1,y+.5);
   }
-  for(const k of l.free)if(!(stroke&&tool!=="surface"&&stroke.cells.has(k)))stripes(k);
-  if(stroke&&tool==="free"&&!stroke.erase)for(const k of stroke.cells)stripes(k);
+  const prop=interactive&&drag?.mode==="markup"&&!drag.erase&&drag.next?.kind==="prop"?drag.next:null;
+  for(const k of l.free){
+    if(stroke&&tool!=="surface"&&stroke.cells.has(k))continue;
+    if(prop&&covers(prop,k%200,Math.floor(k/200)))continue;
+    stripes(k);
+  }
+  if(stroke?.blocked)for(const k of stroke.cells)if(!stroke.blocked.has(k))stripes(k);
   c.stroke();
   if(stroke&&stroke.erase)for(const k of stroke.cells)fill(k,"#ef42602e");
   c.restore();

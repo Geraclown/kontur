@@ -136,9 +136,13 @@ function transformSelection(s,b){
     movedMarks.add(next);marks.push(next);
   }
   const used={prop:new Set(),light:new Set(),room:new Set(),note:new Set()};
-  let conflict=false;
+  let conflict="";
   for(const m of marks)eachCell(m,k=>{
-    if(used[m.kind].has(k)||m.kind==="prop"&&free.has(k))conflict=true;
+    if(used[m.kind].has(k))conflict="Метки накладываются друг на друга.";
+    if(m.kind==="prop"&&free.has(k)){
+      if(movedMarks.has(m))free.delete(k);
+      else conflict="Нельзя перенести разметку «Свободно» на объект.";
+    }
     used[m.kind].add(k);
   });
   return {edges,free,materials,marks,mask,moved,movedMarks,conflict,nextShape};
@@ -155,7 +159,7 @@ function finishSelection(d){
     if(!selection)notify("В этой области нет целых стен или разметки.");
   }else if(d.changed){
     const {mask,moved,movedMarks,conflict,nextShape,...patch}=d.ghost;
-    if(conflict){notify("Метки накладываются друг на друга или объект закрывает проход. Выберите другое место или размер.");return}
+    if(conflict){notify(conflict+" Выберите другое место или размер.");return}
     const round=selection.round,masked=!!selection.mask;
     editLayer(patch);
     selection={...d.box,mask:masked?mask:null,cells:mask,marks:movedMarks,edges:moved,round,shape:nextShape};
