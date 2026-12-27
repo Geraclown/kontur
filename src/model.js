@@ -247,12 +247,15 @@ const storageKey="kontur-plan-v1";
 const palette={
   stone:{name:"Камень",color:"#bfc4ce"},wood:{name:"Дерево",color:"#d6a16b"},sand:{name:"Песок",color:"#f4d986"},
   grass:{name:"Трава",color:"#a2cf84"},water:{name:"Вода",color:"#779cee"},lava:{name:"Лава",color:"#f98264"},
-  dirt:{name:"Земля",color:"#ab8170"},ice:{name:"Лёд",color:"#b7e9f1"},tile:{name:"Плитка",color:"#eeadbd"}
+  dirt:{name:"Земля",color:"#ab8170"},ice:{name:"Лёд",color:"#b7e9f1"},tile:{name:"Плитка",color:"#eeadbd"},
+  gravel:{name:"Гравий",color:"#94899f",description:"россыпь мелких камешков разного размера и оттенка"}
 };
 const materialFor=key=>palette[key]??doc.customMaterials[key];
+// Old projects may already use the gravel swatch for a custom material.
+const fixedMaterialColors=Object.values(palette).filter(m=>m!==palette.gravel).map(m=>m.color);
 function readMaterials(raw={}){
   if(!raw||typeof raw!=="object"||Array.isArray(raw))throw Error("palette");
-  const entries={},used=new Set(Object.values(palette).map(m=>m.color));
+  const entries={},used=new Set(fixedMaterialColors);
   for(const [id,m] of Object.entries(raw)){
     if(!/^custom[1-9][0-9]*$/.test(id)||!m||typeof m.name!=="string"||!m.name.trim()||m.name.length>80||
        typeof m.description!=="string"||m.description.length>600||typeof m.color!=="string"||

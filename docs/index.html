@@ -187,14 +187,14 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
 .badge.prop{background:#924000}
 .badge.light{background:#ffd15c;color:#352311;border-radius:50%}
 #materials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-#materials button{font-size:11px;gap:4px;padding:0;height:32px;background:#292a32;border:1px solid transparent}
+#materials [data-material]{font-size:11px;gap:4px;padding:0;height:32px;background:#292a32;border:1px solid transparent}
 #materials button[aria-pressed=true]{border-color:var(--accent)}
 #materials .swatch{position:static;width:10px;height:10px}
 #hint{display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cursor{min-width:0}
 #materials button{min-width:0}
 #materials button[aria-pressed=true]{background:var(--selected)}
-#addMaterial{height:32px;margin-top:7px;font-size:12px;gap:6px;color:var(--accent)}
+#addMaterial{grid-column:span 2;height:32px;padding:0;font-size:12px;gap:6px;color:var(--accent)}
 #addMaterial .ico,#customMaterials .ico{width:16px;height:16px}
 #customMaterials{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;max-height:142px;overflow:auto;scrollbar-width:thin}
 #customMaterials:not(:empty){margin-top:6px}
@@ -375,10 +375,10 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   #toolOptions p{font-size:11px;margin:3px 0}
   #toolOptions .tabs{margin:3px 0}
   #materials{grid-template-columns:repeat(5,1fr)}
-  #materials button{height:24px;font-size:10px}
+  #materials [data-material]{height:24px;font-size:10px}
   #materials .swatch{width:8px;height:8px}
   #customMaterials{max-height:74px}
-  #addMaterial{height:27px;margin-top:4px}
+  #addMaterial{height:27px;grid-column:1/-1}
   #toolList .tool{justify-content:center}
   #presetList{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   #showMarks{flex-shrink:0}
@@ -391,6 +391,7 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
 }
 @media(max-width:365px){
   #materials{grid-template-columns:repeat(3,1fr)}
+  #addMaterial{height:24px;grid-column:span 2}
   .bar .group .icon{width:25px}
   .grid{gap:5px;padding:6px}
   .grid input[type=number]{padding-left:6px;padding-right:2px}
@@ -443,9 +444,10 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
       <div id="toolOptions" hidden>
         <div id="brushControls" hidden>
           <div id="materialTools" hidden>
-            <div id="materials"></div>
+            <div id="materials">
+              <button id="addMaterial" class="outline wide"><i data-icon="plus"></i>Свой материал</button>
+            </div>
             <div id="customMaterials"></div>
-            <button id="addMaterial" class="outline wide"><i data-icon="plus"></i>Свой материал</button>
           </div>
           <div class="tabs" id="brushMode"><button data-brush="paint">Кисть</button><button data-brush="box">Зона</button><button data-brush="fill">Залить</button></div>
           <label class="row" id="brushSizeRow">Кисть <input id="brushSize" type="range" min="1" max="7" step="2" value="1"><span id="brushLabel">1 × 1</span></label>
@@ -948,12 +950,15 @@ const storageKey="kontur-plan-v1";
 const palette={
   stone:{name:"Камень",color:"#bfc4ce"},wood:{name:"Дерево",color:"#d6a16b"},sand:{name:"Песок",color:"#f4d986"},
   grass:{name:"Трава",color:"#a2cf84"},water:{name:"Вода",color:"#779cee"},lava:{name:"Лава",color:"#f98264"},
-  dirt:{name:"Земля",color:"#ab8170"},ice:{name:"Лёд",color:"#b7e9f1"},tile:{name:"Плитка",color:"#eeadbd"}
+  dirt:{name:"Земля",color:"#ab8170"},ice:{name:"Лёд",color:"#b7e9f1"},tile:{name:"Плитка",color:"#eeadbd"},
+  gravel:{name:"Гравий",color:"#94899f",description:"россыпь мелких камешков разного размера и оттенка"}
 };
 const materialFor=key=>palette[key]??doc.customMaterials[key];
+// Old projects may already use the gravel swatch for a custom material.
+const fixedMaterialColors=Object.values(palette).filter(m=>m!==palette.gravel).map(m=>m.color);
 function readMaterials(raw={}){
   if(!raw||typeof raw!=="object"||Array.isArray(raw))throw Error("palette");
-  const entries={},used=new Set(Object.values(palette).map(m=>m.color));
+  const entries={},used=new Set(fixedMaterialColors);
   for(const [id,m] of Object.entries(raw)){
     if(!/^custom[1-9][0-9]*$/.test(id)||!m||typeof m.name!=="string"||!m.name.trim()||m.name.length>80||
        typeof m.description!=="string"||m.description.length>600||typeof m.color!=="string"||
@@ -1193,12 +1198,19 @@ function materialButton(key,{name,color,description}){
   b.onclick=()=>{material=key;syncMaterials()};
   return b;
 }
-for(const [id,m] of Object.entries(palette))$("materials").append(materialButton(id,m));
+const gravelColor=palette.gravel.color;
+for(const [id,m] of Object.entries(palette))$("addMaterial").before(materialButton(id,m));
 function syncMaterials(){
   const entries=doc.customMaterials;
   if(!materialFor(material))material="stone";
   if(shownMaterials!==entries){
     shownMaterials=entries;
+    // Keep the user's original colours when opening a plan from before gravel.
+    const used=new Set([...fixedMaterialColors,...Object.values(entries).map(m=>m.color)]);
+    let color=gravelColor;
+    for(let i=0;used.has(color);i++)color="#"+((0x847868+i*0x113355)&0xffffff).toString(16).padStart(6,"0");
+    palette.gravel.color=color;
+    $("materials").querySelector('[data-material="gravel"] .swatch').style.backgroundColor=color;
     const list=$("customMaterials");
     list.replaceChildren();
     for(const [id,m] of Object.entries(entries)){
@@ -2847,6 +2859,7 @@ function drawingInstructions(){
   return intro+"\n\nСтрогая ортографическая проекция, камера точно вертикально вниз, 90° к плоскости пола. Крыши сняты. Видны горизонтальные срезы стен. Исключи перспективу, наклон, изометрию, фасады и видимые боковые плоскости стен.\n\n"+
   "Сохрани весь кадр, поля и пропорции "+doc.cols+":"+doc.rows+" ("+dimensions()+"). Вспомогательная квадратная сетка чертежа "+doc.cols+" × "+doc.rows+" клеток, шаг "+doc.px+" px. Начало в левом верхнем углу. Чёрные линии задают оси стен, зелёные — дверные проёмы, фиолетовые — окна. "+($("inkGrid").checked?gridPrompt:"")+
   "Сохрани точные положения, длины и толщину стен, наклон диагоналей, форму кругов и полукругов, ширину проходов и все проёмы. Не достраивай дуги до полных окружностей. Не добавляй комнаты и не сдвигай их. Не обрезай края.\n\n"+
+  "Сделай переходы между материалами плавными и естественными. На открытой местности постепенно смешивай текстуры в узкой полосе вдоль границы, без резких ступенек по клеткам. Сохрани форму и расположение участков, чёткие края стен, порогов и настилов.\n\n"+
   "Цвета чертежа служат только для указания типа объекта. Полностью убери их с готовой карты. На месте каждого зелёного отрезка изобрази дверь из подходящего для локации материала. На месте каждого фиолетового отрезка изобрази окно с обычным бесцветным стеклом в тонкой раме. Без зелёной краски на дверях и фиолетовых стёкол. Не рисуй сетку, подписи, легенду, рамку, персонажей или жетоны. Декор не должен перекрывать двери и проходы.";
 }
 function floorInstructions(){

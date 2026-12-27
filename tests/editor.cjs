@@ -59,6 +59,9 @@ async function check(browser){
   assert.deepEqual((await snapshot()).levels[0].marks.map(m=>m.num),[1,1]);
   await tool("surface");await page.click('[data-brush="fill"]');await draw(4.5,5.5);
   assert.equal((await snapshot()).levels[0].materials.length,32);
+  await page.click('#materials [data-material="gravel"]');await page.click('[data-brush="paint"]');
+  await draw(1.5,9.5);
+  assert.ok((await snapshot()).levels[0].materials.some(([,id])=>id==="gravel"));
   await tool("free");await page.click('[data-brush="box"]');await draw(15.5,6.5,16.5,17.5);
   assert.equal((await snapshot()).levels[0].free.length,24);
   await tool("prop");await draw(16.5,9.5);
@@ -69,10 +72,13 @@ async function check(browser){
   await click("planTab");await tool("secret");await draw(13.5,2);
   await click("export");
   const prompt=await page.inputValue("#prompt");
+  assert.match(prompt,/переходы между материалами плавными и естественными/);
+  assert.match(prompt,/#94899f — гравий — россыпь мелких камешков/);
   for(const label of ["Дозорная башня","Алтарь","Кристалл","штриховка","камень"])assert.ok(prompt.includes(label));
   assert.deepEqual(await page.evaluate(()=>Array.from(outputCanvas("plan").getContext("2d")
     .getImageData(1350,200,1,1).data)),[0,0,0,255]);
   await click("inkMarks");assert.ok(!(await page.inputValue("#prompt")).includes("Алтарь"));
+  assert.doesNotMatch(await page.inputValue("#prompt"),/гравий/);
   await click("inkMarks");assert.equal(await page.inputValue("#prompt"),prompt);
   await page.keyboard.press("Escape");
   await click("addLevel");await click("duplicateLevel");await click("applyLevel");
@@ -169,6 +175,8 @@ async function check(browser){
   const description="Зимняя крепость. Медные фонари.";
   await page.fill("#commonDescription",description);
   const combined=await page.inputValue("#prompt")+"\nПокажи сумерки.";
+  assert.equal(combined.match(/переходы между материалами/g).length,1);
+  assert.doesNotMatch(combined,/гравий/);
   for(const label of ["Оружейная","Кристалл",description])assert.ok(combined.includes(label));
   await page.fill("#prompt",combined);
   await page.locator("#floorPreviews button").first().click();
@@ -215,6 +223,13 @@ async function check(browser){
   await page.reload();
   assert.equal((await snapshot()).description,description);
   assert.equal(await page.inputValue("#gridType"),"2");
+  const legacy=await snapshot();
+  legacy.customMaterials.custom1={name:"Сланец",color:"#94899f",description:""};
+  legacy.levels[0].materials.push([0,"custom1"]);
+  await page.evaluate(data=>newPlan(decode(JSON.stringify(data))),legacy);
+  await page.reload();
+  assert.deepEqual(await snapshot(),legacy);
+  assert.notEqual(await page.evaluate(()=>materialFor("gravel").color),"#94899f");
   assert.deepEqual(errors,[]);
 }
 (async()=>{

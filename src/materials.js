@@ -9,12 +9,19 @@ function materialButton(key,{name,color,description}){
   b.onclick=()=>{material=key;syncMaterials()};
   return b;
 }
-for(const [id,m] of Object.entries(palette))$("materials").append(materialButton(id,m));
+const gravelColor=palette.gravel.color;
+for(const [id,m] of Object.entries(palette))$("addMaterial").before(materialButton(id,m));
 function syncMaterials(){
   const entries=doc.customMaterials;
   if(!materialFor(material))material="stone";
   if(shownMaterials!==entries){
     shownMaterials=entries;
+    // Keep the user's original colours when opening a plan from before gravel.
+    const used=new Set([...fixedMaterialColors,...Object.values(entries).map(m=>m.color)]);
+    let color=gravelColor;
+    for(let i=0;used.has(color);i++)color="#"+((0x847868+i*0x113355)&0xffffff).toString(16).padStart(6,"0");
+    palette.gravel.color=color;
+    $("materials").querySelector('[data-material="gravel"] .swatch').style.backgroundColor=color;
     const list=$("customMaterials");
     list.replaceChildren();
     for(const [id,m] of Object.entries(entries)){

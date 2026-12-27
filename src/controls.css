@@ -30,14 +30,14 @@
 .badge.prop{background:#924000}
 .badge.light{background:#ffd15c;color:#352311;border-radius:50%}
 #materials{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px}
-#materials button{font-size:11px;gap:4px;padding:0;height:32px;background:#292a32;border:1px solid transparent}
+#materials [data-material]{font-size:11px;gap:4px;padding:0;height:32px;background:#292a32;border:1px solid transparent}
 #materials button[aria-pressed=true]{border-color:var(--accent)}
 #materials .swatch{position:static;width:10px;height:10px}
 #hint{display:block;min-width:0;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 #cursor{min-width:0}
 #materials button{min-width:0}
 #materials button[aria-pressed=true]{background:var(--selected)}
-#addMaterial{height:32px;margin-top:7px;font-size:12px;gap:6px;color:var(--accent)}
+#addMaterial{grid-column:span 2;height:32px;padding:0;font-size:12px;gap:6px;color:var(--accent)}
 #addMaterial .ico,#customMaterials .ico{width:16px;height:16px}
 #customMaterials{display:grid;grid-template-columns:minmax(0,1fr);gap:3px;max-height:142px;overflow:auto;scrollbar-width:thin}
 #customMaterials:not(:empty){margin-top:6px}
@@ -218,10 +218,10 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   #toolOptions p{font-size:11px;margin:3px 0}
   #toolOptions .tabs{margin:3px 0}
   #materials{grid-template-columns:repeat(5,1fr)}
-  #materials button{height:24px;font-size:10px}
+  #materials [data-material]{height:24px;font-size:10px}
   #materials .swatch{width:8px;height:8px}
   #customMaterials{max-height:74px}
-  #addMaterial{height:27px;margin-top:4px}
+  #addMaterial{height:27px;grid-column:1/-1}
   #toolList .tool{justify-content:center}
   #presetList{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
   #showMarks{flex-shrink:0}
@@ -234,6 +234,7 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
 }
 @media(max-width:365px){
   #materials{grid-template-columns:repeat(3,1fr)}
+  #addMaterial{height:24px;grid-column:span 2}
   .bar .group .icon{width:25px}
   .grid{gap:5px;padding:6px}
   .grid input[type=number]{padding-left:6px;padding-right:2px}
