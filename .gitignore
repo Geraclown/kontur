@@ -1,0 +1,8 @@
+__pycache__/
+*.plan.json
+*.scene.json
+*.map.png
+*.plan.png
+*.grid.png
+.DS_Store
+Thumbs.db

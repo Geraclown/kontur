@@ -1,0 +1,1141 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контур — редактор планов для Foundry VTT</title>
+<meta name="description" content="Нарисуйте карту на квадратной сетке, создайте шаблон для генератора изображений и экспортируйте сцену со стенами, дверями и окнами в Foundry VTT 14.">
+<meta name="theme-color" content="#1d1e25">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%231d1e25'/%3E%3Cpath fill='%23bdadff' d='M3 9 11 5v22l-8 4zm10-4 10 4v22l-10-4zm12 4 8-4v22l-8 4z'/%3E%3Cpath d='m18 10 2 6 6 2-6 2-2 6-2-6-6-2 6-2z' fill='white' stroke='%231d1e25' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>:root{color-scheme:dark;--panel:#1d1e25;--edge:#33343e;--ink:#f3f3f8;--sub:#b6b7c5;--muted:#9697a9;--accent:#bdadff;--selected:#38334e;--input:#282932;--side:244px;font:14px/1.45 "Segoe UI Variable Text","Segoe UI",system-ui,sans-serif;color:var(--ink)}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:var(--panel)}
+body{display:flex;flex-direction:column;user-select:none}
+[hidden]{display:none!important}
+button,input,textarea{font:inherit;color:inherit;outline:none}
+button,.row,.group,.bar,header,h2,.brand,.name,.dims,footer,footer>span,.dialogHeader,.cellfield,.tabs,.checkrow label,.tool{display:flex;align-items:center}
+button{border:none;padding:0 12px;height:36px;justify-content:center;gap:9px;font-weight:500;border-radius:8px;cursor:pointer;background:transparent;color:#dedee8;transition:background .12s,color .12s;white-space:nowrap;flex-shrink:0}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+button:hover:not(:disabled){background:#ffffff10;color:white}
+button:disabled{opacity:.32;cursor:default}
+button:active:not(:disabled){transform:translateY(1px)}
+button.icon{height:34px;width:34px;padding:0}
+button.primary{background:var(--accent);color:#201a34;font-weight:650;padding:0 18px;height:38px}
+button.primary:hover:not(:disabled){color:#201a34;background:#cebdff}
+button.outline{border:1px solid #42434f;background:#282931}
+button[aria-pressed=true]:not(#toggleGrid){background:var(--selected);color:#cbbcfe}
+svg{flex:none;display:block}
+.ico{width:19px;height:19px;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:1.75;fill:none}
+.grow{flex:1}
+header{height:68px;padding:0 22px;gap:5px;border-bottom:1px solid var(--edge);z-index:1;flex:none}
+.brand{font-weight:700;font-size:22px;letter-spacing:-.65px;gap:10px}
+.sep{width:1px;background:#3b3c47;height:20px;flex:none}
+header .sep{margin:0 14px}
+.brand+.sep{margin:0 17px;height:23px}
+.name{min-width:0;color:var(--muted);gap:8px;cursor:text}
+.name input{width:fit-content;field-sizing:content;max-width:30vw;min-width:35px;color:#e8e8f0;font-size:15px;font-weight:500;background:none;border:none;padding:4px;border-radius:4px}
+.name input:focus{background:var(--input)}
+.name .ico{width:15px;height:15px}
+main{display:flex;min-height:0;flex:1}
+aside{width:var(--side);flex-shrink:0;overflow-y:auto;overflow-x:hidden;border-right:1px solid var(--edge);display:flex;flex-direction:column;scrollbar-width:thin;scrollbar-color:#454555 transparent}
+section{padding:22px 18px}
+h2{margin:0;font-weight:650;letter-spacing:1.25px;text-transform:uppercase;color:var(--muted);font-size:11px}
+.tools{padding:24px 12px 16px}
+.tools h2{margin:0 10px 14px}
+#toolList{display:flex;flex-direction:column;gap:4px}
+.tool{width:100%;justify-content:flex-start;height:42px;padding:0 12px;gap:12px}
+.tool .ico{width:20px;height:20px}
+.tool kbd{font:12px/20px "Segoe UI",system-ui;color:#9293a5;border:1px solid #41414c;border-radius:5px;min-width:21px;height:22px}
+.tool[aria-pressed=true] kbd{color:#c3b4f3;border-color:#5a507a}
+.swatch{height:12px;width:12px;border-radius:3px;flex:none;border:1px solid #ffffff30}
+.swatch.wall{background:black;border-color:#ffffff70}
+#toolList .rule{margin:5px 9px;border-top:1px solid var(--edge)}
+.grid,#reference{border-top:1px solid var(--edge);padding:17px 20px 21px}
+.grid .row,#adjust>.row:first-child{margin-bottom:13px;height:24px}
+.grid .icon,#adjust>.row:first-child .icon{margin-right:-7px;color:var(--sub)}
+#toggleGrid[aria-pressed=false]{color:var(--muted)}
+.fields{display:flex;align-items:end;gap:10px}
+.fields label{flex:1;min-width:0}
+.fields>span{height:36px;display:flex;align-items:center;color:var(--muted)}
+label{display:block;font-size:13px;color:var(--sub)}
+input:not([type=file],[type=range],[type=checkbox],#name),.cellfield,textarea{display:block;width:100%;min-width:0;border:1px solid #3b3c47;background:var(--input);border-radius:7px;padding:0 11px;margin-top:6px;height:36px;color:#f3f3fa;font-size:14px;font-variant-numeric:tabular-nums}
+input[type=number]::-webkit-inner-spin-button{opacity:0}
+input[type=number]:hover::-webkit-inner-spin-button{opacity:.7}
+.cell{margin-top:14px}
+.cellfield{position:relative;padding:0}
+.cellfield>span{position:absolute;right:12px;top:7px;pointer-events:none;color:var(--muted)}
+.cellfield input[type=number]:not(#name){border:none;margin:0;background:none;padding-right:38px;height:100%}
+input[list]::-webkit-calendar-picker-indicator{cursor:pointer;opacity:.7}
+.dims{font-size:13px;color:var(--muted);gap:8px;margin-top:13px}
+.dims svg{width:16px;height:16px}
+#reference{padding-top:20px;padding-bottom:8px}
+#reference .outline{width:100%;height:39px;font-size:13px}
+#adjust .row{justify-content:space-between}
+#adjust .mode{background:#14151b;border-radius:8px;padding:3px}
+#adjust .mode button{flex:1;padding:0 6px;gap:5px;height:32px}
+#adjust #mapActions{margin:-6px 0 9px}
+#adjust #mapActions button{padding:0 6px;gap:6px}
+#adjust .ico{width:16px;height:16px}
+#adjust button{font-size:13px}
+#adjust .cell{margin:10px 0 14px}
+#adjust p{font-size:12px;margin-top:0}
+input[type=range]{accent-color:var(--accent);width:100%;margin:8px 0 12px}
+#help{margin:12px 10px 14px;color:var(--muted);align-self:flex-start;font-size:13px}
+#help .ico{width:17px;height:17px}
+.desk{position:relative;display:flex;flex:1;min-width:0;flex-direction:column;background-color:#14151b;background-image:radial-gradient(circle,#ffffff12 .85px,transparent 1.15px);background-size:19px 19px;background-position:center}
+.bar{padding:17px 22px 0;gap:10px}
+.group{gap:2px;background:#23242c;border:1px solid #393a45;border-radius:10px;padding:3px;box-shadow:0 2px 7px #0002}
+.group .sep{margin:0 4px;height:18px}
+.group .ico{width:18px;height:18px}
+#zoom{font-size:13px;font-variant-numeric:tabular-nums;min-width:54px;padding:0 4px}
+#stage{position:relative;flex:1;min-height:0;overflow:hidden;touch-action:none}
+#board{position:absolute;display:block;width:100%;height:100%;cursor:crosshair;touch-action:none}
+#measure,#toast{position:absolute;pointer-events:none;font-size:13px;border:1px solid #4f4d5c;background:#292733;color:#fff;border-radius:7px;box-shadow:0 2px 12px #0004;padding:5px 10px;white-space:nowrap}
+#toast{bottom:55px;max-width:90vw;left:50%;transform:translateX(-50%);white-space:normal;padding:10px 16px;z-index:3;font-size:14px}
+footer{height:38px;padding:0 21px;gap:15px;border-top:1px solid var(--edge);background:var(--panel);font-size:12px;color:#aaabba}
+footer>span{gap:8px}
+footer .ico{width:15px;height:15px}
+#coords,#size{font-variant-numeric:tabular-nums;white-space:pre}
+footer .sep{height:14px}
+dialog{width:min(475px,94vw);border:1px solid #42424f;background:#202129;border-radius:16px;padding:22px 24px 24px;color:var(--ink);box-shadow:0 24px 70px #0007;max-height:92dvh;scrollbar-width:thin;scrollbar-color:#4f505e transparent}
+dialog::backdrop{background:#070810aa;backdrop-filter:blur(3px)}
+.dialogHeader{justify-content:space-between;margin-bottom:16px}
+.dialogHeader .icon{margin-right:-7px;color:var(--sub)}
+h1{font-size:20px;font-weight:650;margin:0}
+h3{font-size:15px;font-weight:600;margin:18px 0 6px}
+dialog p,ol,#adjust p{font-size:13px;color:var(--sub);line-height:1.55}
+dialog p{margin:8px 0 16px}
+ol{padding-left:20px;margin:8px 0 16px}
+li+li{margin-top:7px}
+strong,b{font-weight:600;color:var(--ink)}
+.tabs{border-radius:10px;padding:4px;background:#15161c;gap:3px;margin-bottom:16px}
+.tabs button{flex:1;font-size:13px;height:33px}
+.preview{border-radius:8px;overflow:hidden;background:#15161c;padding:12px;height:clamp(110px,24vh,218px);display:flex;justify-content:center}
+#preview{height:100%;width:100%;object-fit:contain}
+.checkrow{margin:11px 0 14px;gap:10px;font-size:13px;color:var(--sub)}
+input[type=checkbox]{accent-color:var(--accent);margin:0 8px 0 0;width:15px;height:15px}
+#copy{height:30px;color:var(--accent);font-size:13px;padding:0 6px;gap:6px}
+#copy .ico{width:16px}
+textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;line-height:1.45}
+.wide{width:100%}
+.summary{padding:13px;background:#16171d;border-radius:7px;line-height:1.7;margin-bottom:16px;font-size:14px}
+#askBox{width:min(390px,94vw)}
+.end{justify-content:flex-end;gap:10px;margin-top:22px}
+#helpBox{width:min(510px,94vw)}
+#helpBox p{font-size:14px}
+@media(max-height:780px){
+ header{height:58px}.tools{padding-top:17px;padding-bottom:12px}.tool{height:37px}
+ #toolList{gap:2px}.tools h2{margin-bottom:10px}.grid{padding:13px 18px}.cell{margin-top:10px}.grid .row{margin-bottom:8px}#reference{padding:16px 17px 4px}
+ .bar{padding-top:12px}.dims{margin-top:10px}#help{margin:6px 7px}
+}
+@media(max-width:1080px){
+ :root{--side:218px}header{padding:0 15px}.brand{font-size:20px}.brand+.sep,header .sep{margin:0 9px}
+ .tool{gap:9px}.bar{padding-left:15px;padding-right:15px}.grid,#reference{padding-left:15px;padding-right:15px}
+ .moreTitle{display:none}
+}
+@media(max-width:860px){
+ #new span,#coords,footer .sep{display:none}#new{padding:0 7px}header{gap:1px}
+ #size{display:none}.name input{max-width:23vw}.brand+.sep{margin:0 8px}.brand{gap:6px}
+}
+@media(max-width:700px){
+ header{padding:0 9px;height:56px}.brand{font-size:0;gap:0}.brand svg{width:29px}
+ .name input{max-width:35vw;font-size:14px}header .sep{display:none}header #export{padding:0;width:36px;height:33px;margin-left:3px}
+ #export span,.name svg{display:none}
+ main{flex-direction:column-reverse}
+ aside{width:100%;border-top:1px solid var(--edge);max-height:41dvh;flex:none;border-right:none}
+ .tools{padding:6px 4px}.tools h2,.tool kbd,.rule,.tool .grow,.dims,.grid h2,#help .ico{display:none}
+ #toolList{flex-direction:row;gap:2px;justify-content:space-between}
+ .tool{min-width:0;padding:4px 1px;gap:5px;flex:1;flex-direction:column;font-size:11px;height:54px;position:relative}
+ .tool .ico{width:20px;height:20px}.swatch{position:absolute;right:calc(50% - 16px);top:5px;width:8px;height:8px;border-radius:50%}
+ .grid{display:flex;align-items:end;gap:12px;padding:7px 13px}
+ .grid .row{margin:0 0 5px}.fields{gap:6px}.grid .cell,.grid .fields{margin:0;min-width:0}.grid .cell{width:40%;flex-shrink:0}
+ .grid label{font-size:12px}.grid .cellfield,.grid input:not(#name){margin-top:3px}
+ #reference{padding:6px 10px 8px}#reference .outline{height:32px}#help{display:none}
+ .bar{padding:7px 7px 0;gap:0}.group{padding:1px}.group .icon{height:30px;width:30px}#zoom{height:30px;min-width:46px}
+ footer{height:auto;min-height:29px;padding:4px 10px;font-size:11px}footer #cursor{flex:1}footer .grow{display:none}
+ .tabs button{padding:0 7px}dialog{padding:16px}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+      <path fill="var(--accent)" d="M2 9 11 4v23l-9 5zm11-5 10 5v23l-10-5zm12 5 9-5v23l-9 5z"/>
+      <path d="M6 19 18 13l11 5-11 6z" stroke="#1b1b23" stroke-width="2" fill="#1b1b23"/>
+      <path d="M18 8c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10z" fill="#1b1b23" stroke="#1b1b23" stroke-width="2"/>
+      <path d="M18 10c.8 5.5 2.5 7.2 8 8-5.5.8-7.2 2.5-8 8-.8-5.5-2.5-7.2-8-8 5.5-.8 7.2-2.5 8-8z" fill="#fff"/>
+    </svg>Контур
+  </div>
+  <span class="sep"></span>
+  <label class="name" title="Переименовать план"><input id="name" aria-label="Название плана" maxlength="48" autocomplete="off" spellcheck="false"><i data-icon="pencil"></i></label>
+  <div class="grow"></div>
+  <button id="new" title="Новый лист" aria-label="Новый лист"><i data-icon="plus"></i><span>Новый лист</span></button>
+  <button class="icon" id="open" title="Открыть проект (Ctrl+O)" aria-label="Открыть проект"><i data-icon="folder"></i></button>
+  <button class="icon" id="save" title="Сохранить проект (Ctrl+S)" aria-label="Сохранить проект"><i data-icon="save"></i></button>
+  <span class="sep"></span>
+  <button class="primary" id="export" aria-label="Экспорт"><i data-icon="download"></i><span>Экспорт</span></button>
+</header>
+<main>
+  <aside>
+    <section class="tools">
+      <h2>Инструменты</h2>
+      <div id="toolList"></div>
+    </section>
+    <section class="grid">
+      <div class="row"><h2>Сетка</h2><div class="grow"></div>
+        <button class="icon" id="toggleGrid" title="Показать или скрыть сетку (G)" aria-label="Сетка" aria-pressed="true"><i data-icon="eye"></i></button>
+      </div>
+      <div class="fields">
+        <label>Столбцы<input id="cols" type="number" min="2" max="200" step="1"></label>
+        <span>×</span>
+        <label>Строки<input id="rows" type="number" min="2" max="200" step="1"></label>
+      </div>
+      <label class="cell">Размер клетки
+        <span class="cellfield"><input id="px" type="number" min="20" max="500" step="1" list="preset" aria-label="Размер клетки, px"><span>px</span></span>
+      </label>
+      <datalist id="preset"><option value="50"><option value="70"><option value="100"><option value="140"><option value="150"><option value="200"></datalist>
+      <div class="dims"><i data-icon="frame"></i><span id="dimensions"></span></div>
+    </section>
+    <section id="reference">
+      <button class="outline" id="compare" title="Загрузить готовое изображение под план"><i data-icon="image"></i><span>Сверить с картой</span></button>
+      <div id="adjust" hidden>
+        <div class="row"><h2>Сверка карты</h2><div class="grow"></div><button class="icon" id="detach" title="Убрать подложку" aria-label="Убрать подложку"><i data-icon="x"></i></button></div>
+        <p id="ratio"></p>
+        <label>Видимость плана<input type="range" id="opacity" min="0" max="100" value="65"></label>
+        <div class="row mode">
+          <button id="align" aria-pressed="false"><i data-icon="move"></i>Сдвиг</button>
+          <button id="pull" aria-pressed="false" title="Перетяните небольшой участок фона к нужной точке плана">Подтянуть</button>
+        </div>
+        <label class="cell">Масштаб фона
+          <span class="cellfield"><input id="imgScale" type="number" min="25" max="400" step="0.1" value="100"><span>%</span></span>
+        </label>
+        <div class="row" id="mapActions">
+          <button id="revert" title="Отменить последнюю правку фона" aria-label="Отменить правку фона"><i data-icon="undo"></i>Отменить</button>
+          <button id="resetImg" title="Вернуть исходную картинку" aria-label="Сбросить вид карты" class="icon"><i data-icon="reset"></i></button>
+          <button id="replace" title="Другая картинка" aria-label="Заменить карту" class="icon"><i data-icon="image"></i></button>
+        </div>
+        <button class="outline" id="saveImg"><i data-icon="download"></i>Фон PNG</button>
+      </div>
+    </section>
+    <div class="grow"></div>
+    <button id="help"><i data-icon="help"></i><span>Как пользоваться</span></button>
+  </aside>
+  <div class="desk">
+    <div class="bar">
+      <div class="group">
+        <button class="icon" id="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить"><i data-icon="undo"></i></button>
+        <button class="icon" id="redo" title="Повторить (Ctrl+Y)" aria-label="Повторить"><i data-icon="redo"></i></button>
+        <span class="sep"></span>
+        <button class="icon" id="hand" title="Перемещать лист (пробел)" aria-label="Перемещать лист" aria-pressed="false"><i data-icon="hand"></i></button>
+        <button class="icon" id="clear" title="Очистить план" aria-label="Очистить план"><i data-icon="trash"></i></button>
+      </div>
+      <div class="grow"></div>
+      <div class="group">
+        <button class="icon" id="minus" title="Уменьшить" aria-label="Уменьшить"><i data-icon="minus"></i></button>
+        <button id="zoom" title="Вернуть исходный масштаб">100%</button>
+        <button class="icon" id="plus" title="Увеличить" aria-label="Увеличить"><i data-icon="plus"></i></button>
+        <span class="sep"></span>
+        <button class="icon" id="fit" title="Вписать в окно (F)" aria-label="Вписать в окно"><i data-icon="fit"></i></button>
+      </div>
+    </div>
+    <div id="stage">
+      <canvas id="board" aria-label="План. Перетаскивайте указатель между узлами сетки."></canvas>
+      <div id="measure" hidden></div>
+    </div>
+    <footer>
+      <span id="cursor"><i data-icon="cursor"></i><span id="hint"></span></span>
+      <span class="grow"></span>
+      <span id="coords"></span>
+      <span class="sep"></span>
+      <span id="size"><i data-icon="grid"></i><span id="cells"></span></span>
+    </footer>
+  </div>
+</main>
+<dialog id="exportBox">
+  <div class="dialogHeader"><h1>Экспорт</h1><button class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <div class="tabs"><button id="pngTab" aria-pressed="true">Для нейросети</button><button id="sceneTab" aria-pressed="false">Foundry VTT</button></div>
+  <div id="pngPanel">
+    <div class="preview"><canvas id="preview"></canvas></div>
+    <div class="row checkrow"><label><input id="inkGrid" type="checkbox">Сетка на PNG</label><span class="grow"></span><span id="pngSize"></span></div>
+    <div class="row"><b>Промпт для генерации</b><div class="grow"></div><button id="copy"><i data-icon="copy"></i>Копировать</button></div>
+    <textarea id="prompt" rows="5" aria-label="Промпт для генерации"></textarea>
+    <p>Приложите PNG к промпту и опишите обстановку. После генерации проверьте расположение стен через «Сверить с картой».</p>
+    <button class="primary wide" id="savePng"><i data-icon="download"></i>Скачать PNG</button>
+  </div>
+  <div id="scenePanel" hidden>
+    <div class="summary" id="sceneInfo"></div>
+    <div class="fields">
+      <label>Дистанция на клетку<input type="number" id="distance" min="0.01" step="any" value="5"></label>
+      <label>Единицы<input type="text" id="units" maxlength="16" value="ft"></label>
+    </div>
+    <p>Чёрные стены и закрытые двери преграждают путь и обзор. Окна пропускают свет и взгляд. Круглые стены собраны из коротких отрезков.</p>
+    <h3>Как перенести в Foundry 14</h3>
+    <ol>
+      <li>Создайте <strong>новую пустую сцену</strong>. Импорт заменит её содержимое.</li>
+      <li>Нажмите правой кнопкой по сцене → «Импорт данных» (Import Data). Выберите файл <b>.scene.json</b>.</li>
+      <li>Укажите фон первого уровня в настройках сцены. Сохраните заданные размеры и нулевые смещения.</li>
+    </ol>
+    <p>Фон загружается отдельно. Его можно подготовить через «Сверить с картой» → «Фон PNG».</p>
+    <button class="primary wide" id="saveScene"><i data-icon="download"></i>Скачать сцену JSON</button>
+  </div>
+</dialog>
+<dialog id="helpBox">
+  <div class="dialogHeader"><h1>Как пользоваться</h1><button class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <h3>1. Задайте сетку</h3>
+  <p>«Новый лист» убирает пример, сохраняя размер листа. Числа слева задают ширину и высоту в клетках. Например, 32 × 20 при 100 px дают файл 3200 × 2000 px. Начало сетки в левом верхнем углу.</p>
+  <h3>2. Нарисуйте план</h3>
+  <p>Выберите инструмент мышью или клавишами 1–6. Потяните от узла до узла. Для произвольной диагонали стены зажмите Shift. Круг вписывается в квадрат от угла до угла.</p>
+  <p>Щёлкните по стене, чтобы поставить дверь или окно. Протяните по прямой для широкого проёма. Ластик или правая кнопка стирают участки. Инструмент «Стена» вернёт обычную стену на месте проёма.</p>
+  <p>Колесо меняет масштаб. Чтобы переместить лист, выберите руку или удерживайте пробел. F вписывает план в окно, G скрывает сетку. Ctrl+Z отменяет последнее действие, Ctrl+Y повторяет.</p>
+  <h3>3. Сохраните и сверяйте</h3>
+  <p>Кнопка с дискетой сохраняет редактируемый проект .plan.json. Последний чертёж по возможности сохраняется и в браузере. Загруженный фон остаётся только в открытой вкладке.</p>
+  <p>В «Экспорте» есть шаблон и промпт, а также сцена для Foundry 14. Генератор может менять пропорции. Загрузите результат через «Сверить с картой», подгоните масштаб и сдвиг.</p>
+  <p>Если съехал отдельный угол, включите «Подтянуть». Перетащите его на нужное место. Ближайший участок картинки плавно растянется. Удерживайте Alt для движения без привязки. «Фон PNG» сохраняет только изображение в размере листа, без линий плана. Сами стены остаются на месте.</p>
+  <button class="outline wide" id="example">Открыть пример с башнями</button>
+  <p><a style="color:var(--accent)" href="Kontur-Portable.zip" download>Скачать редактор и инструкции для работы офлайн (ZIP)</a></p>
+</dialog>
+<dialog id="askBox">
+  <div class="dialogHeader"><h1 id="askTitle"></h1><button class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <p id="askText"></p>
+  <div class="row end"><button class="outline close">Отмена</button><button class="primary" id="accept"></button></div>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<input type="file" id="projectFile" accept=".json,application/json" hidden>
+<input type="file" id="mapFile" accept="image/png,image/jpeg,image/webp" hidden>
+<script>"use strict";
+const $=id=>document.getElementById(id);
+const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
+const TAU=Math.PI*2;
+const colors={wall:"#000000",door:"#00b95a",window:"#9041ed"};
+const toolData=[
+  ["wall","Стена","Потяните между узлами сетки · Shift для диагонали"],
+  ["door","Дверь","Щёлкните по стене или протяните вдоль неё"],
+  ["window","Окно","Щёлкните по стене или протяните вдоль неё"],
+  ["rect","Комната","Потяните от одного угла комнаты к другому"],
+  ["round","Круглая","Потяните от угла до угла квадрата вокруг комнаты"],
+  ["erase","Ластик","Щёлкните по участку или проведите вдоль стены"]
+];
+const symbols={
+  hand:"M8 12V4.7a1.5 1.5 0 1 1 3 0V11m0-6V3a1.5 1.5 0 1 1 3 0v8m0-6a1.5 1.5 0 1 1 3 0v7m0-4a1.5 1.5 0 1 1 3 0v6.5c0 4.5-2.8 7.5-7 7.5-3.4 0-5-1.6-6.5-4L3 12.5q-.5-1.3.8-2 1-.6 2 .4L8 14v-3",
+  plus:"M12 5v14M5 12h14",minus:"M5 12h14",x:"M6 6l12 12M18 6 6 18",
+  folder:"M3 17V5a1 1 0 0 1 1-1h5l2 3h8a1 1 0 0 1 1 1v2M3 19l2.8-8h16L19 20H4q-1 0-1-1Z",
+  save:"M4 3h12l5 5v11q0 2-2 2H5q-2 0-2-2V5q0-2 1-2ZM7 3v6h9V3M7 21v-8h10v8",
+  download:"M12 3v12m-5-5 5 5 5-5M4 15v4q0 2 2 2h12q2 0 2-2v-4",
+  wall:"M2 5h20v14H2zM2 10h20M2 15h20M8 5v5m8-5v5m-4 0v5M7 15v4m10-4v4",
+  door:"M3 21h18M5 21V4q0-1 1-1h12q1 0 1 1v17M6 3l9 3v15M12 13h.1",
+  window:"M4 4h16v16H4zM12 4v16M4 12h16M2 20h20",
+  rect:"M3 3h4v4H3zM17 3h4v4h-4zM3 17h4v4H3zM17 17h4v4h-4zM7 5h10M7 19h10M5 7v10M19 7v10",
+  round:"M21 12a9 9 0 1 1-18 0 9 9 0 1 1 18 0ZM10 12h4m-2-2v4",
+  erase:"m3 12 9-9q1-1 2 0l7 7q1 1 0 2l-9 9H9l-6-6q-1.5-1.5 0-3Zm4-4 10 10M11 21h10",
+  eye:"M1.5 12s4-7 10.5-7 10.5 7 10.5 7-4 7-10.5 7S1.5 12 1.5 12ZM15 12a3 3 0 1 1-6 0 3 3 0 1 1 6 0Z",
+  off:"M3 3l18 18M9 5.5a9 9 0 0 1 3-.5c6.5 0 10 7 10 7a14 14 0 0 1-3 4M5 7.5Q3 9 1.5 12S6 19 12 19q2 0 4-1M10 10a3 3 0 0 0 4 4",
+  grid:"M3 3h18v18H3zM3 9h18M3 15h18M9 3v18M15 3v18",
+  frame:"M7 4H4v3M17 4h3v3M7 20H4v-3M17 20h3v-3M8 9h8v6H8z",
+  image:"M5 3h14q2 0 2 2v14q0 2-2 2H5q-2 0-2-2V5q0-2 2-2ZM3 17l5-5 4 4 5-6 4 5M10 8a1.5 1.5 0 1 1-3 0 1.5 1.5 0 1 1 3 0Z",
+  help:"M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0ZM9 9a3 3 0 1 1 4.2 2.8Q12 12.4 12 14m0 3v.1",
+  cursor:"M4 3l16 7-7 2.5L10 20Z",pencil:"M3 21l1-5L17 3q1-1 2 0l2 2q1 1 0 2L8 20ZM14 6l4 4",
+  undo:"M9 5 3 11l6 6M3 11h10q7 0 7 8",
+  redo:"M15 5l6 6-6 6M21 11H11q-7 0-7 8",
+  trash:"M3 6h18M9 6V3h6v3M5 6l1 14q0 1 1 1h10q1 0 1-1l1-14M10 10v7m4-7v7",
+  fit:"M3 9V3h6M3 15v6h6M21 9V3h-6M21 15v6h-6",
+  copy:"M10 8h9q2 0 2 2v9q0 2-2 2h-9q-2 0-2-2v-9q0-2 2-2ZM15 5q0-2-2-2H5q-2 0-2 2v8q0 2 2 2",
+  move:"M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3M9 19l3 3 3-3M19 9l3 3-3 3",
+  reset:"M3 11a9 9 0 1 1 2 7M3 4v7h7"
+};
+const icon=name=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+symbols[name]+'"/></svg>';
+document.querySelectorAll("[data-icon]").forEach(el=>el.outerHTML=icon(el.dataset.icon));
+for(const [i,[type,title]] of toolData.entries()){
+  if(i===3||i===5)$("toolList").insertAdjacentHTML("beforeend",'<div class="rule"></div>');
+  const button=document.createElement("button");
+  button.className="tool";button.dataset.tool=type;
+  const txt=type==="round"?"Круглая комната":title;
+  button.title=txt+" ("+(i+1)+")";button.setAttribute("aria-label",txt);
+  const dot=colors[type]?'<span class="swatch '+type+'" style="background:'+colors[type]+'"></span>':"";
+  const desc=type==="round"?'<span class="moreTitle"> комната</span>':"";
+  button.innerHTML=icon(type)+'<span>'+title+desc+'</span><span class="grow"></span>'+dot+'<kbd>'+(i+1)+'</kbd>';
+  button.onclick=()=>selectTool(type);
+  $("toolList").append(button);
+}
+
+// One straight edge per lattice interval. Arc = [cx, cy, radius, index, count].
+function gcd(a,b){return b?gcd(b,a%b):a}
+function line(x,y,u,v){
+  if(x>u||(x===u&&y>v))return line(u,v,x,y);
+  const n=gcd(Math.abs(u-x),Math.abs(v-y)),dx=(u-x)/n,dy=(v-y)/n;
+  return Array.from({length:n},(_,i)=>[x+i*dx,y+i*dy,x+(i+1)*dx,y+(i+1)*dy]);
+}
+function box(x,y,u,v){
+  return [...line(x,y,u,y),...line(u,y,u,v),...line(u,v,x,v),...line(x,v,x,y)];
+}
+function circle(x,y,r){
+  const n=4*Math.max(2,Math.round(TAU*r/4));
+  return Array.from({length:n},(_,i)=>[x,y,r,i,n]);
+}
+function pointAt([x,y,r,i,n],fraction){
+  const a=TAU*(i+fraction)/n;
+  return [x+r*Math.cos(a),y+r*Math.sin(a)];
+}
+function endpoints(s){return s.length===4?s:[...pointAt(s,0),...pointAt(s,1)]}
+function fits(s,w,h){
+  const [a,b,c,d,n]=s;
+  return n ? a>=c&&b>=c&&a+c<=w&&b+c<=h :
+    Math.min(a,b,c,d)>=0&&Math.max(a,c)<=w&&Math.max(b,d)<=h;
+}
+function paint(map,segments,type,keep=false){
+  for(const s of segments){
+    const key=s.join(",");
+    if(type==="erase")map.delete(key);
+    else if(!keep||!map.has(key))map.set(key,{s,t:type});
+  }
+}
+const blank=(cols=32,rows=20,px=100)=>({name:"Новый план",cols,rows,px,distance:5,units:"ft",edges:new Map()});
+function demo(){
+  const d=blank(),m=d.edges;
+  d.name="Северный форт";
+  const l=(...v)=>paint(m,line(...v),"wall");
+  const chain=(...p)=>{for(let i=2;i<p.length;i+=2)l(p[i-2],p[i-1],p[i],p[i+1])};
+  const door=(...v)=>paint(m,line(...v),"door");
+  const win=(...v)=>paint(m,line(...v),"window");
+  const a=circle(5,5,3),b=circle(27,5,3);
+  paint(m,[...a,...b],"wall");
+  paint(m,[a[2],b[7]],"door");
+  paint(m,[a[10],a[14],b[15],b[19]],"window");
+  chain(8,5,12,5,12,2,20,2,20,5,24,5);
+  chain(5,8,5,12,2,12,2,17,11,17,11,15,14,15,14,18,18,18,18,15,21,15,21,17,30,17,30,12,27,12,27,8);
+  chain(12,5,12,7,20,7,20,5);
+  chain(5,9,11,9,11,15);
+  chain(27,9,21,9,21,15);
+  l(14,15,18,15);
+  l(7,12,7,17);l(25,12,25,17);
+  l(5,12,7,12);l(25,12,27,12);
+  door(15,7,17,7);door(15,15,17,15);door(15,18,17,18);
+  door(11,11,11,12);door(21,11,21,12);
+  door(8,9,9,9);door(23,9,24,9);
+  door(7,14,7,15);door(25,14,25,15);
+  win(14,2,15,2);win(17,2,18,2);win(9,5,10,5);win(22,5,23,5);
+  win(2,14,2,15);win(30,14,30,15);win(4,17,5,17);win(27,17,28,17);
+  win(9,17,10,17);win(22,17,23,17);
+  return d;
+}
+function encode(d){
+  return JSON.stringify({...d,format:"kontur-1",edges:Array.from(d.edges.values(),({s,t})=>[t,...s])});
+}
+function decode(str){
+  const data=JSON.parse(str),{cols,rows,px,distance,units,name}=data;
+  const valid=(n,a,b)=>Number.isInteger(n)&&n>=a&&n<=b;
+  if(data.format!=="kontur-1"||!valid(cols,2,200)||!valid(rows,2,200)||!valid(px,20,500)||
+    !Array.isArray(data.edges)||data.edges.length>100000||typeof name!=="string"||
+    !Number.isFinite(distance)||distance<=0||typeof units!=="string")throw Error("format");
+  const out={...blank(cols,rows,px),name:name.slice(0,48),distance,units:units.slice(0,16)};
+  for(const [t,...s] of data.edges){
+    if(!Object.hasOwn(colors,t)||!s.every(Number.isFinite)||!fits(s,cols,rows))throw Error("bounds");
+    const [x,y,u,v,n]=s;
+    if(s.length===4){
+      if(!s.every(Number.isInteger)||gcd(Math.abs(x-u),Math.abs(y-v))!==1)throw Error("line");
+    }else if(s.length!==5||!valid(n,8,640)||!valid(v,0,n-1)||u<.5||
+      !Number.isInteger(u*2)||!Number.isInteger(x-u)||!Number.isInteger(y-u)||
+      n!==4*Math.max(2,Math.round(TAU*u/4)))throw Error("circle");
+    paint(out.edges,[s],t);
+  }
+  return out;
+}
+const storageKey="kontur-plan-v1";
+let doc;
+try{doc=decode(localStorage.getItem(storageKey))}catch{doc=demo()}
+let historyBack=[],historyNext=[],toastTimer;
+let tool="wall",gridVisible=true,underlay=null,aligning=false,opacity=.65;
+let view={zoom:1,dx:0,dy:0},drag=null,hover=null,space=false,hand=false;
+const dimensions=()=>doc.cols*doc.px+" × "+doc.rows*doc.px+" px";
+function notify(text){
+  const el=$("toast");clearTimeout(toastTimer);el.textContent=text;el.hidden=false;
+  toastTimer=setTimeout(()=>el.hidden=true,3200);
+}
+function ask(title,body,verb,action){
+  $("askTitle").textContent=title;$("askText").textContent=body;
+  $("accept").textContent=verb;
+  $("accept").onclick=()=>{$("askBox").close();action()};
+  $("askBox").showModal();
+}
+function remember(){
+  try{localStorage.setItem(storageKey,encode(doc))}
+  catch{notify("Автосохранение недоступно. Сохраните проект через Ctrl+S.")}
+}
+function sync(){
+  for(const k of ["cols","rows","px","name","units","distance"])$(k).value=doc[k];
+  $("dimensions").textContent=dimensions();
+  $("cells").textContent=doc.cols+" × "+doc.rows+" клеток";
+  $("clear").disabled=!doc.edges.size;
+  $("undo").disabled=!historyBack.length;
+  $("redo").disabled=!historyNext.length;
+  $("name").style.width=CSS.supports("field-sizing","content")?"":Math.min(340,doc.name.length*9+20)+"px";
+  updateImageUI();
+  render();
+}
+function commit(next,reset=false){
+  historyBack.push(doc);if(historyBack.length>80)historyBack.shift();
+  historyNext=[];doc=next;hover=null;
+  if(reset)view={zoom:1,dx:0,dy:0};
+  remember();sync();
+}
+function stepHistory(from,to){
+  if(!from.length||drag)return;
+  to.push(doc);const next=from.pop();
+  if(next.cols!==doc.cols||next.rows!==doc.rows)view={zoom:1,dx:0,dy:0};
+  doc=next;hover=null;remember();sync();
+}
+function newPlan(next){
+  underlay=null;aligning=false;selectTool("wall");
+  gridVisible=true;syncGrid();commit(next,true);
+}
+function selectTool(t){
+  if(drag)return;
+  tool=t;aligning=false;hover=null;hand=false;
+  updateImageUI();render();
+}
+function syncGrid(){
+  $("toggleGrid").setAttribute("aria-pressed",gridVisible);
+  $("toggleGrid").innerHTML=icon(gridVisible?"eye":"off");
+}
+function changeGrid(k){
+  const field=$(k),v=field.valueAsNumber;
+  field.value=doc[k];
+  if(!Number.isInteger(v)||v<+field.min||v>+field.max){
+    notify("Введите целое число от "+field.min+" до "+field.max);return;
+  }
+  if(v===doc[k])return;
+  const next={...doc,[k]:v};
+  if(k==="px"){commit(next);return}
+  next.edges=new Map([...doc.edges].filter(([,e])=>fits(e.s,next.cols,next.rows)));
+  if(next.edges.size!==doc.edges.size){
+    ask("Уменьшить лист?","За новыми границами останется часть плана. Эти участки и обрезанные круги будут удалены. Действие можно отменить.","Уменьшить",()=>commit(next,true));
+  }else commit(next,true);
+}
+
+const board=$("board"),ctx=board.getContext("2d");
+let layout={w:1,h:1,cell:1,left:0,top:0},frame;
+function geometry(){
+  const w=board.clientWidth,h=board.clientHeight,small=w<640;
+  const insetX=small?23:Math.min(68,w*.058),insetY=small?22:Math.min(44,h*.06);
+  const unit=Math.max(.5,Math.min((w-insetX*2)/doc.cols,(h-insetY*2)/doc.rows));
+  const cell=unit*view.zoom,width=doc.cols*cell,height=doc.rows*cell;
+  view.dx=clamp(view.dx,-(w+width)/2+36,(w+width)/2-36);
+  view.dy=clamp(view.dy,-(h+height)/2+36,(h+height)/2-36);
+  const left=Math.round((w-width)/2+view.dx),top=Math.round((h-height)/2+view.dy);
+  layout={w,h,cell,width,height,left,top};
+}
+function gridLayer(c,p,alpha=1,output=false){
+  const w=doc.cols*p,h=doc.rows*p;
+  c.save();c.globalAlpha=alpha;
+  c.lineWidth=output?Math.max(1,Math.round(p*.012)):1;
+  c.strokeStyle=output?"rgba(0,0,0,.24)":"rgba(0,0,0,.235)";
+  c.beginPath();
+  const pos=v=>output?v:Math.floor(v)+.5;
+  for(let i=1;i<doc.cols;i++){const x=pos(i*p);c.moveTo(x,0);c.lineTo(x,h)}
+  for(let j=1;j<doc.rows;j++){const y=pos(j*p);c.moveTo(0,y);c.lineTo(w,y)}
+  c.stroke();c.restore();
+}
+function drawWalls(c,edges,p,alpha=1,preview=false){
+  c.save();c.scale(p,p);c.globalAlpha=alpha;
+  for(const t of ["wall","door","window","erase"]){
+    c.beginPath();c.lineWidth=Math.max(1/p,t==="wall"?.176:.255);
+    c.lineCap=t==="wall"?"square":"butt";
+    c.strokeStyle=preview&&t==="wall"?"#6150d3":t==="erase"?"#fd4b52":colors[t];
+    for(const edge of edges.values()){
+      if(edge.t!==t)continue;
+      const s=edge.s;
+      if(s.length===5&&t!=="door"){
+        const [x,y,r,i,n]=s;
+        c.moveTo(...pointAt(s,0));c.arc(x,y,r,TAU*i/n,TAU*(i+1)/n);
+      }else{
+        const [x,y,u,v]=endpoints(s);c.moveTo(x,y);c.lineTo(u,v);
+      }
+    }
+    c.stroke();
+  }
+  c.restore();
+}
+function drawImage(c,p,ref){
+  const w=p*doc.cols,h=p*doc.rows;
+  const ww=w*ref.scale,hh=h*ref.scale;
+  c.imageSmoothingEnabled=true;c.imageSmoothingQuality="high";
+  c.drawImage(ref.edited||ref.image,(w-ww)/2+ref.x*p,(h-hh)/2+ref.y*p,ww,hh);
+}
+function ruler(c){
+  const {left,top,cell:p,width,height,w,h}=layout;
+  const small=w<640;
+  c.fillStyle="#9698ab";c.font=(small?10:11)+'px "Segoe UI", sans-serif';
+  c.textAlign="center";c.textBaseline="middle";
+  const hop=p>=27?1:p>=16?2:p>=7?5:p>=3?10:20;
+  const off=small?12:17;
+  for(let x=1;x<=doc.cols;x++){
+    const px=left+(x-.5)*p;
+    if(px<0||px>w||x%hop)continue;
+    c.fillText(x,px,top-off);
+  }
+  for(let y=1;y<=doc.rows;y++){
+    const py=top+(y-.5)*p;
+    if(py<0||py>h||y%hop)continue;
+    c.fillText(y,left-off,py);
+  }
+}
+function render(){
+  if(frame)return;
+  frame=requestAnimationFrame(()=>{frame=null;drawBoard()});
+}
+function drawBoard(){
+  geometry();
+  const {left,top,width,height,w,h,cell:p}=layout;
+  const ratio=Math.min(3,devicePixelRatio||1);
+  if(board.width!==Math.round(w*ratio)||board.height!==Math.round(h*ratio)){
+    board.width=Math.round(w*ratio);board.height=Math.round(h*ratio);
+  }
+  const c=ctx;
+  c.setTransform(ratio,0,0,ratio,0,0);c.clearRect(0,0,w,h);
+  c.save();c.shadowColor="rgba(0,0,0,.38)";c.shadowBlur=23;c.shadowOffsetY=6;
+  c.fillStyle="#fff";c.fillRect(left,top,width,height);c.restore();
+  ruler(c);
+  c.save();c.translate(left,top);
+  c.beginPath();c.rect(0,0,width,height);c.clip();
+  if(underlay)drawImage(c,p,underlay);
+  const alpha=underlay?opacity:1;
+  if(gridVisible)gridLayer(c,p,alpha);
+  if(underlay&&alpha>0){
+    c.save();c.shadowColor="white";c.shadowBlur=3;
+    drawWalls(c,doc.edges,p,alpha);c.restore();
+  }else drawWalls(c,doc.edges,p,alpha);
+  if(drag?.mode==="draw"){
+    if(drag.type==="round"&&drag.preview.length){
+      const [x,y,r]=drag.preview[0];
+      c.strokeStyle="#7862db";c.setLineDash([5,5]);c.strokeRect((x-r)*p,(y-r)*p,r*2*p,r*2*p);c.setLineDash([]);
+    }
+    drawWalls(c,drag.preview.map(s=>({s,t:drag.type==="rect"||drag.type==="round"?"wall":drag.type})),p,.84,true);
+  }else if(drag?.mode==="pull"&&drag.target){
+    drawPull(c,drag,p);
+  }else if(hover&&!aligning&&!space&&!hand&&["door","window","erase"].includes(tool)){
+    const hit=nearest(hover)|| (tool!=="erase"?closestSide(hover):null);
+    if(hit)drawWalls(c,[{s:hit,t:tool}],p,.68,true);
+  }
+  c.restore();
+  if(hover&&(!drag||drag.mode==="draw")&&!aligning&&!space&&!hand&&["wall","rect","round"].includes(drag?.type||tool)){
+    const [x,y]=drag?.end||nodeOf(hover);
+    c.beginPath();c.arc(left+x*p,top+y*p,4.5,0,TAU);c.fillStyle="#7660eb";c.fill();c.lineWidth=1.5;c.strokeStyle="white";c.stroke();
+  }
+  $("coords").textContent=hover?"X "+Math.min(doc.cols,Math.floor(hover.x)+1)+"   Y "+Math.min(doc.rows,Math.floor(hover.y)+1):"X —   Y —";
+  $("zoom").textContent=Math.round(view.zoom*100)+"%";
+  $("minus").disabled=view.zoom<=.4;$("plus").disabled=view.zoom>=32;
+  const pan=space||hand||drag?.mode==="pan";
+  board.style.cursor=pan?(drag?"grabbing":"grab"):aligning==="align"?"move":"crosshair";
+  $("hint").textContent=pan?"Перетащите лист":aligning==="pull"?"Потяните угол фона к узлу · Alt без привязки":aligning?"Перетащите фон · Стрелки для сдвига на 1 px":toolData.find(t=>t[0]===tool)[2];
+}
+function outputCanvas(kind,target){
+  const preview=!!target;
+  const c=target||document.createElement("canvas");
+  const p=preview?Math.min(820/doc.cols,428/doc.rows):doc.px;
+  const w=Math.round(doc.cols*p),h=Math.round(doc.rows*p);
+  if(w>16384||h>16384||w*h>67108864)throw Error("Для PNG уменьшите размер клетки. Ограничения — 16 384 px по стороне и 64 Мп.");
+  c.width=w;c.height=h;
+  const g=c.getContext("2d");
+  g.fillStyle="#fff";g.fillRect(0,0,w,h);
+  if(kind==="map")drawImage(g,p,underlay);
+  else{
+    if($("inkGrid").checked)gridLayer(g,p,1,true);
+    drawWalls(g,doc.edges,p);
+  }
+  return c;
+}
+function fit(){
+  view={zoom:1,dx:0,dy:0};hover=null;geometry();render();
+}
+function zoomAt(factor,x=layout.w/2,y=layout.h/2){
+  if(drag)return;
+  const z=clamp(view.zoom*factor,.4,32),k=z/view.zoom;
+  view.dx=(view.dx+layout.w/2-x)*k+x-layout.w/2;
+  view.dy=(view.dy+layout.h/2-y)*k+y-layout.h/2;
+  view.zoom=z;hover=null;geometry();render();
+}
+const observer=new ResizeObserver(render);
+observer.observe(board);
+
+function locate(e,bound=false){
+  const r=board.getBoundingClientRect();
+  const mx=e.clientX-r.left,my=e.clientY-r.top;
+  const x=(mx-layout.left)/layout.cell,y=(my-layout.top)/layout.cell;
+  const margin=Math.min(.45,8/layout.cell);
+  if(!bound&&(x< -margin||x>doc.cols+margin||y< -margin||y>doc.rows+margin))return null;
+  return {mx,my,x:clamp(x,0,doc.cols),y:clamp(y,0,doc.rows)};
+}
+const nodeOf=p=>[Math.round(p.x),Math.round(p.y)];
+function closestSide({x,y}){
+  if(Math.abs(x-Math.round(x))<Math.abs(y-Math.round(y))){
+    const j=clamp(Math.floor(y),0,doc.rows-1);
+    return [Math.round(x),j,Math.round(x),j+1];
+  }
+  const i=clamp(Math.floor(x),0,doc.cols-1);
+  return [i,Math.round(y),i+1,Math.round(y)];
+}
+function nearest(p){
+  let best=null,dist=clamp(10/layout.cell,.21,.44);
+  for(const {s,t} of doc.edges.values()){
+    const [a,b,u,v,n]=s;
+    let d;
+    if(n&&t!=="door"){
+      const ang=((Math.atan2(p.y-b,p.x-a)/TAU+1)%1)*n;
+      if(ang<v||ang>=v+1)continue;
+      d=Math.abs(Math.hypot(p.x-a,p.y-b)-u);
+    }else{
+      const [x,y,x2,y2]=endpoints(s),dx=x2-x,dy=y2-y;
+      const k=clamp(((p.x-x)*dx+(p.y-y)*dy)/(dx**2+dy**2),0,1);
+      d=Math.hypot(p.x-x-k*dx,p.y-y-k*dy);
+    }
+    if(d<dist){dist=d;best=s}
+  }
+  return best;
+}
+function addStroke(d,p){
+  const steps=Math.ceil(Math.hypot(p.x-d.last.x,p.y-d.last.y)*5)||1;
+  for(let i=1;i<=steps;i++){
+    const q={x:d.last.x+(p.x-d.last.x)*i/steps,y:d.last.y+(p.y-d.last.y)*i/steps};
+    const hit=nearest(q);if(hit)d.stroke.set(hit.join(","),hit);
+  }
+  d.last=p;
+  // For drags along a grid line, exclude edges just touching the endpoints.
+  // A stroke starting at a junction must not recolor a perpendicular wall.
+  const x0=d.origin.x,y0=d.origin.y,dx=Math.abs(x0-p.x),dy=Math.abs(y0-p.y);
+  const horizontal=dx>dy;
+  const cross=horizontal?y0:x0,other=horizontal?p.y:p.x;
+  const k=Math.round(cross);
+  if(Math.max(dx,dy)>.42&&Math.max(Math.abs(k-cross),Math.abs(k-other))<.23){
+    const a=horizontal?x0:y0,b=horizontal?p.x:p.y;
+    const from=Math.floor(Math.min(a,b)+.19),to=Math.ceil(Math.max(a,b)-.19);
+    const spans=horizontal?line(from,k,to,k):line(k,from,k,to);
+    const hits=spans.filter(s=>doc.edges.has(s.join(",")));
+    if(hits.length)return hits;
+  }
+  return [...d.stroke.values()];
+}
+function moveStroke(p,shift){
+  const d=drag;
+  const [x,y]=d.start;
+  let [u,v]=nodeOf(p);
+  let label="";
+  const dx=Math.abs(u-x),dy=Math.abs(v-y);
+  if(d.stroke){
+    d.preview=addStroke(d,p);
+  }else if(d.type==="rect"){
+    d.preview=dx&&dy?box(x,y,u,v):[];
+    label=dx+" × "+dy;
+  }else if(d.type==="round"){
+    const sx=u===x?(x+dy<=doc.cols?1:-1):Math.sign(u-x);
+    const sy=v===y?(y+dx<=doc.rows?1:-1):Math.sign(v-y);
+    const side=Math.min(Math.max(dx,dy),sx>0?doc.cols-x:x,sy>0?doc.rows-y:y);
+    u=x+side*sx;v=y+side*sy;
+    d.preview=side?circle((x+u)/2,(y+v)/2,side/2):[];
+    label="Ø "+side;
+  }else{
+    if(!shift){if(dx>=dy)v=y;else u=x}
+    d.preview=line(x,y,u,v);
+    if(!d.preview.length){
+      const s=nearest(d.origin);
+      d.preview=[s||closestSide(d.origin)];
+    }else label=String(+Math.hypot(x-u,y-v).toFixed(1));
+  }
+  d.end=[u,v];
+  const badge=$("measure");badge.hidden=!label;
+  if(label){
+    badge.textContent=label;
+    badge.style.left=clamp(p.mx+16,2,layout.w-badge.offsetWidth-2)+"px";
+    badge.style.top=clamp(p.my+16,2,layout.h-badge.offsetHeight-2)+"px";
+  }
+}
+board.addEventListener("pointerdown",e=>{
+  if(drag||e.button>2)return;
+  e.preventDefault();document.activeElement?.blur();
+  geometry();
+  const pan=e.button===1||space||hand;
+  const p=locate(e,pan||aligning);
+  if(!p)return;
+  const mode=pan?"pan":aligning||"draw";
+  const type=e.button===2?"erase":tool;
+  board.setPointerCapture(e.pointerId);hover=p;
+  drag={id:e.pointerId,mode,origin:p,last:p,start:nodeOf(p),type,preview:[],dx:view.dx,dy:view.dy,ix:underlay?.x,iy:underlay?.y};
+  if(mode==="draw"){
+    if(type==="erase"||(["door","window"].includes(type)&&nearest(p)))drag.stroke=new Map();
+    moveStroke(p,e.shiftKey);
+  }
+  render();
+});
+function pointerMove(e){
+  if(drag&&drag.id!==e.pointerId)return;
+  const p=locate(e,!!drag);
+  hover=p;
+  if(drag){
+    const dx=p.mx-drag.origin.mx,dy=p.my-drag.origin.my;
+    if(drag.mode==="pan"){
+      view.dx=drag.dx+dx;view.dy=drag.dy+dy;hover=null;
+    }else if(drag.mode==="align"){
+      underlay.x=drag.ix+dx/layout.cell;underlay.y=drag.iy+dy/layout.cell;
+    }else if(drag.mode==="pull"){
+      drag.lastPointerX=p.mx;drag.lastPointerY=p.my;
+      drag.target=targetPoint(p,e.altKey);
+    }else moveStroke(p,e.shiftKey);
+  }
+  render();
+}
+board.addEventListener("pointermove",pointerMove);
+function release(){
+  if(!drag)return;
+  const id=drag.id;drag=null;
+  if(board.hasPointerCapture(id))board.releasePointerCapture(id);
+  $("measure").hidden=true;hover=null;render();
+}
+board.addEventListener("pointerup",e=>{
+  if(!drag||e.pointerId!==drag.id)return;
+  pointerMove(e);
+  const d=drag;release();
+  if(d.mode==="pull"){applyPull(d);return}
+  if(d.mode==="align"){
+    if(underlay.x!==d.ix||underlay.y!==d.iy)recordAdjustment({x:d.ix,y:d.iy,scale:underlay.scale});
+    updateImageUI();
+    return;
+  }
+  if(d.mode!=="draw"||!d.preview.length)return;
+  const edges=new Map(doc.edges);
+  const room=d.type==="rect"||d.type==="round";
+  paint(edges,d.preview,room?"wall":d.type,room);
+  if(d.preview.some(s=>edges.get(s.join(","))?.t!==doc.edges.get(s.join(","))?.t))commit({...doc,edges});
+});
+board.addEventListener("lostpointercapture",e=>{if(e.pointerId===drag?.id)release()});
+board.addEventListener("pointercancel",release);
+board.addEventListener("pointerleave",()=>{if(!drag){hover=null;render()}});
+board.addEventListener("wheel",e=>{
+  e.preventDefault();
+  const p=locate(e,true);
+  zoomAt(Math.exp(-clamp(e.deltaY*(e.deltaMode?16:1),-200,200)*.0019),p.mx,p.my);
+},{passive:false});
+board.oncontextmenu=e=>e.preventDefault();
+$("zoom").onclick=$("fit").onclick=fit;
+$("hand").onclick=()=>{hand=!hand;hover=null;updateImageUI();render()};
+$("plus").onclick=()=>zoomAt(1.25);
+$("minus").onclick=()=>zoomAt(.8);
+$("undo").onclick=()=>stepHistory(historyBack,historyNext);
+$("redo").onclick=()=>stepHistory(historyNext,historyBack);
+$("toggleGrid").onclick=()=>{gridVisible=!gridVisible;syncGrid();render()};
+$("clear").onclick=()=>ask("Очистить план?","Все стены и проёмы будут удалены. Размер сетки сохранится.","Очистить",()=>commit({...doc,edges:new Map()}));
+function replacePlan(next){
+  if(!doc.edges.size&&!underlay){newPlan(next);return}
+  ask("Открыть другой план?",underlay?"Подложка будет снята. Сохраните её отдельно, если она нужна.":"Текущий чертёж можно вернуть через Ctrl+Z, пока вкладка открыта.","Продолжить",()=>newPlan(next));
+}
+$("new").onclick=()=>replacePlan({...blank(doc.cols,doc.rows,doc.px),units:doc.units,distance:doc.distance});
+$("example").onclick=()=>{$("helpBox").close();replacePlan(demo())};
+$("help").onclick=()=>$("helpBox").showModal();
+for(const k of ["cols","rows","px"])$(k).onchange=()=>changeGrid(k);
+$("name").onchange=e=>{
+  const name=e.target.value.trim()||"Новый план";
+  e.target.value=name;
+  if(name!==doc.name)commit({...doc,name});
+};
+document.querySelectorAll("dialog .close").forEach(b=>b.onclick=()=>b.closest("dialog").close());
+document.querySelectorAll("dialog").forEach(d=>d.addEventListener("click",e=>{
+  if(e.target!==d)return;
+  const r=d.getBoundingClientRect();
+  if(e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom)d.close();
+}));
+window.addEventListener("keydown",e=>{
+  if(document.querySelector("dialog[open]"))return;
+  const mod=e.ctrlKey||e.metaKey;
+  if(["INPUT","TEXTAREA"].includes(e.target.tagName)){
+    if(e.code==="Enter"){e.preventDefault();e.target.blur()}
+    if(e.code==="Escape"){e.target.value=doc[e.target.id]??e.target.value;e.target.blur()}
+    if(!mod||!["KeyS","KeyO"].includes(e.code))return;
+    e.target.blur();
+  }
+  if(e.code==="Escape"){release();aligning=false;hand=false;updateImageUI();render();return}
+  if(drag)return;
+  if(mod){
+    if(aligning&&e.code==="KeyZ"&&!e.shiftKey){
+      e.preventDefault();$("revert").click();return;
+    }
+    const b=({KeyZ:e.shiftKey?"redo":"undo",KeyY:"redo",KeyS:"save",KeyO:"open"})[e.code];
+    if(b){e.preventDefault();$(b).click()}return;
+  }
+  if(e.altKey)return;
+  if(e.code==="Space"){space=true;e.preventDefault();render()}
+  if(e.code==="KeyG")$("toggleGrid").click();
+  if(e.code==="KeyF")fit();
+  if(/^Digit[1-6]$/.test(e.code))selectTool(toolData[Number(e.code.at(-1))-1][0]);
+  if(aligning==="align"&&e.code.startsWith("Arrow")){
+    e.preventDefault();const n=(e.shiftKey?10:1)/doc.px;
+    if(!e.repeat)recordAdjustment(currentTransform());
+    underlay.x+=e.code==="ArrowLeft"?-n:e.code==="ArrowRight"?n:0;
+    underlay.y+=e.code==="ArrowUp"?-n:e.code==="ArrowDown"?n:0;
+    updateImageUI();render();
+  }
+});
+window.addEventListener("keyup",e=>{if(e.code==="Space"){space=false;render()}});
+window.addEventListener("blur",()=>{space=false;release();render()});
+
+function currentTransform(){
+  const {x,y,scale}=underlay;
+  return {x,y,scale};
+}
+function recordAdjustment(change){
+  const stack=underlay.changes;
+  stack.push(change);
+  let bytes=0;
+  for(let i=stack.length-1;i>=0;i--){
+    bytes+=stack[i].before?.data.byteLength||0;
+    if((bytes>48000000||stack.length-i>40)&&i<stack.length-1){stack.splice(0,i+1);break}
+  }
+  $("revert").disabled=false;
+}
+$("revert").onclick=()=>{
+  const prev=underlay.changes.pop();
+  if(!prev)return;
+  if(prev.before)underlay.edited.getContext("2d").putImageData(prev.before,prev.left,prev.top);
+  else Object.assign(underlay,prev);
+  updateImageUI();render();
+};
+function targetPoint(p,alt){
+  const [x,y]=nodeOf(p);
+  return !alt&&Math.hypot(x-p.x,y-p.y)<.32?{x,y}:p;
+}
+function rangeOf(d){
+  const delta=Math.hypot(d.origin.x-d.target.x,d.origin.y-d.target.y);
+  return {delta,radius:Math.max(2.5,delta*2.25)};
+}
+function drawPull(c,d,p){
+  const {radius}=rangeOf(d);
+  const x=d.target.x*p,y=d.target.y*p;
+  c.save();
+  c.fillStyle="#a080ff21";c.strokeStyle="#8061ef";c.lineWidth=1.5;c.setLineDash([6,4]);
+  c.beginPath();c.arc(x,y,radius*p,0,TAU);c.fill();c.stroke();
+  c.setLineDash([]);c.lineWidth=2;
+  c.beginPath();c.moveTo(d.origin.x*p,d.origin.y*p);c.lineTo(x,y);c.stroke();
+  c.beginPath();c.arc(x,y,5,0,TAU);c.strokeStyle="white";c.fillStyle="#7153e6";c.fill();c.stroke();c.restore();
+}
+function applyPull(d){
+  const r=underlay,{delta,radius}=rangeOf(d);
+  if(Math.hypot(d.origin.mx-d.lastPointerX,d.origin.my-d.lastPointerY)<3||delta<.002)return;
+  if(delta>3){notify("Для большой коррекции сначала сдвиньте фон. Локальная правка — до 3 клеток.");return}
+  const w=r.image.naturalWidth,h=r.image.naturalHeight;
+  const sx=w/(doc.cols*r.scale),sy=h/(doc.rows*r.scale);
+  const cx=(d.target.x-doc.cols/2-r.x)*sx+w/2,cy=(d.target.y-doc.rows/2-r.y)*sy+h/2;
+  const dx=(d.target.x-d.origin.x)*sx,dy=(d.target.y-d.origin.y)*sy;
+  const rx=radius*sx,ry=radius*sy;
+  if(cx<0||cy<0||cx>=w||cy>=h||cx-dx<0||cy-dy<0||cx-dx>=w||cy-dy>=h){
+    notify("Обе точки должны лежать внутри фона.");return;
+  }
+  const left=Math.max(0,Math.floor(cx-rx)-1),top=Math.max(0,Math.floor(cy-ry)-1);
+  const width=Math.min(w,Math.ceil(cx+rx)+2)-left,height=Math.min(h,Math.ceil(cy+ry)+2)-top;
+  if(width*height>14000000||w*h>67108864||Math.max(w,h)>16384){
+    notify("Картинка слишком велика для локальной правки. Уменьшите её разрешение.");return;
+  }
+  try{
+    if(!r.edited){
+      const canvas=document.createElement("canvas");canvas.width=w;canvas.height=h;
+      const context=canvas.getContext("2d",{willReadFrequently:true});
+      context.drawImage(r.image,0,0);
+      r.edited=canvas;
+    }
+    const context=r.edited.getContext("2d");
+    const before=context.getImageData(left,top,width,height);
+    const result=new ImageData(new Uint8ClampedArray(before.data),width,height);
+    const pixels=before.data,out=result.data;
+    // Inverse mapping with compact support. Both value and slope vanish at the rim.
+    for(let y=0;y<height;y++){
+      const yy=((y+top+.5-cy)/ry)**2;
+      if(yy>=1)continue;
+      for(let x=0;x<width;x++){
+        const v=1-yy-((x+left+.5-cx)/rx)**2;
+        if(v<=0)continue;
+        const ix=clamp(x-dx*v*v,0,width-1),iy=clamp(y-dy*v*v,0,height-1);
+        const x0=Math.floor(ix),y0=Math.floor(iy);
+        const i=(y*width+x)*4,a=(y0*width+x0)*4,b=x0<width-1?a+4:a;
+        const stride=y0<height-1?width*4:0,fx=ix-x0,fy=iy-y0;
+        for(let k=0;k<4;k++){
+          out[i+k]=(pixels[a+k]*(1-fx)+pixels[b+k]*fx)*(1-fy)+
+            (pixels[a+stride+k]*(1-fx)+pixels[b+stride+k]*fx)*fy;
+        }
+      }
+    }
+    context.putImageData(result,left,top);
+    recordAdjustment({before,left,top});render();
+  }catch{notify("Не удалось применить правку. Попробуйте изображение меньшего размера.")}
+}
+
+function filename(suffix){
+  return (doc.name.replace(/[<>:"/\\|?*\x00-\x1f]/g,"_").trim().slice(0,64)||"Карта")+"-"+doc.cols+"x"+doc.rows+"-"+doc.px+"px"+suffix;
+}
+function download(blob,suffix,name=filename(suffix)){
+  const url=URL.createObjectURL(blob),a=document.createElement("a");
+  a.href=url;a.download=name;
+  document.body.append(a);a.click();a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),60000);
+}
+function jsonFile(text,ext){download(new Blob([text],{type:"application/json"}),ext)}
+$("save").onclick=()=>jsonFile(encode(doc),".plan.json");
+$("open").onclick=()=>$("projectFile").click();
+$("projectFile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  try{
+    if(f.size>12000000)throw Error("size");
+    replacePlan(decode(await f.text()));
+  }catch{notify("Откройте проект .plan.json, сохранённый в «Контуре».")}
+};
+function saveCanvas(kind){
+  const b=kind==="map"?$("saveImg"):$("savePng");
+  try{
+    const canvas=outputCanvas(kind);b.disabled=true;
+    const size=dimensions(),suffix=kind==="map"?".map.png":$("inkGrid").checked?".grid.png":".plan.png";
+    const basename=filename(suffix);
+    canvas.toBlob(blob=>{
+      b.disabled=false;
+      if(!blob){notify("Не удалось сохранить PNG. Уменьшите размер клетки.");return}
+      download(blob,suffix,basename);
+      $("exportBox").close();notify("PNG · "+size);
+    },"image/png");
+  }catch(err){b.disabled=false;$("exportBox").close();notify(err.message)}
+}
+$("savePng").onclick=()=>saveCanvas("plan");
+$("saveImg").onclick=()=>saveCanvas("map");
+function makePrompt(){
+  return "Создай игровую карту для виртуального стола по приложенному чертежу. Строгая ортографическая проекция, камера точно вертикально вниз, 90° к плоскости пола. Крыши сняты. Видны горизонтальные срезы стен. Исключи перспективу, наклон, изометрию, фасады и видимые боковые плоскости стен.\n\n"+
+  "Сохрани весь кадр, поля и пропорции "+doc.cols+":"+doc.rows+" ("+dimensions()+"). Сетка "+doc.cols+" × "+doc.rows+" клеток, шаг "+doc.px+" px. Начало в левом верхнем углу. Чёрные линии задают оси стен, зелёные — дверные проёмы, фиолетовые — окна. "+($("inkGrid").checked?"Тонкие линии сетки служат только для привязки. ":"")+
+  "Сохрани точные положения, длины и толщину стен, форму кругов, ширину проходов и все проёмы. Не добавляй комнаты и не сдвигай их. Не обрезай края.\n\n"+
+  "Цвета чертежа служат только для указания типа объекта. Полностью убери их с готовой карты. На месте каждого зелёного отрезка изобрази дверь из натурального коричневого дерева с железными петлями. На месте каждого фиолетового отрезка изобрази окно с обычным бесцветным стеклом в тонкой раме. Без зелёной краски на дверях, фиолетовых стёкол, цветной подсветки и магического свечения. Не рисуй сетку, подписи, легенду, рамку, персонажей или жетоны. Декор не должен перекрывать двери и проходы.\n\n"+
+  "Оформление — средневековая крепость из серого камня, тёплый свет факелов, потёртые плиты пола, трава и грунт снаружи.";
+}
+function setTab(scene){
+  $("pngTab").setAttribute("aria-pressed",!scene);$("sceneTab").setAttribute("aria-pressed",scene);
+  $("pngPanel").hidden=scene;$("scenePanel").hidden=!scene;
+}
+$("pngTab").onclick=()=>setTab(false);
+$("sceneTab").onclick=()=>setTab(true);
+let defaultText="";
+function refreshPreview(){
+  outputCanvas("plan",$("preview"));
+  const old=defaultText;
+  defaultText=makePrompt();
+  if(!old||$("prompt").value===old)$("prompt").value=defaultText;
+  else{
+    const key="Тонкие линии сетки служат только для привязки. ";
+    if(!$("inkGrid").checked)$("prompt").value=$("prompt").value.replace(key,"");
+    else if(!$("prompt").value.includes(key))$("prompt").value+="\n"+key;
+  }
+}
+$("inkGrid").onchange=refreshPreview;
+$("export").onclick=()=>{
+  $("pngSize").textContent=dimensions();
+  $("sceneInfo").textContent="Квадратная сетка · "+doc.cols+" × "+doc.rows+" · "+doc.px+" px/клетку";
+  $("sceneInfo").append(document.createElement("br"),dimensions()+" · Поля 0% · Сдвиг 0, 0");
+  if(defaultText&&defaultText.replace("Тонкие линии сетки служат только для привязки. ","")!==makePrompt().replace("Тонкие линии сетки служат только для привязки. ",""))defaultText="";
+  $("copy").innerHTML=icon("copy")+"Копировать";
+  setTab(false);refreshPreview();$("exportBox").showModal();
+};
+$("copy").onclick=async()=>{
+  let ok=false;
+  try{await navigator.clipboard.writeText($("prompt").value);ok=true}
+  catch{
+    $("prompt").select();
+    try{ok=document.execCommand("copy")}catch{}
+  }
+  $("copy").textContent=ok?"Скопировано":"Нажмите Ctrl+C";
+  setTimeout(()=>$("copy").innerHTML=icon("copy")+"Копировать",2300);
+};
+
+// Merge collinear lattice segments, stopping at junctions and openings.
+function runs(edges){
+  const straight=[],arcs=[],counts=new Map();
+  for(const e of edges.values()){
+    if(e.s.length===5){arcs.push(e);continue}
+    const [x,y,u,v]=e.s;
+    for(const key of [x+","+y,u+","+v])counts.set(key,(counts.get(key)||0)+1);
+    straight.push(e);
+  }
+  straight.sort((a,b)=>a.s[0]-b.s[0]||a.s[1]-b.s[1]);
+  const used=new Set(),out=[];
+  for(const {t,s} of straight){
+    if(used.has(s.join(",")))continue;
+    let [a,b,x,y]=s;
+    const dx=x-a,dy=y-b;
+    while(counts.get(x+","+y)===2){
+      const key=[x,y,x+dx,y+dy].join(",");
+      if(edges.get(key)?.t!==t)break;
+      used.add(key);x+=dx;y+=dy;
+    }
+    out.push({t,s:[a,b,x,y]});
+  }
+  return [...out,...arcs];
+}
+function sceneData(){
+  const level="defaultLevel0000",p=doc.px,walls=[];
+  const emit=(t,v)=>{
+    const c=v.map(n=>Math.round(n*p));
+    if((c[0]===c[2])&&(c[1]===c[3]))return;
+    const sense=t==="window"?0:20;
+    walls.push({_id:"K"+walls.length.toString(36).padStart(15,"0"),c,levels:[level],
+      light:sense,sight:sense,move:20,sound:20,door:t==="door"?1:0,ds:0,dir:0});
+  };
+  for(const {s,t} of runs(doc.edges)){
+    if(s.length===4||t==="door"){emit(t,endpoints(s));continue}
+    // Sagitta less than half a pixel before rounding integer coordinates.
+    const parts=Math.max(1,Math.ceil((TAU/s[4])/(2*Math.acos(1-.5/(s[2]*p)))));
+    for(let i=0;i<parts;i++)emit(t,[...pointAt(s,i/parts),...pointAt(s,(i+1)/parts)]);
+  }
+  return {
+    name:doc.name,width:doc.cols*p,height:doc.rows*p,padding:0,shiftX:0,shiftY:0,
+    initialLevel:level,levels:[{_id:level,name:"Основной уровень",background:{src:null,color:"#eeeeee"}}],
+    grid:{type:1,size:p,distance:doc.distance,units:doc.units,style:"solidLines",thickness:1,alpha:.2,color:"#000000"},
+    walls,_stats:{coreVersion:"14.365"}
+  };
+}
+$("saveScene").onclick=()=>{
+  const distance=$("distance").valueAsNumber,units=$("units").value.trim();
+  if(!Number.isFinite(distance)||distance<.01){$("distance").focus();$("distance").reportValidity();return}
+  if(!units){$("units").focus();$("units").placeholder="ft или м";return}
+  doc={...doc,distance,units};remember();
+  jsonFile(JSON.stringify(sceneData(),null,2),".scene.json");$("exportBox").close();
+};
+function updateImageUI(){
+  $("hand").setAttribute("aria-pressed",hand);
+  document.querySelectorAll(".tool").forEach(b=>b.setAttribute("aria-pressed",!hand&&!aligning&&b.dataset.tool===tool));
+  $("compare").hidden=!!underlay;$("adjust").hidden=!underlay;
+  for(const mode of ["align","pull"])$(mode).setAttribute("aria-pressed",!hand&&aligning===mode);
+  if(!underlay)return;
+  $("revert").disabled=!underlay.changes.length;
+  const {naturalWidth:w,naturalHeight:h}=underlay.image;
+  const distorted=Math.abs(w*doc.rows/(h*doc.cols)-1)>.002;
+  const margins=underlay.scale+1e-6<1+2*Math.max(Math.abs(underlay.x)/doc.cols,Math.abs(underlay.y)/doc.rows);
+  $("ratio").textContent=w+" × "+h+" px"+(margins?". Белые поля по краям. Увеличьте масштаб фона.":distorted?". Пропорции отличаются. Фон растянут до границ листа.":" · Пропорции совпадают");
+  $("ratio").style.color=distorted||margins?"#f7c27f":"";
+  $("imgScale").value=+(underlay.scale*100).toFixed(2);
+}
+$("compare").onclick=$("replace").onclick=()=>$("mapFile").click();
+$("mapFile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  if(!["image/png","image/jpeg","image/webp"].includes(f.type)){notify("Выберите PNG, JPEG или WebP.");return}
+  const img=new Image(),url=URL.createObjectURL(f);
+  try{
+    img.src=url;await img.decode();
+    underlay={image:img,scale:1,x:0,y:0,changes:[]};aligning="align";hand=false;
+    opacity=.65;$("opacity").value=65;
+    updateImageUI();fit();$("saveImg").scrollIntoView({block:"nearest"});
+  }catch{notify("Не удалось прочитать картинку. Попробуйте PNG, JPEG или WebP.")}
+  finally{URL.revokeObjectURL(url)}
+};
+$("detach").onclick=()=>{underlay=null;aligning=false;updateImageUI();render()};
+for(const mode of ["align","pull"])$(mode).onclick=()=>{aligning=!hand&&aligning===mode?false:mode;hand=false;updateImageUI();render()};
+$("opacity").oninput=e=>{opacity=Number(e.target.value)/100;render()};
+$("imgScale").onchange=e=>{
+  const scale=clamp(e.target.valueAsNumber||100,25,400)/100;
+  if(underlay.scale!==scale)recordAdjustment(currentTransform());
+  underlay.scale=scale;updateImageUI();render();
+};
+$("resetImg").onclick=()=>{
+  const reset=()=>{Object.assign(underlay,{scale:1,x:0,y:0,edited:null,changes:[]});updateImageUI();render()};
+  if(underlay.edited)ask("Вернуть исходный фон?","Локальные правки, сдвиг и масштаб изображения будут сброшены.","Вернуть",reset);
+  else reset();
+};
+selectTool(tool);syncGrid();sync();
+</script>
+</body></html>

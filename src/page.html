@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="ru"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Контур — редактор планов для Foundry VTT</title>
+<meta name="description" content="Нарисуйте карту на квадратной сетке, создайте шаблон для генератора изображений и экспортируйте сцену со стенами, дверями и окнами в Foundry VTT 14.">
+<meta name="theme-color" content="#1d1e25">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%231d1e25'/%3E%3Cpath fill='%23bdadff' d='M3 9 11 5v22l-8 4zm10-4 10 4v22l-10-4zm12 4 8-4v22l-8 4z'/%3E%3Cpath d='m18 10 2 6 6 2-6 2-2 6-2-6-6-2 6-2z' fill='white' stroke='%231d1e25' stroke-width='1.5'/%3E%3C/svg%3E">
+<style>/*CSS*/</style>
+</head>
+<body>
+<header>
+  <div class="brand">
+    <svg viewBox="0 0 36 36" width="34" height="34" aria-hidden="true">
+      <path fill="var(--accent)" d="M2 9 11 4v23l-9 5zm11-5 10 5v23l-10-5zm12 5 9-5v23l-9 5z"/>
+      <path d="M6 19 18 13l11 5-11 6z" stroke="#1b1b23" stroke-width="2" fill="#1b1b23"/>
+      <path d="M18 8c1 7 3 9 10 10-7 1-9 3-10 10-1-7-3-9-10-10 7-1 9-3 10-10z" fill="#1b1b23" stroke="#1b1b23" stroke-width="2"/>
+      <path d="M18 10c.8 5.5 2.5 7.2 8 8-5.5.8-7.2 2.5-8 8-.8-5.5-2.5-7.2-8-8 5.5-.8 7.2-2.5 8-8z" fill="#fff"/>
+    </svg>Контур
+  </div>
+  <span class="sep"></span>
+  <label class="name" title="Переименовать план"><input id="name" aria-label="Название плана" maxlength="48" autocomplete="off" spellcheck="false"><i data-icon="pencil"></i></label>
+  <div class="grow"></div>
+  <button id="new" title="Новый лист" aria-label="Новый лист"><i data-icon="plus"></i><span>Новый лист</span></button>
+  <button class="icon" id="open" title="Открыть проект (Ctrl+O)" aria-label="Открыть проект"><i data-icon="folder"></i></button>
+  <button class="icon" id="save" title="Сохранить проект (Ctrl+S)" aria-label="Сохранить проект"><i data-icon="save"></i></button>
+  <span class="sep"></span>
+  <button class="primary" id="export" aria-label="Экспорт"><i data-icon="download"></i><span>Экспорт</span></button>
+</header>
+<main>
+  <aside>
+    <section class="tools">
+      <h2>Инструменты</h2>
+      <div id="toolList"></div>
+    </section>
+    <section class="grid">
+      <div class="row"><h2>Сетка</h2><div class="grow"></div>
+        <button class="icon" id="toggleGrid" title="Показать или скрыть сетку (G)" aria-label="Сетка" aria-pressed="true"><i data-icon="eye"></i></button>
+      </div>
+      <div class="fields">
+        <label>Столбцы<input id="cols" type="number" min="2" max="200" step="1"></label>
+        <span>×</span>
+        <label>Строки<input id="rows" type="number" min="2" max="200" step="1"></label>
+      </div>
+      <label class="cell">Размер клетки
+        <span class="cellfield"><input id="px" type="number" min="20" max="500" step="1" list="preset" aria-label="Размер клетки, px"><span>px</span></span>
+      </label>
+      <datalist id="preset"><option value="50"><option value="70"><option value="100"><option value="140"><option value="150"><option value="200"></datalist>
+      <div class="dims"><i data-icon="frame"></i><span id="dimensions"></span></div>
+    </section>
+    <section id="reference">
+      <button class="outline" id="compare" title="Загрузить готовое изображение под план"><i data-icon="image"></i><span>Сверить с картой</span></button>
+      <div id="adjust" hidden>
+        <div class="row"><h2>Сверка карты</h2><div class="grow"></div><button class="icon" id="detach" title="Убрать подложку" aria-label="Убрать подложку"><i data-icon="x"></i></button></div>
+        <p id="ratio"></p>
+        <label>Видимость плана<input type="range" id="opacity" min="0" max="100" value="65"></label>
+        <div class="row mode">
+          <button id="align" aria-pressed="false"><i data-icon="move"></i>Сдвиг</button>
+          <button id="pull" aria-pressed="false" title="Перетяните небольшой участок фона к нужной точке плана">Подтянуть</button>
+        </div>
+        <label class="cell">Масштаб фона
+          <span class="cellfield"><input id="imgScale" type="number" min="25" max="400" step="0.1" value="100"><span>%</span></span>
+        </label>
+        <div class="row" id="mapActions">
+          <button id="revert" title="Отменить последнюю правку фона" aria-label="Отменить правку фона"><i data-icon="undo"></i>Отменить</button>
+          <button id="resetImg" title="Вернуть исходную картинку" aria-label="Сбросить вид карты" class="icon"><i data-icon="reset"></i></button>
+          <button id="replace" title="Другая картинка" aria-label="Заменить карту" class="icon"><i data-icon="image"></i></button>
+        </div>
+        <button class="outline" id="saveImg"><i data-icon="download"></i>Фон PNG</button>
+      </div>
+    </section>
+    <div class="grow"></div>
+    <button id="help"><i data-icon="help"></i><span>Как пользоваться</span></button>
+  </aside>
+  <div class="desk">
+    <div class="bar">
+      <div class="group">
+        <button class="icon" id="undo" title="Отменить (Ctrl+Z)" aria-label="Отменить"><i data-icon="undo"></i></button>
+        <button class="icon" id="redo" title="Повторить (Ctrl+Y)" aria-label="Повторить"><i data-icon="redo"></i></button>
+        <span class="sep"></span>
+        <button class="icon" id="hand" title="Перемещать лист (пробел)" aria-label="Перемещать лист" aria-pressed="false"><i data-icon="hand"></i></button>
+        <button class="icon" id="clear" title="Очистить план" aria-label="Очистить план"><i data-icon="trash"></i></button>
+      </div>
+      <div class="grow"></div>
+      <div class="group">
+        <button class="icon" id="minus" title="Уменьшить" aria-label="Уменьшить"><i data-icon="minus"></i></button>
+        <button id="zoom" title="Вернуть исходный масштаб">100%</button>
+        <button class="icon" id="plus" title="Увеличить" aria-label="Увеличить"><i data-icon="plus"></i></button>
+        <span class="sep"></span>
+        <button class="icon" id="fit" title="Вписать в окно (F)" aria-label="Вписать в окно"><i data-icon="fit"></i></button>
+      </div>
+    </div>
+    <div id="stage">
+      <canvas id="board" aria-label="План. Перетаскивайте указатель между узлами сетки."></canvas>
+      <div id="measure" hidden></div>
+    </div>
+    <footer>
+      <span id="cursor"><i data-icon="cursor"></i><span id="hint"></span></span>
+      <span class="grow"></span>
+      <span id="coords"></span>
+      <span class="sep"></span>
+      <span id="size"><i data-icon="grid"></i><span id="cells"></span></span>
+    </footer>
+  </div>
+</main>
+<dialog id="exportBox">
+  <div class="dialogHeader"><h1>Экспорт</h1><button class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <div class="tabs"><button id="pngTab" aria-pressed="true">Для нейросети</button><button id="sceneTab" aria-pressed="false">Foundry VTT</button></div>
+  <div id="pngPanel">
+    <div class="preview"><canvas id="preview"></canvas></div>
+    <div class="row checkrow"><label><input id="inkGrid" type="checkbox">Сетка на PNG</label><span class="grow"></span><span id="pngSize"></span></div>
+    <div class="row"><b>Промпт для генерации</b><div class="grow"></div><button id="copy"><i data-icon="copy"></i>Копировать</button></div>
+    <textarea id="prompt" rows="5" aria-label="Промпт для генерации"></textarea>
+    <p>Приложите PNG к промпту и опишите обстановку. После генерации проверьте расположение стен через «Сверить с картой».</p>
+    <button class="primary wide" id="savePng"><i data-icon="download"></i>Скачать PNG</button>
+  </div>
+  <div id="scenePanel" hidden>
+    <div class="summary" id="sceneInfo"></div>
+    <div class="fields">
+      <label>Дистанция на клетку<input type="number" id="distance" min="0.01" step="any" value="5"></label>
+      <label>Единицы<input type="text" id="units" maxlength="16" value="ft"></label>
+    </div>
+    <p>Чёрные стены и закрытые двери преграждают путь и обзор. Окна пропускают свет и взгляд. Круглые стены собраны из коротких отрезков.</p>
+    <h3>Как перенести в Foundry 14</h3>
+    <ol>
+      <li>Создайте <strong>новую пустую сцену</strong>. Импорт заменит её содержимое.</li>
+      <li>Нажмите правой кнопкой по сцене → «Импорт данных» (Import Data). Выберите файл <b>.scene.json</b>.</li>
+      <li>Укажите фон первого уровня в настройках сцены. Сохраните заданные размеры и нулевые смещения.</li>
+    </ol>
+    <p>Фон загружается отдельно. Его можно подготовить через «Сверить с картой» → «Фон PNG».</p>
+    <button class="primary wide" id="saveScene"><i data-icon="download"></i>Скачать сцену JSON</button>
+  </div>
+</dialog>
+<dialog id="helpBox">
+  <div class="dialogHeader"><h1>Как пользоваться</h1><button class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <h3>1. Задайте сетку</h3>
+  <p>«Новый лист» убирает пример, сохраняя размер листа. Числа слева задают ширину и высоту в клетках. Например, 32 × 20 при 100 px дают файл 3200 × 2000 px. Начало сетки в левом верхнем углу.</p>
+  <h3>2. Нарисуйте план</h3>
+  <p>Выберите инструмент мышью или клавишами 1–6. Потяните от узла до узла. Для произвольной диагонали стены зажмите Shift. Круг вписывается в квадрат от угла до угла.</p>
+  <p>Щёлкните по стене, чтобы поставить дверь или окно. Протяните по прямой для широкого проёма. Ластик или правая кнопка стирают участки. Инструмент «Стена» вернёт обычную стену на месте проёма.</p>
+  <p>Колесо меняет масштаб. Чтобы переместить лист, выберите руку или удерживайте пробел. F вписывает план в окно, G скрывает сетку. Ctrl+Z отменяет последнее действие, Ctrl+Y повторяет.</p>
+  <h3>3. Сохраните и сверяйте</h3>
+  <p>Кнопка с дискетой сохраняет редактируемый проект .plan.json. Последний чертёж по возможности сохраняется и в браузере. Загруженный фон остаётся только в открытой вкладке.</p>
+  <p>В «Экспорте» есть шаблон и промпт, а также сцена для Foundry 14. Генератор может менять пропорции. Загрузите результат через «Сверить с картой», подгоните масштаб и сдвиг.</p>
+  <p>Если съехал отдельный угол, включите «Подтянуть». Перетащите его на нужное место. Ближайший участок картинки плавно растянется. Удерживайте Alt для движения без привязки. «Фон PNG» сохраняет только изображение в размере листа, без линий плана. Сами стены остаются на месте.</p>
+  <button class="outline wide" id="example">Открыть пример с башнями</button>
+  <!--DOWNLOAD-->
+</dialog>
+<dialog id="askBox">
+  <div class="dialogHeader"><h1 id="askTitle"></h1><button class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <p id="askText"></p>
+  <div class="row end"><button class="outline close">Отмена</button><button class="primary" id="accept"></button></div>
+</dialog>
+<div role="status" id="toast" hidden></div>
+<input type="file" id="projectFile" accept=".json,application/json" hidden>
+<input type="file" id="mapFile" accept="image/png,image/jpeg,image/webp" hidden>
+<script>/*JS*/</script>
+</body></html>
