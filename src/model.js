@@ -20,9 +20,11 @@ const toolData=[
   ["surface","Материал","Выберите материал и покрасьте клетки · ПКМ стирает покрытие"],
   ["light","Источник света","Щёлкните на плане, чтобы разместить источник света"],
   ["note","Записка","Щёлкните в клетке, чтобы добавить запись журнала Foundry. Потяните значок для переноса."],
+  ["ink","Кисть","Рисуйте материал или объект от руки · ПКМ стирает покрытие кисти"],
   ["rub","Ластик","Стирает разметку, сохраняя стены. Чтобы стереть один слой, используйте ПКМ его инструментом"]
 ];
 const symbols={
+  ink:"M9 13 18.5 3.5a2 2 0 0 1 3 3L12 16M9 13l3 3M9 13c-3-1-5 1-5 4 0 2-1 3-2 4 6 1 10-1 10-5",
   keyboard:"M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M6 12h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M8 15.5h8",
   note:"M5 3h14v18l-7-4-7 4zM9 7h6M9 11h4",
   layers:"M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
@@ -71,7 +73,7 @@ function hasInvisible(edges){
   return false;
 }
 const isRoom=t=>["rect","round","semi"].includes(t);
-const planning=["room","prop","free","surface","light","note","rub"];
+const planning=["room","prop","free","surface","light","note","ink","rub"];
 const noteIcons={book:"Книга",chest:"Сундук",trap:"Ловушка",skull:"Опасность","mystery-man":"Персонаж",castle:"Место"};
 function noteId(){
   return Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,"0")).join("");
@@ -128,7 +130,7 @@ function paint(map,segments,type,keep=false){
   }
 }
 function emptyLayer(title="Этаж 1"){
-  return {title,height:4,edges:new Map(),marks:[],free:new Set(),materials:new Map(),photo:{}};
+  return {title,height:4,edges:new Map(),marks:[],ink:[],free:new Set(),materials:new Map(),photo:{}};
 }
 const blank=(cols=32,rows=20,px=100)=>({name:"Новый план",description:"",cols,rows,px,gridType:1,distance:5,units:"ft",active:0,levels:[emptyLayer()],customMaterials:{}});
 function layer(d=doc){return d.levels[d.active]}
@@ -137,7 +139,7 @@ function editLayer(changes){
   levels[doc.active]={...layer(),...changes};
   commit({...doc,levels});
 }
-function hasArt(l){return l.edges.size||l.marks.length||l.free.size||l.materials.size}
+function hasArt(l){return l.edges.size||l.marks.length||l.ink.length||l.free.size||l.materials.size}
 function demo(){
   const d=blank(),m=layer(d).edges;
   d.name="Северный форт";
@@ -196,8 +198,8 @@ function annotatedDemo(){
   return d;
 }
 function encode(d){
-  const levels=d.levels.map(({title,height,edges,marks,free,materials})=>({
-    title,height,edges:Array.from(edges.values(),({s,t})=>[t,...s]),marks,free:[...free],materials:[...materials]
+  const levels=d.levels.map(({title,height,edges,marks,ink,free,materials})=>({
+    title,height,edges:Array.from(edges.values(),({s,t})=>[t,...s]),marks,ink,free:[...free],materials:[...materials]
   }));
   return JSON.stringify({...d,format:"kontur-2",levels});
 }
@@ -214,7 +216,7 @@ function decode(str){
   const levels=src.map(l=>{
     if(typeof l.title!=="string"||!l.title.trim()||!valid(l.height,1,200)||!Array.isArray(l.edges)||l.edges.length>100000||
        !Array.isArray(l.marks)||!Array.isArray(l.free)||!Array.isArray(l.materials))throw Error("level");
-    const out={...emptyLayer(l.title.slice(0,50)),height:l.height};
+    const out={...emptyLayer(l.title.slice(0,50)),height:l.height,ink:readInk(l.ink,cols,rows,customMaterials)};
     for(const [t,...s] of l.edges){
       if(!Object.hasOwn(colors,t)||!s.every(Number.isFinite)||!fits(s,cols,rows))throw Error("bounds");
       const [x,y,u,v,n]=s;
@@ -244,7 +246,10 @@ function decode(str){
            typeof m.title!=="string"||!m.title.trim()||m.title.length>120||!Object.hasOwn(noteIcons,m.icon))throw Error("note");
         noteIds.add(m.uid);
       }
-      if(m.points!==undefined&&(m.kind!=="prop"||m.oval||!validPropPoints(m.points,m.w,m.h)))throw Error("polygon");
+      if(m.freehand!==undefined&&(m.freehand!==true||!m.points))throw Error("freehand");
+      if(m.coating!==undefined&&(!m.freehand||typeof m.coating!=="string"||
+        !(["","base"].includes(m.coating)||Object.hasOwn(palette,m.coating)||Object.hasOwn(customMaterials,m.coating))))throw Error("coating");
+      if(m.points!==undefined&&(m.kind!=="prop"||m.oval||!validPropPoints(m.points,m.w,m.h,m.freehand)))throw Error("polygon");
       out.marks.push({...m});
     }
     return out;
@@ -349,8 +354,9 @@ function changeGrid(k){
     const fitsCell=k=>k%200<next.cols&&Math.floor(k/200)<next.rows;
     const marks=l.marks.filter(m=>m.x+m.w<=next.cols&&m.y+m.h<=next.rows);
     const free=new Set([...l.free].filter(fitsCell)),materials=new Map([...l.materials].filter(([k])=>fitsCell(k)));
-    if(edges.size<l.edges.size||marks.length<l.marks.length||free.size<l.free.size||materials.size<l.materials.size)clipped=true;
-    return {...l,edges,marks,free,materials};
+    const ink=cropInk(l.ink,next.cols,next.rows);
+    if(ink!==l.ink||edges.size<l.edges.size||marks.length<l.marks.length||free.size<l.free.size||materials.size<l.materials.size)clipped=true;
+    return {...l,edges,marks,ink,free,materials};
   });
   if(clipped)ask("Уменьшить лист?","За новыми границами останутся стены или разметка. Они будут удалены на всех этажах. Действие можно отменить.","Уменьшить",()=>commit(next,true));
   else commit(next,true);

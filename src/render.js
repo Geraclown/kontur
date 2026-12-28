@@ -105,6 +105,7 @@ function drawBoard(){
     drawWalls(c,f.edges,p,alpha);c.restore();
   }else drawWalls(c,f.edges,p,alpha);
   if(showMarkup)drawMarks(c,f,p,alpha,true);
+  if(tool==="ink"&&hover&&!space&&!hand&&!aligning)drawInkCursor(c,p);
   if(drag?.mode==="draw"){
     if(drag.type==="round"&&drag.preview.length){
       const [x,y,r]=drag.preview[0];
@@ -138,6 +139,7 @@ function drawBoard(){
   $("minus").disabled=view.zoom<=.4;$("plus").disabled=view.zoom>=32;
   const pan=space||hand||drag?.mode==="pan";
   board.style.cursor=pan?(drag?"grabbing":"grab"):aligning==="align"?"move":"crosshair";
+  if(!pan&&!aligning&&tool==="ink"&&hover)board.style.cursor="none";
   if(!pan&&!aligning&&propVertexAt(hover))board.style.cursor="move";
   if(!pan&&!aligning&&selection){
     const corner=handleAt(selection,hover);

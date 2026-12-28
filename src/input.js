@@ -138,6 +138,10 @@ function pointerMove(e){
     }else if(drag.mode==="pull"){
       drag.lastPointerX=p.mx;drag.lastPointerY=p.my;
       drag.target=targetPoint(p,e.altKey);
+    }else if(drag.ink){
+      if(e.type==="pointermove"&&!drag.erase)
+        for(const sample of e.getCoalescedEvents?.()||[])moveInk(drag,locate(sample,true));
+      moveInk(drag,p);
     }else if(drag.mode==="markup")moveMarkup(drag,p);
     else if(drag.mode==="selection")moveSelection(drag,p);
     else moveStroke(p,e.shiftKey);
@@ -185,7 +189,7 @@ $("minus").onclick=()=>zoomAt(.8);
 $("undo").onclick=()=>draftPoints.length?undoPoint():stepHistory(historyBack,historyNext);
 $("redo").onclick=()=>stepHistory(historyNext,historyBack);
 $("toggleGrid").onclick=()=>{gridVisible=!gridVisible;syncGrid();render()};
-$("clear").onclick=()=>ask("Очистить этаж?","Стены, проёмы и разметка текущего этажа будут удалены. Размер сетки сохранится.","Очистить",()=>editLayer({edges:new Map(),marks:[],free:new Set(),materials:new Map()}));
+$("clear").onclick=()=>ask("Очистить этаж?","Стены, проёмы и разметка текущего этажа будут удалены. Размер сетки сохранится.","Очистить",()=>editLayer({edges:new Map(),marks:[],ink:[],free:new Set(),materials:new Map()}));
 function replacePlan(next,initialTool="wall"){
   const replace=()=>{newPlan(next);selectTool(initialTool)};
   if(doc.levels.length===1&&!hasArt(layer())&&!underlay&&!doc.description&&

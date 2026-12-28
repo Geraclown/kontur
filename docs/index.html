@@ -281,6 +281,17 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
 #brushSizeRow{gap:7px;font-size:12px}
 #brushSizeRow input{min-width:0;flex:1;margin:5px 0}
 #brushLabel{white-space:nowrap}
+#markTools .tool[data-tool="ink"] .ico{color:#ff9084}
+#coating{display:block;margin-top:6px;width:100%;max-width:100%;padding:7px;background:var(--input);border:1px solid #3b3c47;border-radius:7px;color:var(--ink)}
+#inkControls .tabs button{gap:5px}
+#inkControls .ico{width:16px;height:16px}
+#inkControls #paintGround{flex:1.25}
+#inkControls #inkHelp{margin:6px 0 10px}
+#surfaceInk,#objectInk{height:31px;font-size:12px;margin:7px 0}
+#surfaceInk .ico,#objectInk .ico{width:16px}
+#inkSizeRow{gap:7px;font-size:12px;margin:7px 0}
+#inkSize{flex:1;min-width:0;margin:5px 0}
+#inkLabel{white-space:nowrap;font-variant-numeric:tabular-nums}
 #toolList .tool[data-tool="secret"] .ico{color:#ff829c}
 #toolList .tool[data-tool="invisible"] .ico{color:#65caff}
 @media(min-width:701px){
@@ -507,16 +518,28 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
       </div>
       <div id="markTools" hidden></div>
       <div id="toolOptions" hidden>
-        <div id="brushControls" hidden>
-          <div id="materialTools" hidden>
-            <div id="materials">
-              <button id="addMaterial" class="outline wide"><i data-icon="plus"></i>Свой материал</button>
-            </div>
-            <div id="customMaterials"></div>
+        <div id="inkControls" hidden>
+          <div class="tabs" role="group" aria-label="Что рисовать кистью">
+            <button id="paintGround"><i data-icon="surface"></i>Материал</button>
+            <button id="paintObject"><i data-icon="prop"></i>Объект</button>
           </div>
+          <div class="tabs" role="group" aria-label="Форма кисти">
+            <button id="inkStroke">Мазок</button><button id="inkFill">Контур</button>
+          </div>
+          <label class="row" id="inkSizeRow">Диаметр<input type="range" min="2" max="60" value="14" id="inkSize"><span id="inkLabel"></span></label>
+          <p id="inkHelp"></p>
+        </div>
+        <div id="materialTools" hidden>
+          <div id="materials">
+            <button id="addMaterial" class="outline wide"><i data-icon="plus"></i>Свой материал</button>
+          </div>
+          <div id="customMaterials"></div>
+        </div>
+        <div id="brushControls" hidden>
           <div class="tabs" id="brushMode"><button data-brush="paint">Кисть</button><button data-brush="box">Зона</button><button data-brush="fill">Залить</button></div>
           <label class="row" id="brushSizeRow">Кисть <input id="brushSize" type="range" min="1" max="7" step="2" value="1"><span id="brushLabel">1 × 1</span></label>
           <p id="brushHint"></p>
+          <button class="outline wide" id="surfaceInk"><i data-icon="ink"></i>От руки</button>
         </div>
         <div id="objectMode" hidden>
           <div class="tabs" role="group" aria-label="Тип объекта">
@@ -526,6 +549,7 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
           <div class="tabs" id="propShape" role="group" aria-label="Форма объекта">
             <button id="squareProp">Прямоуг.</button><button id="roundProp">Овал</button><button id="polyProp">По точкам</button>
           </div>
+          <button class="outline wide" id="objectInk"><i data-icon="ink"></i>От руки</button>
           <div id="polyActions" class="row" hidden>
             <button id="polyUndo" class="icon" title="Убрать точку (Backspace)" aria-label="Убрать точку"><i data-icon="undo"></i></button>
             <button id="polyFinish" class="primary" title="Замкнуть контур (Enter)">Замкнуть</button>
@@ -679,6 +703,7 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
     <div class="dialogHeader"><h1 id="markTitle"></h1><button type="button" class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
     <label id="numberRow">Номер помещения<input id="roomNum" required type="number" min="1" max="9999" step="1"></label>
     <label>Описание для генератора<textarea id="markText" maxlength="600" required></textarea></label>
+    <label id="coatingRow" hidden>Материал объекта<select id="coating"></select></label>
     <div id="terrainControls" hidden>
       <label class="tick"><input id="terrainMark" type="checkbox">Ландшафтный объект</label>
       <p id="terrainHelp"></p>
@@ -777,6 +802,8 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   <p>Колесо меняет масштаб. Чтобы переместить лист, выберите руку или удерживайте пробел. <span data-key="fit"></span> вписывает план в окно, <span data-key="toggleGrid"></span> скрывает сетку. Ctrl+Z отменяет последнее действие, Ctrl+Y повторяет.</p>
   <p>«Выделить» (<span data-key="select"></span>) распознаёт замкнутую комнату по щелчку. Для сложного участка протяните рамку. Тяните за середину для переноса, за углы для изменения размера. Клавиша Esc снимает выделение.</p>
   <h3>3. Разметьте карту</h3>
+  <p>«Кисть» (<span data-key="ink"></span>) рисует без привязки к клеткам. В режиме «Материал» выберите воду, землю или свой материал. «Мазок» рисует полосу выбранной ширины. «Контур» замкнёт и заполнит область, когда вы отпустите кнопку мыши. ПКМ стирает покрытие кисти.</p>
+  <p>Для озера нарисуйте воду, переключите кисть на «Объект» и щёлкните по воде. Введите описание, например «Озеро с камышом у берега». Можно сразу нарисовать объект мазком или обвести его контур. Для правки и переноса используйте «Объект» на панели.</p>
   <p>На вкладке «Разметка» поставьте номер помещения, протяните рамку объекта или укажите источник света. Щелчок по метке открывает описание, перетаскивание сдвигает её. Выберите образец в списке «Повторить», чтобы расставить копии. Один номер можно дать нескольким комнатам.</p>
   <p>«Объект → Ландшафтный» подходит для палаток, скал и других препятствий. В Foundry по оливковому контуру появятся ландшафтные стены. Сам объект виден, за ним обзор перекрыт. Внутрь войти нельзя. Чтобы изменить тип, щёлкните по объекту инструментом «Объект».</p>
   <p>«Объект → По точкам» позволяет обвести скалу или завал. Поставьте минимум три точки на узлах сетки. Замкните контур щелчком по первой точке, кнопкой «Замкнуть» или Enter. ПКМ или Backspace убирает последнюю точку, Esc отменяет контур. Чтобы изменить форму, потяните за вершину. Чтобы переместить объект, потяните внутри него.</p>
@@ -825,9 +852,11 @@ const toolData=[
   ["surface","Материал","Выберите материал и покрасьте клетки · ПКМ стирает покрытие"],
   ["light","Источник света","Щёлкните на плане, чтобы разместить источник света"],
   ["note","Записка","Щёлкните в клетке, чтобы добавить запись журнала Foundry. Потяните значок для переноса."],
+  ["ink","Кисть","Рисуйте материал или объект от руки · ПКМ стирает покрытие кисти"],
   ["rub","Ластик","Стирает разметку, сохраняя стены. Чтобы стереть один слой, используйте ПКМ его инструментом"]
 ];
 const symbols={
+  ink:"M9 13 18.5 3.5a2 2 0 0 1 3 3L12 16M9 13l3 3M9 13c-3-1-5 1-5 4 0 2-1 3-2 4 6 1 10-1 10-5",
   keyboard:"M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M6 12h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M8 15.5h8",
   note:"M5 3h14v18l-7-4-7 4zM9 7h6M9 11h4",
   layers:"M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
@@ -876,7 +905,7 @@ function hasInvisible(edges){
   return false;
 }
 const isRoom=t=>["rect","round","semi"].includes(t);
-const planning=["room","prop","free","surface","light","note","rub"];
+const planning=["room","prop","free","surface","light","note","ink","rub"];
 const noteIcons={book:"Книга",chest:"Сундук",trap:"Ловушка",skull:"Опасность","mystery-man":"Персонаж",castle:"Место"};
 function noteId(){
   return Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,"0")).join("");
@@ -933,7 +962,7 @@ function paint(map,segments,type,keep=false){
   }
 }
 function emptyLayer(title="Этаж 1"){
-  return {title,height:4,edges:new Map(),marks:[],free:new Set(),materials:new Map(),photo:{}};
+  return {title,height:4,edges:new Map(),marks:[],ink:[],free:new Set(),materials:new Map(),photo:{}};
 }
 const blank=(cols=32,rows=20,px=100)=>({name:"Новый план",description:"",cols,rows,px,gridType:1,distance:5,units:"ft",active:0,levels:[emptyLayer()],customMaterials:{}});
 function layer(d=doc){return d.levels[d.active]}
@@ -942,7 +971,7 @@ function editLayer(changes){
   levels[doc.active]={...layer(),...changes};
   commit({...doc,levels});
 }
-function hasArt(l){return l.edges.size||l.marks.length||l.free.size||l.materials.size}
+function hasArt(l){return l.edges.size||l.marks.length||l.ink.length||l.free.size||l.materials.size}
 function demo(){
   const d=blank(),m=layer(d).edges;
   d.name="Северный форт";
@@ -1001,8 +1030,8 @@ function annotatedDemo(){
   return d;
 }
 function encode(d){
-  const levels=d.levels.map(({title,height,edges,marks,free,materials})=>({
-    title,height,edges:Array.from(edges.values(),({s,t})=>[t,...s]),marks,free:[...free],materials:[...materials]
+  const levels=d.levels.map(({title,height,edges,marks,ink,free,materials})=>({
+    title,height,edges:Array.from(edges.values(),({s,t})=>[t,...s]),marks,ink,free:[...free],materials:[...materials]
   }));
   return JSON.stringify({...d,format:"kontur-2",levels});
 }
@@ -1019,7 +1048,7 @@ function decode(str){
   const levels=src.map(l=>{
     if(typeof l.title!=="string"||!l.title.trim()||!valid(l.height,1,200)||!Array.isArray(l.edges)||l.edges.length>100000||
        !Array.isArray(l.marks)||!Array.isArray(l.free)||!Array.isArray(l.materials))throw Error("level");
-    const out={...emptyLayer(l.title.slice(0,50)),height:l.height};
+    const out={...emptyLayer(l.title.slice(0,50)),height:l.height,ink:readInk(l.ink,cols,rows,customMaterials)};
     for(const [t,...s] of l.edges){
       if(!Object.hasOwn(colors,t)||!s.every(Number.isFinite)||!fits(s,cols,rows))throw Error("bounds");
       const [x,y,u,v,n]=s;
@@ -1049,7 +1078,10 @@ function decode(str){
            typeof m.title!=="string"||!m.title.trim()||m.title.length>120||!Object.hasOwn(noteIcons,m.icon))throw Error("note");
         noteIds.add(m.uid);
       }
-      if(m.points!==undefined&&(m.kind!=="prop"||m.oval||!validPropPoints(m.points,m.w,m.h)))throw Error("polygon");
+      if(m.freehand!==undefined&&(m.freehand!==true||!m.points))throw Error("freehand");
+      if(m.coating!==undefined&&(!m.freehand||typeof m.coating!=="string"||
+        !(["","base"].includes(m.coating)||Object.hasOwn(palette,m.coating)||Object.hasOwn(customMaterials,m.coating))))throw Error("coating");
+      if(m.points!==undefined&&(m.kind!=="prop"||m.oval||!validPropPoints(m.points,m.w,m.h,m.freehand)))throw Error("polygon");
       out.marks.push({...m});
     }
     return out;
@@ -1154,8 +1186,9 @@ function changeGrid(k){
     const fitsCell=k=>k%200<next.cols&&Math.floor(k/200)<next.rows;
     const marks=l.marks.filter(m=>m.x+m.w<=next.cols&&m.y+m.h<=next.rows);
     const free=new Set([...l.free].filter(fitsCell)),materials=new Map([...l.materials].filter(([k])=>fitsCell(k)));
-    if(edges.size<l.edges.size||marks.length<l.marks.length||free.size<l.free.size||materials.size<l.materials.size)clipped=true;
-    return {...l,edges,marks,free,materials};
+    const ink=cropInk(l.ink,next.cols,next.rows);
+    if(ink!==l.ink||edges.size<l.edges.size||marks.length<l.marks.length||free.size<l.free.size||materials.size<l.materials.size)clipped=true;
+    return {...l,edges,marks,ink,free,materials};
   });
   if(clipped)ask("Уменьшить лист?","За новыми границами останутся стены или разметка. Они будут удалены на всех этажах. Действие можно отменить.","Уменьшить",()=>commit(next,true));
   else commit(next,true);
@@ -1362,7 +1395,7 @@ function openMaterial(id=null){
   $("deleteMaterial").hidden=!source;
   $("materialName").value=source?.name||"";$("materialName").setCustomValidity("");
   $("materialDescription").value=source?.description||"";
-  $("materialScope").textContent=source?"Изменения затронут все клетки с этим материалом на всех этажах.":"Материал сохранится в проекте и будет доступен на всех этажах.";
+  $("materialScope").textContent=source?"Изменения затронут все области с этим материалом на всех этажах.":"Материал сохранится в проекте и будет доступен на всех этажах.";
   const used=new Set(Object.entries({...palette,...doc.customMaterials}).filter(([key])=>key!==id).map(([,m])=>m.color));
   const options=$("materialSuggestions");
   options.replaceChildren();
@@ -1400,16 +1433,16 @@ $("materialForm").onsubmit=e=>{
 };
 $("deleteMaterial").onclick=()=>{
   const id=editingMaterial,m=doc.customMaterials[id];
-  let count=0;
-  for(const l of doc.levels)for(const value of l.materials.values())if(value===id)count++;
-  const detail=count?"Клеток с этой заливкой на всех этажах — "+count+". Заливка исчезнет, остальная разметка сохранится.":"На плане этот материал не используется.";
+  const used=doc.levels.some(l=>[...l.materials.values()].includes(id)||l.ink.some(area=>area.material===id)||l.marks.some(m=>m.coating===id));
+  const detail=used?"Заливка этого материала исчезнет на всех этажах, остальная разметка сохранится.":"На плане этот материал не используется.";
   $("materialBox").close();
   ask("Удалить материал «"+m.name+"»?",detail+" Действие можно отменить.","Удалить",()=>{
     const customMaterials={...doc.customMaterials};delete customMaterials[id];
     const levels=doc.levels.map(l=>{
       const materials=new Map(l.materials);
       for(const [k,value] of materials)if(value===id)materials.delete(k);
-      return {...l,materials};
+      const marks=l.marks.map(m=>m.coating===id?{...m,coating:""}:m);
+      return {...l,materials,marks,ink:l.ink.filter(area=>area.material!==id)};
     });
     commit({...doc,levels,customMaterials});
   });
@@ -1633,7 +1666,7 @@ function propOutline({x,y,w,h,oval,points}){
   });
 }
 function usePropStyle(m){
-  propShape=m.points?"polygon":m.oval?"oval":"rect";
+  propShape=m.freehand?"rect":m.points?"polygon":m.oval?"oval":"rect";
   terrainMode=isTerrain(m);
 }
 function markCode(m){
@@ -1650,7 +1683,7 @@ function nextNumber(kind){
   return n;
 }
 function templateKey(m){
-  return m.kind==="room"?m.num:JSON.stringify([m.text,m.color,m.radius,m.game,m.oval,m.w,m.h,isTerrain(m),m.points]);
+  return m.kind==="room"?m.num:JSON.stringify([m.text,m.color,m.radius,m.game,m.oval,m.w,m.h,isTerrain(m),m.freehand,m.coating,m.points]);
 }
 function syncMarkup(){
   const plan=!planning.includes(tool),brush=["free","surface","rub"].includes(tool);
@@ -1658,7 +1691,11 @@ function syncMarkup(){
   $("markTools").hidden=plan;$("toolList").hidden=!plan;$("toolOptions").hidden=plan;
   $("semiOptions").hidden=tool!=="semi";
   $("showMarks").setAttribute("aria-pressed",showMarkup);$("showMarks").innerHTML=icon(showMarkup?"eye":"off");
-  $("materialTools").hidden=tool!=="surface";$("brushControls").hidden=!brush;
+  $("materialTools").hidden=tool!=="surface"&&!(tool==="ink"&&!inkObject);
+  $("surfaceInk").hidden=tool!=="surface";
+  $("brushControls").hidden=!brush;
+  $("inkControls").hidden=tool!=="ink";
+  if(tool==="ink")syncInk();
   $("brushSizeRow").hidden=brushMode!=="paint";
   $("brushLabel").textContent=$("brushSize").value+" × "+$("brushSize").value;
   $("brushHint").textContent=tool==="rub"?"Стирает все виды разметки. Стены останутся.":(brushMode==="fill"?"Заливка до стен и проёмов. ":"")+"ПКМ стирает только этот слой.";
@@ -1725,6 +1762,14 @@ function openMark(m,index){
   $("deleteMark").hidden=index===-1;
   $("markHelp").textContent=(room?"У одинаковых номеров на этаже одно описание.":light?"«Повторить» сохранит точку и включит расстановку копий.":"Зона "+m.w+" × "+m.h+" кл. Размеры попадут в промпт.")+" Ctrl+Enter сохраняет.";
   if(m.points)$("markHelp").textContent="Вершин — "+m.points.length+" · Размер "+m.w+" × "+m.h+" кл. После сохранения можно потянуть за любую вершину.";
+  $("coatingRow").hidden=!m.freehand;
+  if(m.freehand){
+    const select=$("coating");
+    select.replaceChildren(new Option("Цвет разметки",""),new Option("Оставить заливку плана","base"));
+    for(const [id,mat] of Object.entries({...palette,...doc.customMaterials}))select.add(new Option(mat.name,id));
+    select.value=m.coating||"";
+    $("markHelp").textContent=m.coating==="base"?"Объект повторит внешний контур заливки. Позже объект и материал можно менять отдельно.":"Выберите материал или оставьте цвет разметки. Для переноса используйте инструмент «Объект».";
+  }
   $("markBox").showModal();$("markText").focus();
 }
 $("roomNum").oninput=()=>{
@@ -1759,7 +1804,9 @@ function saveMark(repeat){
   if(!text){$("markText").setCustomValidity("Введите описание");$("markText").reportValidity();return}
   const extra=m.kind==="room"?{num:$("roomNum").valueAsNumber}:m.kind==="light"?
     {game:$("gameLight").checked,color:$("lightColor").value,radius:$("lightRadius").valueAsNumber}:{terrain:$("terrainMark").checked};
+  if(m.freehand)extra.coating=$("coating").value;
   if(m.kind==="prop"&&(repeat||index<0))usePropStyle({...m,...extra});
+  if(repeat&&tool==="ink")selectTool("prop");
   $("markBox").close();placeMark({...m,...extra,text},index,repeat);
 }
 $("markForm").onsubmit=e=>{e.preventDefault();saveMark(false)};
@@ -1772,6 +1819,7 @@ function stamp(c,cells){
 function beginMarkup(d,p,erase){
   d.mode="markup";d.erase=erase||tool==="rub";d.first=cellAt(p);
   if(!showMarkup){showMarkup=true;syncMarkup()}
+  if(tool==="ink"){beginInk(d,p);return}
   if(["free","surface","rub"].includes(tool)){
     d.cells=brushMode==="fill"?enclosed(d.first).cells:new Set();
     if(tool==="free"&&!d.erase){
@@ -1827,6 +1875,7 @@ function finishMarkup(d){
   if(d.point){if(d.erase)undoPoint();else addPropPoint(d.node);return}
   if(d.invalid){notify("Стороны контура не должны пересекаться.");return}
   const l=layer();
+  if(d.ink){finishInk(d);return}
   if(d.cells){
     const free=new Set(l.free),materials=new Map(l.materials);
     let marks=l.marks,skipped=false;
@@ -1844,7 +1893,13 @@ function finishMarkup(d){
     }
     if(skipped)notify("Клетки с объектами пропущены.");
     if(tool==="free"&&free.size===l.free.size)return;
-    editLayer({free,materials,marks});return;
+    let ink=l.ink;
+    if(ink.length&&(tool==="rub"||tool==="surface")&&d.cells.size){
+      const cells=[...d.cells].map(k=>[k%200,Math.floor(k/200)]);
+      const box=inkBox([cells]);box.x2++;box.y2++;
+      ink=eraseAreas(ink,box,c=>{for(const [x,y] of cells)c.fillRect(x,y,1,1)});
+    }
+    editLayer({free,materials,marks,ink});return;
   }
   const {index,next:m}=d;
   if(d.erase){
@@ -1855,6 +1910,263 @@ function finishMarkup(d){
   if(markOccupied(m,index)){notify("Здесь уже есть такая метка.");return}
   if(index!==-1||repeatMark)placeMark(m,index,!!repeatMark);
   else openMark(m,index);
+}
+
+// Trace brush footprints in a temporary alpha mask. Only vector outlines in grid
+// units are stored, so project files, PNGs and Foundry share the same coordinates.
+function readInk(areas=[],cols,rows,custom){
+  if(!Array.isArray(areas)||areas.length>100000)throw Error("ink");
+  let count=0;
+  return areas.map(({material,rings})=>{
+    if(typeof material!=="string"||!(Object.hasOwn(palette,material)||Object.hasOwn(custom,material))||
+       !Array.isArray(rings)||!rings.length)throw Error("ink");
+    for(const ring of rings){
+      if(!Array.isArray(ring)||ring.length<3||(count+=ring.length)>2000000)throw Error("ring");
+      for(const p of ring)if(!Array.isArray(p)||p.length!==2||!p.every(Number.isFinite)||
+        p[0]<0||p[0]>cols||p[1]<0||p[1]>rows)throw Error("ink bounds");
+    }
+    return {material,rings};
+  });
+}
+const inkCoord=n=>Math.round(n*10000)/10000;
+let inkObject=false,inkOutline=false;
+const inkWidth=()=>Number($("inkSize").value)/10;
+function syncInk(){
+  $("paintGround").setAttribute("aria-pressed",!inkObject);
+  $("paintObject").setAttribute("aria-pressed",inkObject);
+  $("inkStroke").setAttribute("aria-pressed",!inkOutline);
+  $("inkFill").setAttribute("aria-pressed",inkOutline);
+  $("inkSizeRow").hidden=inkOutline;
+  $("inkLabel").textContent=inkWidth()+" кл.";
+  const hint=inkOutline?"Обведите область. Она замкнётся автоматически.":"Рисуйте без привязки к клеткам.";
+  $("inkHelp").textContent=hint+(inkObject?" Для привязки щёлкните по заливке кисти.":" ПКМ стирает покрытие. Чтобы добавить описание, выберите «Объект» и щёлкните по заливке.");
+}
+function chooseInk(object){
+  inkObject=object;inkOutline=object;
+  if(tool!=="ink")selectTool("ink");
+  else {syncMarkup();render()}
+}
+$("paintGround").onclick=$("surfaceInk").onclick=()=>chooseInk(false);
+$("paintObject").onclick=$("objectInk").onclick=()=>chooseInk(true);
+$("inkStroke").onclick=()=>{inkOutline=false;syncInk();render()};
+$("inkFill").onclick=()=>{inkOutline=true;syncInk();render()};
+$("inkSize").oninput=()=>{syncInk();render()};
+$("inkSize").onchange=()=>$("inkSize").blur();
+
+function inkBox(rings,margin=0){
+  let x1=Infinity,y1=Infinity,x2=0,y2=0;
+  for(const ring of rings)for(const [x,y] of ring){
+    x1=Math.min(x1,x);y1=Math.min(y1,y);x2=Math.max(x2,x);y2=Math.max(y2,y);
+  }
+  return {x1:Math.max(0,x1-margin),y1:Math.max(0,y1-margin),
+    x2:Math.min(doc.cols,x2+margin),y2:Math.min(doc.rows,y2+margin)};
+}
+function inkPath(c,points){
+  c.moveTo(...points[0]);
+  for(let i=1;i<points.length;i++)c.lineTo(...points[i]);
+}
+function paintArea(c,area){
+  c.beginPath();
+  for(const ring of area.rings){inkPath(c,ring);c.closePath()}
+  c.fill("evenodd");
+}
+function paintGesture(c,d){
+  const {points,width,outline}=d;
+  c.beginPath();
+  if(outline&&points.length>2){
+    inkPath(c,points);c.closePath();c.fill();
+  }else if(points.length===1){
+    c.arc(...points[0],width/2,0,TAU);c.fill();
+  }else{
+    c.lineWidth=width;c.lineCap="round";c.lineJoin="round";
+    inkPath(c,points);c.stroke();
+  }
+}
+// Iterative Douglas–Peucker. A closed ring starts and ends at the same vertex.
+function simplifyInk(points,tolerance){
+  const last=points.length-1,keep=new Uint8Array(points.length),stack=[0,last];
+  keep[0]=1;
+  while(stack.length){
+    const end=stack.pop(),start=stack.pop(),[x,y]=points[start],[u,v]=points[end];
+    const a=u-x,b=v-y,len=a*a+b*b;
+    let best=tolerance*tolerance,at=-1;
+    for(let i=start+1;i<end;i++){
+      const dx=points[i][0]-x,dy=points[i][1]-y;
+      const t=len?clamp((dx*a+dy*b)/len,0,1):0;
+      const dist=(dx-a*t)**2+(dy-b*t)**2;
+      if(dist>best){best=dist;at=i}
+    }
+    if(at!==-1){keep[at]=1;stack.push(start,at,at,end)}
+  }
+  return points.filter((_,i)=>keep[i]);
+}
+function traceInk({x1,y1,x2,y2},paint){
+  if(x2<=x1||y2<=y1)return [];
+  const scale=Math.min(64,2200/Math.max(x2-x1,y2-y1));
+  const canvas=document.createElement("canvas"),w=canvas.width=Math.ceil((x2-x1)*scale)+2,h=canvas.height=Math.ceil((y2-y1)*scale)+2;
+  const c=canvas.getContext("2d",{willReadFrequently:true});
+  c.setTransform(scale,0,0,scale,1-x1*scale,1-y1*scale);
+  c.beginPath();c.rect(x1,y1,x2-x1,y2-y1);c.clip();
+  paint(c);
+  const data=c.getImageData(0,0,w,h).data;
+  canvas.width=canvas.height=1;
+  const inside=k=>data[k*4+3]>=128;
+  // Directed boundary edges. Keeping the filled pixel to the right separates
+  // diagonally touching islands. Inner loops become holes in the even-odd fill.
+  const edges=new Map();
+  function edge(i,d){edges.set(i,(edges.get(i)||0)|(1<<d))}
+  for(let y=1;y<h-1;y++)for(let k=y*w+1;k<(y+1)*w-1;k++)if(inside(k)){
+    if(!inside(k-w))edge(k,0);
+    if(!inside(k+1))edge(k+1,1);
+    if(!inside(k+w))edge(k+1+w,2);
+    if(!inside(k-1))edge(k+w,3);
+  }
+  const rings=[],step=[1,w,-1,-w];
+  while(edges.size){
+    const first=edges.keys().next().value,points=[];
+    let i=first,dir=0;
+    do{
+      const options=edges.get(i);
+      if(!options)break;
+      points.push([i%w,Math.floor(i/w)]);
+      for(const turn of [1,0,3,2]){
+        const d=(dir+turn)%4;
+        if(options&(1<<d)){dir=d;break}
+      }
+      const rest=options^(1<<dir);
+      if(rest)edges.set(i,rest);else edges.delete(i);
+      i+=step[dir];
+    }while(i!==first);
+    if(i!==first)continue;
+    points.push(points[0]);
+    const path=simplifyInk(points,Math.max(.9,scale*.025));
+    if(path.length>=3)rings.push(path.map(([x,y])=>[inkCoord(Math.min(x2,x1+(x-1)/scale)),inkCoord(Math.min(y2,y1+(y-1)/scale))]));
+  }
+  return rings;
+}
+function eraseAreas(areas,box,erase){
+  const kept=[];
+  let changed=false;
+  for(const area of areas){
+    const b=inkBox(area.rings);
+    if(b.x2<box.x1||b.x1>box.x2||b.y2<box.y1||b.y1>box.y2){kept.push(area);continue}
+    const rings=traceInk(b,c=>{
+      paintArea(c,area);c.globalCompositeOperation="destination-out";erase(c);
+    });
+    changed=true;
+    if(rings.length)kept.push({...area,rings});
+  }
+  return changed?kept:areas;
+}
+function cropInk(areas,cols,rows){
+  if(cols>=doc.cols&&rows>=doc.rows)return areas;
+  const out=[];
+  let changed=false;
+  for(const area of areas){
+    const b=inkBox(area.rings);
+    if(b.x2<=cols&&b.y2<=rows){out.push(area);continue}
+    changed=true;
+    b.x2=Math.min(cols,b.x2);b.y2=Math.min(rows,b.y2);
+    const rings=traceInk(b,c=>paintArea(c,area));
+    if(rings.length)out.push({...area,rings});
+  }
+  return changed?out:areas;
+}
+function drawInk(c,areas){
+  for(const area of areas){
+    c.fillStyle=materialFor(area.material).color;
+    paintArea(c,area);
+  }
+}
+function drawInkPreview(c,d){
+  c.save();
+  const col=d.erase?"#ee4a5e":d.object?(terrainMode?"#849828":"#eb882b"):materialFor(d.material).color;
+  c.fillStyle=c.strokeStyle=col;c.globalAlpha*=(d.erase||d.object) ? .55 : 1;
+  paintGesture(c,d);
+  if(d.outline){
+    c.beginPath();inkPath(c,d.points);c.closePath();
+    c.lineWidth=.055;c.strokeStyle=d.object?"#7b420d":"#3d418b";c.stroke();
+  }
+  c.restore();
+}
+function drawInkCursor(c,p){
+  const erase=!!drag?.erase;
+  c.save();c.beginPath();
+  c.arc(hover.x*p,hover.y*p,inkOutline&&!erase?4:Math.max(2,inkWidth()*p/2),0,TAU);
+  if(!erase){c.fillStyle=inkObject?"#eb882b":materialFor(material).color;c.globalAlpha=.45;c.fill()}
+  c.globalAlpha=1;c.strokeStyle="#fff";c.lineWidth=2.5;c.stroke();
+  c.strokeStyle="#20212a";c.lineWidth=1;c.stroke();c.restore();
+}
+function beginInk(d,p){
+  d.ink=true;d.object=inkObject;d.material=material;d.outline=inkOutline&&!d.erase;
+  d.width=d.outline ? .08 : inkWidth();d.points=[];
+  moveInk(d,p);
+}
+function moveInk(d,p){
+  const x=inkCoord(p.x),y=inkCoord(p.y),last=d.points.at(-1);
+  if(last&&Math.hypot(x-last[0],y-last[1])*layout.cell<.6)return;
+  d.points.push([x,y]);
+}
+
+function ringSize(points){
+  let sum=0;
+  for(let i=0,j=points.length-1;i<points.length;j=i++)sum+=points[j][0]*points[i][1]-points[i][0]*points[j][1];
+  return sum/2;
+}
+function atInk(points,p){return polygonHit({points,x:0,y:0,w:doc.cols,h:doc.rows},p)}
+function materialContour(p){
+  const areas=layer().ink;
+  const hit=areas.findLast(a=>a.rings.filter(r=>atInk(r,p)).length%2);
+  if(!hit)return null;
+  // Composite overlapping strokes of the same material, respecting later paint.
+  const matching=areas.filter(a=>a.material===hit.material);
+  const box=inkBox(matching.flatMap(a=>a.rings));
+  const rings=traceInk(box,c=>{
+    for(const area of areas){
+      c.globalCompositeOperation=area.material===hit.material?"source-over":"destination-out";
+      paintArea(c,area);
+    }
+  });
+  return rings.filter(r=>ringSize(r)>0&&atInk(r,p)).sort((a,b)=>ringSize(a)-ringSize(b))[0];
+}
+function openInkObject(ring,fromPaint=false){
+  // Limit wall count for sprawling outlines and remove sub-pixel loops.
+  let tol=.045,points=ring;
+  while(points.length>256||(points.length>=3&&!simplePolygon(points))){
+    points=simplifyInk([...ring,ring[0]],tol);
+    tol*=1.5;
+  }
+  if(points.length<3||ringSize(points)<.01){notify("Обведите область покрупнее.");return}
+  const b=inkBox([points]),x=Math.floor(b.x1),y=Math.floor(b.y1);
+  const m={kind:"prop",num:nextNumber("prop"),terrain:terrainMode,freehand:true,coating:fromPaint?"base":"",x,y,
+    w:Math.ceil(b.x2)-x,h:Math.ceil(b.y2)-y,points:points.map(([a,b])=>[inkCoord(a-x),inkCoord(b-y)])};
+  if(markOccupied(m,-1)){notify("Здесь уже есть объект. Чтобы изменить его, щёлкните по нему.");return}
+  openMark(m,-1);
+}
+function finishInk(d){
+  const l=layer(),p=d.origin;
+  if(d.object&&!d.erase&&d.points.every(([x,y])=>Math.hypot(p.x-x,p.y-y)*layout.cell<=3)){
+    const index=l.marks.findIndex(m=>m.kind==="prop"&&(m.points?polygonHit(m,p):covers(m,Math.floor(p.x),Math.floor(p.y))));
+    if(index!==-1){openMark(l.marks[index],index);return}
+    const ring=materialContour(p);
+    if(ring){openInkObject(ring,true);return}
+    if(d.outline){notify("Обведите объект или щёлкните по области, нарисованной кистью.");return}
+  }
+  const box=inkBox([d.points],d.outline?0:d.width/2);
+  if(d.erase){
+    const ink=eraseAreas(l.ink,box,c=>paintGesture(c,d));
+    if(ink!==l.ink)editLayer({ink});
+    return;
+  }
+  if(d.outline&&d.points.length<3){notify("Обведите область или выберите «Мазок».");return}
+  const rings=traceInk(box,c=>paintGesture(c,d));
+  if(!rings.length){notify("Обведите область пошире или выберите «Мазок».");return}
+  if(d.object){
+    const outer=rings.filter(r=>ringSize(r)>0);
+    if(outer.length!==1){notify("Обведите один цельный объект без самопересечений.");return}
+    openInkObject(outer[0]);return;
+  }
+  editLayer({ink:[...l.ink,{material:d.material,rings}]});
 }
 
 // Vertex coordinates are local to the prop, so moving a mark or stamping a
@@ -1889,7 +2201,12 @@ function simplePolygon(points){
   }
   return points.length>=3&&canLink(points,points[0],true);
 }
-function validPropPoints(points,w,h){
+function validPropPoints(points,w,h,freehand=false){
+  if(freehand){
+    if(!Array.isArray(points)||points.length<3||points.length>256)return false;
+    return points.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&
+      p[0]>=0&&p[0]<=w&&p[1]>=0&&p[1]<=h)&&ringSize(points)>0&&simplePolygon(points);
+  }
   if(!Array.isArray(points)||points.length<3||points.length>(w+1)*(h+1))return false;
   const coord=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
   if(!points.every(v=>Array.isArray(v)&&v.length===2&&coord(v[0],w)&&coord(v[1],h)))return false;
@@ -1918,8 +2235,14 @@ function polygonData(m){
   if(cached)return cached;
   const cells=new Set();
   let best=-Infinity,label;
-  for(let row=0;row<m.h;row++){
-    const y=row+.5,cuts=[];
+  const heights=Array.from({length:m.h},(_,i)=>i+.5);
+  // Hand-drawn shapes may fit entirely between two cell centres.
+  if(m.freehand){
+    const ys=points.map(p=>p[1]),lo=Math.min(...ys),hi=Math.max(...ys);
+    for(let j=1;j<12;j++)heights.push(lo+(hi-lo)*j/12);
+  }
+  for(const [row,y] of heights.entries()){
+    const cuts=[];
     for(let i=0,j=points.length-1;i<points.length;j=i++){
       const [a,b]=points[j],[u,v]=points[i];
       if((b>y)!==(v>y))cuts.push(a+(u-a)*(y-b)/(v-b));
@@ -1927,7 +2250,7 @@ function polygonData(m){
     cuts.sort((a,b)=>a-b);
     for(let i=1;i<cuts.length;i+=2){
       const left=cuts[i-1],right=cuts[i],x=(left+right)/2;
-      for(let col=Math.ceil(left-.5000001);col+.5<=right+1e-7;col++)cells.add(keyOf(col,row));
+      if(row<m.h)for(let col=Math.ceil(left-.5000001);col+.5<=right+1e-7;col++)cells.add(keyOf(col,row));
       let clearance=(right-left)/2;
       for(let j=0,k=points.length-1;j<points.length;k=j++){
         const [a,b]=points[k],[u,v]=points[j],dx=u-a,dy=v-b;
@@ -1939,6 +2262,7 @@ function polygonData(m){
     }
   }
   // A thin triangle can pass between all cell centres.
+  if(!label)label=points[0];
   if(!cells.size)cells.add(keyOf(Math.floor(label[0]),Math.floor(label[1])));
   const result={cells,label};
   polygonCache.set(points,result);
@@ -1985,7 +2309,7 @@ function propVertexAt(p){
   if(!p||!pointTool()||draftPoints.length)return null;
   let best=null,dist=Math.min(.34,9/layout.cell);
   layer().marks.forEach((m,index)=>{
-    if(!m.points)return;
+    if(!m.points||m.freehand)return;
     m.points.forEach(([x,y],vertex)=>{
       const d=Math.hypot(m.x+x-p.x,m.y+y-p.y);
       if(d<dist){dist=d;best={index,vertex}}
@@ -2020,7 +2344,7 @@ function drawPointTool(c,l,p){
   if(!first){
     l.marks.forEach((m,i)=>{
       if(i===active?.index)m=active.next||m;
-      if(!m.points)return;
+      if(!m.points||m.freehand)return;
       propOutline(m).forEach((v,j)=>dot(v,i===hit?.index&&j===hit.vertex?"#7660eb":isTerrain(m)?"#526411":"#ae4904"));
     });
     if(node&&!hit)dot(node,active?.invalid?"#d32842":"#7660eb");
@@ -2080,8 +2404,12 @@ function getSelection(b){
     let ok=true;eachCell(m,k=>{if(!cells.has(k))ok=false});return ok;
   }));
   const round=[...edges.values()].some(e=>e.s.length===5);
-  if(!edges.size&&!marks.size&&![...cells].some(k=>l.free.has(k)||l.materials.has(k)))return null;
-  return {...b,edges,marks,cells,round,shape};
+  const ink=new Set(l.ink.filter(area=>area.rings.every(ring=>ring.every(([x,y])=>{
+    if(!inBox(b,x,y))return false;
+    return !b.mask||cells.has(keyOf(Math.min(b.x+b.w-1,Math.floor(x)),Math.min(b.y+b.h-1,Math.floor(y))));
+  }))));
+  if(!edges.size&&!marks.size&&!ink.size&&![...cells].some(k=>l.free.has(k)||l.materials.has(k)))return null;
+  return {...b,edges,marks,cells,ink,round,shape};
 }
 function beginSelection(d,p){
   d.mode="selection";
@@ -2127,8 +2455,15 @@ function transformSelection(s,b){
   const marks=l.marks.filter(m=>!s.marks.has(m));
   for(const k of s.edges.keys())edges.delete(k);
   for(const k of s.cells){free.delete(k);materials.delete(k)}
-  if(!b)return {edges,free,materials,marks};
+  if(!b)return {edges,free,materials,marks,ink:l.ink.filter(stroke=>!s.ink.has(stroke))};
   const sx=b.w/s.w,sy=b.h/s.h;
+  const movedInk=new Set();
+  const ink=l.ink.map(stroke=>{
+    if(!s.ink.has(stroke))return stroke;
+    const rings=stroke.rings.map(ring=>ring.map(([x,y])=>[inkCoord(b.x+(x-s.x)*sx),inkCoord(b.y+(y-s.y)*sy)]));
+    const next={...stroke,rings};
+    movedInk.add(next);return next;
+  });
   const X=x=>b.x+Math.round((x-s.x)*sx),Y=y=>b.y+Math.round((y-s.y)*sy);
   const moved=new Map(),circles=new Map();
   let nextShape=null;
@@ -2185,8 +2520,8 @@ function transformSelection(s,b){
     const y=clamp(point?Math.floor(b.y+(m.y-s.y+.5)*sy):Y(m.y),b.y,b.y+b.h-1);
     const next={...m,x,y,w:point?1:Math.max(1,X(m.x+m.w)-x),h:point?1:Math.max(1,Y(m.y+m.h)-y)};
     if(m.points&&(sx!==1||sy!==1)){
-      const vertices=m.points.map(([u,v])=>[X(m.x+u)-x,Y(m.y+v)-y]);
-      if(!validPropPoints(vertices,next.w,next.h)){
+      const vertices=m.points.map(([u,v])=>m.freehand?[inkCoord(u*next.w/m.w),inkCoord(v*next.h/m.h)]:[X(m.x+u)-x,Y(m.y+v)-y]);
+      if(!validPropPoints(vertices,next.w,next.h,m.freehand)){
         conflict="При таком размере вершины совпадают или стороны пересекаются.";
         marks.push(m);continue;
       }
@@ -2203,7 +2538,7 @@ function transformSelection(s,b){
     }
     used[m.kind].add(k);
   });
-  return {edges,free,materials,marks,mask,moved,movedMarks,conflict,nextShape};
+  return {edges,free,materials,marks,ink,mask,moved,movedMarks,movedInk,conflict,nextShape};
 }
 function finishSelection(d){
   if(d.action==="box"){
@@ -2216,11 +2551,11 @@ function finishSelection(d){
     selection=getSelection(b);
     if(!selection)notify("В этой области нет целых стен или разметки.");
   }else if(d.changed){
-    const {mask,moved,movedMarks,conflict,nextShape,...patch}=d.ghost;
+    const {mask,moved,movedMarks,movedInk,conflict,nextShape,...patch}=d.ghost;
     if(conflict){notify(conflict+" Выберите другое место или размер.");return}
     const round=selection.round,masked=!!selection.mask;
     editLayer(patch);
-    selection={...d.box,mask:masked?mask:null,cells:mask,marks:movedMarks,edges:moved,round,shape:nextShape};
+    selection={...d.box,mask:masked?mask:null,cells:mask,marks:movedMarks,ink:movedInk,edges:moved,round,shape:nextShape};
   }
   render();
 }
@@ -2353,7 +2688,8 @@ function drawTerrainProps(c,l,p,alpha=1,interactive=false){
     const points=propOutline(m);
     c.beginPath();c.moveTo(...points[0]);
     for(const v of points.slice(1))c.lineTo(...v);
-    c.closePath();c.fillStyle="#b7cd484f";c.fill();
+    c.closePath();
+    if(!m.coating){c.fillStyle="#b7cd484f";c.fill()}
     c.lineJoin="round";c.lineWidth=Math.max(1/p,.07);c.strokeStyle="#526411";c.stroke();
     if(interactive&&tool==="prop"&&p>=16&&!m.points){
       c.lineWidth=.04;c.fillStyle="#d9f36a";
@@ -2371,6 +2707,16 @@ function drawCells(c,l,p,alpha=1,interactive=false){
     c.fillStyle=col;c.fillRect(k%200,Math.floor(k/200),1.004,1.004);
   }
   drawTerrain(c,l,stroke);
+  drawInk(c,l.ink);
+  const moving=interactive&&drag?.mode==="markup"&&drag.next?drag:null;
+  function coating(m){
+    if(!m.coating||m.coating==="base")return;
+    c.fillStyle=materialFor(m.coating).color;
+    paintArea(c,{rings:[propOutline(m)]});
+  }
+  l.marks.forEach((m,i)=>{if(i!==moving?.index)coating(m)});
+  if(moving&&!moving.erase)coating(moving.next);
+  if(interactive&&drag?.ink)drawInkPreview(c,drag);
   c.lineWidth=.055;c.strokeStyle="#008799";c.beginPath();
   function stripes(k){
     const x=k%200,y=Math.floor(k/200);
@@ -2397,7 +2743,7 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
   if(active&&!active.erase)marks.push(active.next);
   const cell=interactive&&hover&&!hand&&!aligning?cellAt(hover):null;
   c.save();c.scale(p,p);
-  if(interactive&&cell&&!drag&&planning.includes(tool)&&!pointTool()){
+  if(interactive&&cell&&!drag&&planning.includes(tool)&&tool!=="ink"&&!pointTool()){
     const {x,y}=cell;
     const r=["surface","free","rub"].includes(tool)&&brushMode==="paint"?(+$("brushSize").value-1)/2:0;
     c.strokeStyle="#6851d9";c.lineWidth=1.7/p;c.strokeRect(x-r,y-r,1+r*2,1+r*2);
@@ -2416,7 +2762,8 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
       c.moveTo(...points[0]);for(const v of points.slice(1))c.lineTo(...v);c.closePath();
     }else if(m.oval)c.ellipse(m.x+m.w/2,m.y+m.h/2,m.w/2-.09,m.h/2-.09,0,0,TAU);
     else c.rect(m.x+.09,m.y+.09,m.w-.18,m.h-.18);
-    c.fillStyle="#ff9a364d";c.fill();c.lineWidth=.06;c.strokeStyle="#a74804";c.setLineDash([.17,.09]);c.stroke();
+    if(!m.coating){c.fillStyle="#ff9a364d";c.fill()}
+    c.lineWidth=.06;c.strokeStyle="#a74804";c.setLineDash([.17,.09]);c.stroke();
   }
   c.restore();c.textAlign="center";c.textBaseline="middle";
   const counts=new Map();
@@ -2556,6 +2903,7 @@ function drawBoard(){
     drawWalls(c,f.edges,p,alpha);c.restore();
   }else drawWalls(c,f.edges,p,alpha);
   if(showMarkup)drawMarks(c,f,p,alpha,true);
+  if(tool==="ink"&&hover&&!space&&!hand&&!aligning)drawInkCursor(c,p);
   if(drag?.mode==="draw"){
     if(drag.type==="round"&&drag.preview.length){
       const [x,y,r]=drag.preview[0];
@@ -2589,6 +2937,7 @@ function drawBoard(){
   $("minus").disabled=view.zoom<=.4;$("plus").disabled=view.zoom>=32;
   const pan=space||hand||drag?.mode==="pan";
   board.style.cursor=pan?(drag?"grabbing":"grab"):aligning==="align"?"move":"crosshair";
+  if(!pan&&!aligning&&tool==="ink"&&hover)board.style.cursor="none";
   if(!pan&&!aligning&&propVertexAt(hover))board.style.cursor="move";
   if(!pan&&!aligning&&selection){
     const corner=handleAt(selection,hover);
@@ -2769,7 +3118,7 @@ $("showHex").onclick=()=>showGameGrid(true);
 const shortcutStore="kontur-shortcuts-v1";
 const defaultKeys={
   wall:"1",invisible:"0",door:"2",window:"3",secret:"7",rect:"4",round:"5",semi:"9",select:"8",erase:"6",
-  room:"N",prop:"P",free:"B",surface:"M",light:"L",note:"J",rub:"E",
+  room:"N",prop:"P",free:"B",surface:"M",light:"L",note:"J",ink:"D",rub:"E",
   fit:"F",toggleGrid:"G",showHex:"H"
 };
 const viewActions={fit:"Вписать в окно",toggleGrid:"Показать или скрыть сетку",showHex:"Квадраты и гексы"};
@@ -2782,6 +3131,10 @@ function shortcutKey(code){
 function readShortcuts(){
   try{
     const saved=JSON.parse(localStorage.getItem(shortcutStore));
+    // Older profiles may already have D assigned to a different tool.
+    if(saved&&saved.ink===undefined&&Object.values(saved).includes(defaultKeys.ink)){
+      saved.ink=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].find(k=>!Object.values(saved).includes(k));
+    }
     const keys={...defaultKeys},used=new Set();
     for(const id of shortcutIds){
       const key=saved?.[id]??defaultKeys[id];
@@ -3009,6 +3362,10 @@ function pointerMove(e){
     }else if(drag.mode==="pull"){
       drag.lastPointerX=p.mx;drag.lastPointerY=p.my;
       drag.target=targetPoint(p,e.altKey);
+    }else if(drag.ink){
+      if(e.type==="pointermove"&&!drag.erase)
+        for(const sample of e.getCoalescedEvents?.()||[])moveInk(drag,locate(sample,true));
+      moveInk(drag,p);
     }else if(drag.mode==="markup")moveMarkup(drag,p);
     else if(drag.mode==="selection")moveSelection(drag,p);
     else moveStroke(p,e.shiftKey);
@@ -3056,7 +3413,7 @@ $("minus").onclick=()=>zoomAt(.8);
 $("undo").onclick=()=>draftPoints.length?undoPoint():stepHistory(historyBack,historyNext);
 $("redo").onclick=()=>stepHistory(historyNext,historyBack);
 $("toggleGrid").onclick=()=>{gridVisible=!gridVisible;syncGrid();render()};
-$("clear").onclick=()=>ask("Очистить этаж?","Стены, проёмы и разметка текущего этажа будут удалены. Размер сетки сохранится.","Очистить",()=>editLayer({edges:new Map(),marks:[],free:new Set(),materials:new Map()}));
+$("clear").onclick=()=>ask("Очистить этаж?","Стены, проёмы и разметка текущего этажа будут удалены. Размер сетки сохранится.","Очистить",()=>editLayer({edges:new Map(),marks:[],ink:[],free:new Set(),materials:new Map()}));
 function replacePlan(next,initialTool="wall"){
   const replace=()=>{newPlan(next);selectTool(initialTool)};
   if(doc.levels.length===1&&!hasArt(layer())&&!underlay&&!doc.description&&
@@ -3349,7 +3706,11 @@ function promptGuide(f){
   for(const m of f.marks){
     if(m.kind==="prop"){
       const area=isTerrain(m)?"ландшафтный объект, оливковый контур":"оранжевая область";
-      if(m.points){
+      if(m.freehand){
+        const contour=isTerrain(m)?area:"оранжевый пунктир";
+        const surface=m.coating&&m.coating!=="base"?" Материал — "+materialFor(m.coating).name+".":"";
+        lines.push(markCode(m)+" · "+contour+", объект произвольной формы — "+m.text+"."+surface+" Сохрани форму, размер и положение по нарисованному контуру, включая изгибы и выемки.");
+      }else if(m.points){
         const pixels=propOutline(m).map(([x,y])=>"("+x*doc.px+", "+y*doc.px+")").join(" → ");
         lines.push(markCode(m)+" · "+area+", многоугольник — "+m.text+". Вершины по порядку в пикселях от левого верхнего угла изображения (X вправо, Y вниз) — "+pixels+". Сохрани точный силуэт и все выемки. Оставь пространство за контуром свободным от этого объекта.");
       }else lines.push(markCode(m)+" · "+area+", "+(m.oval?"овал":"прямоугольник")+" "+m.w+" × "+m.h+" кл., верхний левый угол "+pos(m)+" — "+m.text+". В пределах указанной области.");
@@ -3357,9 +3718,11 @@ function promptGuide(f){
     if(m.kind==="light")lines.push(markCode(m)+" · жёлтый значок в клетке "+pos(m)+" — "+m.text+". Оттенок света "+m.color+", радиус около "+m.radius+" кл. Сохрани проходимость пола.");
   }
   if(f.marks.some(isTerrain))lines.push("Покажи ландшафтные объекты целиком строго сверху, сохрани их верхнее покрытие и внешний силуэт по оливковому контуру. Правило снятых крыш на них не распространяется. Убери оливковую разметку, не добавляй по краям объекта стену или ограду.");
-  if(f.materials.size){
+  const coatings=f.marks.map(m=>m.coating).filter(id=>id&&id!=="base");
+  if(f.materials.size||f.ink.length||coatings.length){
     lines.push("Покрытия пола и земли по цвету заливки. Передай фактуру и естественный цвет материала.");
-    for(const key of new Set(f.materials.values())){
+    if(f.ink.length)lines.push("Сохрани плавные очертания нарисованных от руки участков, включая береговые линии. Не выравнивай их по клеткам.");
+    for(const key of new Set([...f.materials.values(),...f.ink.map(area=>area.material),...coatings])){
       const {name,color,description}=materialFor(key);
       const label=Object.hasOwn(palette,key)?name.toLowerCase():name;
       const text=description?label+" — "+description:label;
@@ -3460,7 +3823,7 @@ function chooseFloors(index){
   $("exportScope").value=index===null?"all":String(index);
   $("exportError").hidden=true;
   const floors=allFloors()?doc.levels:[doc.levels[index]];
-  $("inkMarksRow").hidden=!floors.some(f=>f.marks.some(m=>m.kind!=="note")||f.free.size||f.materials.size);
+  $("inkMarksRow").hidden=!floors.some(f=>f.marks.some(m=>m.kind!=="note")||f.free.size||f.materials.size||f.ink.length);
   $("pngSize").textContent=(allFloors()?"Каждый PNG · ":"")+dimensions();
   $("promptLabel").textContent=allFloors()?"Общий промпт":"Промпт для генерации";
   $("exportTip").textContent=allFloors()?"Распакуйте ZIP и приложите все PNG по порядку к тексту из prompt.txt. Для экспорта одного этажа нажмите на его план.":"Приложите PNG к промпту. После генерации проверьте расположение стен через «Сверить с картой».";
@@ -3527,10 +3890,10 @@ function emitTerrainWalls(f,emit){
   const straight=new Map();
   for(const m of f.marks){
     if(!isTerrain(m))continue;
-    if(m.points){
+    if(m.points&&!m.freehand){
       const points=propOutline(m);
       points.forEach((v,i)=>paint(straight,line(...v,...points[(i+1)%points.length]),"terrain"));
-    }else if(m.oval){
+    }else if(m.oval||m.freehand){
       const points=propOutline(m);
       points.forEach((v,i)=>emit("terrain",[...v,...points[(i+1)%points.length]]));
     }else{

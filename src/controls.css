@@ -124,6 +124,17 @@
 #brushSizeRow{gap:7px;font-size:12px}
 #brushSizeRow input{min-width:0;flex:1;margin:5px 0}
 #brushLabel{white-space:nowrap}
+#markTools .tool[data-tool="ink"] .ico{color:#ff9084}
+#coating{display:block;margin-top:6px;width:100%;max-width:100%;padding:7px;background:var(--input);border:1px solid #3b3c47;border-radius:7px;color:var(--ink)}
+#inkControls .tabs button{gap:5px}
+#inkControls .ico{width:16px;height:16px}
+#inkControls #paintGround{flex:1.25}
+#inkControls #inkHelp{margin:6px 0 10px}
+#surfaceInk,#objectInk{height:31px;font-size:12px;margin:7px 0}
+#surfaceInk .ico,#objectInk .ico{width:16px}
+#inkSizeRow{gap:7px;font-size:12px;margin:7px 0}
+#inkSize{flex:1;min-width:0;margin:5px 0}
+#inkLabel{white-space:nowrap;font-variant-numeric:tabular-nums}
 #toolList .tool[data-tool="secret"] .ico{color:#ff829c}
 #toolList .tool[data-tool="invisible"] .ico{color:#65caff}
 @media(min-width:701px){

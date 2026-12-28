@@ -47,16 +47,28 @@
       </div>
       <div id="markTools" hidden></div>
       <div id="toolOptions" hidden>
-        <div id="brushControls" hidden>
-          <div id="materialTools" hidden>
-            <div id="materials">
-              <button id="addMaterial" class="outline wide"><i data-icon="plus"></i>Свой материал</button>
-            </div>
-            <div id="customMaterials"></div>
+        <div id="inkControls" hidden>
+          <div class="tabs" role="group" aria-label="Что рисовать кистью">
+            <button id="paintGround"><i data-icon="surface"></i>Материал</button>
+            <button id="paintObject"><i data-icon="prop"></i>Объект</button>
           </div>
+          <div class="tabs" role="group" aria-label="Форма кисти">
+            <button id="inkStroke">Мазок</button><button id="inkFill">Контур</button>
+          </div>
+          <label class="row" id="inkSizeRow">Диаметр<input type="range" min="2" max="60" value="14" id="inkSize"><span id="inkLabel"></span></label>
+          <p id="inkHelp"></p>
+        </div>
+        <div id="materialTools" hidden>
+          <div id="materials">
+            <button id="addMaterial" class="outline wide"><i data-icon="plus"></i>Свой материал</button>
+          </div>
+          <div id="customMaterials"></div>
+        </div>
+        <div id="brushControls" hidden>
           <div class="tabs" id="brushMode"><button data-brush="paint">Кисть</button><button data-brush="box">Зона</button><button data-brush="fill">Залить</button></div>
           <label class="row" id="brushSizeRow">Кисть <input id="brushSize" type="range" min="1" max="7" step="2" value="1"><span id="brushLabel">1 × 1</span></label>
           <p id="brushHint"></p>
+          <button class="outline wide" id="surfaceInk"><i data-icon="ink"></i>От руки</button>
         </div>
         <div id="objectMode" hidden>
           <div class="tabs" role="group" aria-label="Тип объекта">
@@ -66,6 +78,7 @@
           <div class="tabs" id="propShape" role="group" aria-label="Форма объекта">
             <button id="squareProp">Прямоуг.</button><button id="roundProp">Овал</button><button id="polyProp">По точкам</button>
           </div>
+          <button class="outline wide" id="objectInk"><i data-icon="ink"></i>От руки</button>
           <div id="polyActions" class="row" hidden>
             <button id="polyUndo" class="icon" title="Убрать точку (Backspace)" aria-label="Убрать точку"><i data-icon="undo"></i></button>
             <button id="polyFinish" class="primary" title="Замкнуть контур (Enter)">Замкнуть</button>
@@ -219,6 +232,7 @@
     <div class="dialogHeader"><h1 id="markTitle"></h1><button type="button" class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
     <label id="numberRow">Номер помещения<input id="roomNum" required type="number" min="1" max="9999" step="1"></label>
     <label>Описание для генератора<textarea id="markText" maxlength="600" required></textarea></label>
+    <label id="coatingRow" hidden>Материал объекта<select id="coating"></select></label>
     <div id="terrainControls" hidden>
       <label class="tick"><input id="terrainMark" type="checkbox">Ландшафтный объект</label>
       <p id="terrainHelp"></p>
@@ -317,6 +331,8 @@
   <p>Колесо меняет масштаб. Чтобы переместить лист, выберите руку или удерживайте пробел. <span data-key="fit"></span> вписывает план в окно, <span data-key="toggleGrid"></span> скрывает сетку. Ctrl+Z отменяет последнее действие, Ctrl+Y повторяет.</p>
   <p>«Выделить» (<span data-key="select"></span>) распознаёт замкнутую комнату по щелчку. Для сложного участка протяните рамку. Тяните за середину для переноса, за углы для изменения размера. Клавиша Esc снимает выделение.</p>
   <h3>3. Разметьте карту</h3>
+  <p>«Кисть» (<span data-key="ink"></span>) рисует без привязки к клеткам. В режиме «Материал» выберите воду, землю или свой материал. «Мазок» рисует полосу выбранной ширины. «Контур» замкнёт и заполнит область, когда вы отпустите кнопку мыши. ПКМ стирает покрытие кисти.</p>
+  <p>Для озера нарисуйте воду, переключите кисть на «Объект» и щёлкните по воде. Введите описание, например «Озеро с камышом у берега». Можно сразу нарисовать объект мазком или обвести его контур. Для правки и переноса используйте «Объект» на панели.</p>
   <p>На вкладке «Разметка» поставьте номер помещения, протяните рамку объекта или укажите источник света. Щелчок по метке открывает описание, перетаскивание сдвигает её. Выберите образец в списке «Повторить», чтобы расставить копии. Один номер можно дать нескольким комнатам.</p>
   <p>«Объект → Ландшафтный» подходит для палаток, скал и других препятствий. В Foundry по оливковому контуру появятся ландшафтные стены. Сам объект виден, за ним обзор перекрыт. Внутрь войти нельзя. Чтобы изменить тип, щёлкните по объекту инструментом «Объект».</p>
   <p>«Объект → По точкам» позволяет обвести скалу или завал. Поставьте минимум три точки на узлах сетки. Замкните контур щелчком по первой точке, кнопкой «Замкнуть» или Enter. ПКМ или Backspace убирает последнюю точку, Esc отменяет контур. Чтобы изменить форму, потяните за вершину. Чтобы переместить объект, потяните внутри него.</p>

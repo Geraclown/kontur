@@ -67,7 +67,7 @@ function propOutline({x,y,w,h,oval,points}){
   });
 }
 function usePropStyle(m){
-  propShape=m.points?"polygon":m.oval?"oval":"rect";
+  propShape=m.freehand?"rect":m.points?"polygon":m.oval?"oval":"rect";
   terrainMode=isTerrain(m);
 }
 function markCode(m){
@@ -84,7 +84,7 @@ function nextNumber(kind){
   return n;
 }
 function templateKey(m){
-  return m.kind==="room"?m.num:JSON.stringify([m.text,m.color,m.radius,m.game,m.oval,m.w,m.h,isTerrain(m),m.points]);
+  return m.kind==="room"?m.num:JSON.stringify([m.text,m.color,m.radius,m.game,m.oval,m.w,m.h,isTerrain(m),m.freehand,m.coating,m.points]);
 }
 function syncMarkup(){
   const plan=!planning.includes(tool),brush=["free","surface","rub"].includes(tool);
@@ -92,7 +92,11 @@ function syncMarkup(){
   $("markTools").hidden=plan;$("toolList").hidden=!plan;$("toolOptions").hidden=plan;
   $("semiOptions").hidden=tool!=="semi";
   $("showMarks").setAttribute("aria-pressed",showMarkup);$("showMarks").innerHTML=icon(showMarkup?"eye":"off");
-  $("materialTools").hidden=tool!=="surface";$("brushControls").hidden=!brush;
+  $("materialTools").hidden=tool!=="surface"&&!(tool==="ink"&&!inkObject);
+  $("surfaceInk").hidden=tool!=="surface";
+  $("brushControls").hidden=!brush;
+  $("inkControls").hidden=tool!=="ink";
+  if(tool==="ink")syncInk();
   $("brushSizeRow").hidden=brushMode!=="paint";
   $("brushLabel").textContent=$("brushSize").value+" × "+$("brushSize").value;
   $("brushHint").textContent=tool==="rub"?"Стирает все виды разметки. Стены останутся.":(brushMode==="fill"?"Заливка до стен и проёмов. ":"")+"ПКМ стирает только этот слой.";
@@ -159,6 +163,14 @@ function openMark(m,index){
   $("deleteMark").hidden=index===-1;
   $("markHelp").textContent=(room?"У одинаковых номеров на этаже одно описание.":light?"«Повторить» сохранит точку и включит расстановку копий.":"Зона "+m.w+" × "+m.h+" кл. Размеры попадут в промпт.")+" Ctrl+Enter сохраняет.";
   if(m.points)$("markHelp").textContent="Вершин — "+m.points.length+" · Размер "+m.w+" × "+m.h+" кл. После сохранения можно потянуть за любую вершину.";
+  $("coatingRow").hidden=!m.freehand;
+  if(m.freehand){
+    const select=$("coating");
+    select.replaceChildren(new Option("Цвет разметки",""),new Option("Оставить заливку плана","base"));
+    for(const [id,mat] of Object.entries({...palette,...doc.customMaterials}))select.add(new Option(mat.name,id));
+    select.value=m.coating||"";
+    $("markHelp").textContent=m.coating==="base"?"Объект повторит внешний контур заливки. Позже объект и материал можно менять отдельно.":"Выберите материал или оставьте цвет разметки. Для переноса используйте инструмент «Объект».";
+  }
   $("markBox").showModal();$("markText").focus();
 }
 $("roomNum").oninput=()=>{
@@ -193,7 +205,9 @@ function saveMark(repeat){
   if(!text){$("markText").setCustomValidity("Введите описание");$("markText").reportValidity();return}
   const extra=m.kind==="room"?{num:$("roomNum").valueAsNumber}:m.kind==="light"?
     {game:$("gameLight").checked,color:$("lightColor").value,radius:$("lightRadius").valueAsNumber}:{terrain:$("terrainMark").checked};
+  if(m.freehand)extra.coating=$("coating").value;
   if(m.kind==="prop"&&(repeat||index<0))usePropStyle({...m,...extra});
+  if(repeat&&tool==="ink")selectTool("prop");
   $("markBox").close();placeMark({...m,...extra,text},index,repeat);
 }
 $("markForm").onsubmit=e=>{e.preventDefault();saveMark(false)};
@@ -206,6 +220,7 @@ function stamp(c,cells){
 function beginMarkup(d,p,erase){
   d.mode="markup";d.erase=erase||tool==="rub";d.first=cellAt(p);
   if(!showMarkup){showMarkup=true;syncMarkup()}
+  if(tool==="ink"){beginInk(d,p);return}
   if(["free","surface","rub"].includes(tool)){
     d.cells=brushMode==="fill"?enclosed(d.first).cells:new Set();
     if(tool==="free"&&!d.erase){
@@ -261,6 +276,7 @@ function finishMarkup(d){
   if(d.point){if(d.erase)undoPoint();else addPropPoint(d.node);return}
   if(d.invalid){notify("Стороны контура не должны пересекаться.");return}
   const l=layer();
+  if(d.ink){finishInk(d);return}
   if(d.cells){
     const free=new Set(l.free),materials=new Map(l.materials);
     let marks=l.marks,skipped=false;
@@ -278,7 +294,13 @@ function finishMarkup(d){
     }
     if(skipped)notify("Клетки с объектами пропущены.");
     if(tool==="free"&&free.size===l.free.size)return;
-    editLayer({free,materials,marks});return;
+    let ink=l.ink;
+    if(ink.length&&(tool==="rub"||tool==="surface")&&d.cells.size){
+      const cells=[...d.cells].map(k=>[k%200,Math.floor(k/200)]);
+      const box=inkBox([cells]);box.x2++;box.y2++;
+      ink=eraseAreas(ink,box,c=>{for(const [x,y] of cells)c.fillRect(x,y,1,1)});
+    }
+    editLayer({free,materials,marks,ink});return;
   }
   const {index,next:m}=d;
   if(d.erase){

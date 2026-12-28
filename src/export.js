@@ -78,7 +78,11 @@ function promptGuide(f){
   for(const m of f.marks){
     if(m.kind==="prop"){
       const area=isTerrain(m)?"ландшафтный объект, оливковый контур":"оранжевая область";
-      if(m.points){
+      if(m.freehand){
+        const contour=isTerrain(m)?area:"оранжевый пунктир";
+        const surface=m.coating&&m.coating!=="base"?" Материал — "+materialFor(m.coating).name+".":"";
+        lines.push(markCode(m)+" · "+contour+", объект произвольной формы — "+m.text+"."+surface+" Сохрани форму, размер и положение по нарисованному контуру, включая изгибы и выемки.");
+      }else if(m.points){
         const pixels=propOutline(m).map(([x,y])=>"("+x*doc.px+", "+y*doc.px+")").join(" → ");
         lines.push(markCode(m)+" · "+area+", многоугольник — "+m.text+". Вершины по порядку в пикселях от левого верхнего угла изображения (X вправо, Y вниз) — "+pixels+". Сохрани точный силуэт и все выемки. Оставь пространство за контуром свободным от этого объекта.");
       }else lines.push(markCode(m)+" · "+area+", "+(m.oval?"овал":"прямоугольник")+" "+m.w+" × "+m.h+" кл., верхний левый угол "+pos(m)+" — "+m.text+". В пределах указанной области.");
@@ -86,9 +90,11 @@ function promptGuide(f){
     if(m.kind==="light")lines.push(markCode(m)+" · жёлтый значок в клетке "+pos(m)+" — "+m.text+". Оттенок света "+m.color+", радиус около "+m.radius+" кл. Сохрани проходимость пола.");
   }
   if(f.marks.some(isTerrain))lines.push("Покажи ландшафтные объекты целиком строго сверху, сохрани их верхнее покрытие и внешний силуэт по оливковому контуру. Правило снятых крыш на них не распространяется. Убери оливковую разметку, не добавляй по краям объекта стену или ограду.");
-  if(f.materials.size){
+  const coatings=f.marks.map(m=>m.coating).filter(id=>id&&id!=="base");
+  if(f.materials.size||f.ink.length||coatings.length){
     lines.push("Покрытия пола и земли по цвету заливки. Передай фактуру и естественный цвет материала.");
-    for(const key of new Set(f.materials.values())){
+    if(f.ink.length)lines.push("Сохрани плавные очертания нарисованных от руки участков, включая береговые линии. Не выравнивай их по клеткам.");
+    for(const key of new Set([...f.materials.values(),...f.ink.map(area=>area.material),...coatings])){
       const {name,color,description}=materialFor(key);
       const label=Object.hasOwn(palette,key)?name.toLowerCase():name;
       const text=description?label+" — "+description:label;
@@ -189,7 +195,7 @@ function chooseFloors(index){
   $("exportScope").value=index===null?"all":String(index);
   $("exportError").hidden=true;
   const floors=allFloors()?doc.levels:[doc.levels[index]];
-  $("inkMarksRow").hidden=!floors.some(f=>f.marks.some(m=>m.kind!=="note")||f.free.size||f.materials.size);
+  $("inkMarksRow").hidden=!floors.some(f=>f.marks.some(m=>m.kind!=="note")||f.free.size||f.materials.size||f.ink.length);
   $("pngSize").textContent=(allFloors()?"Каждый PNG · ":"")+dimensions();
   $("promptLabel").textContent=allFloors()?"Общий промпт":"Промпт для генерации";
   $("exportTip").textContent=allFloors()?"Распакуйте ZIP и приложите все PNG по порядку к тексту из prompt.txt. Для экспорта одного этажа нажмите на его план.":"Приложите PNG к промпту. После генерации проверьте расположение стен через «Сверить с картой».";
@@ -256,10 +262,10 @@ function emitTerrainWalls(f,emit){
   const straight=new Map();
   for(const m of f.marks){
     if(!isTerrain(m))continue;
-    if(m.points){
+    if(m.points&&!m.freehand){
       const points=propOutline(m);
       points.forEach((v,i)=>paint(straight,line(...v,...points[(i+1)%points.length]),"terrain"));
-    }else if(m.oval){
+    }else if(m.oval||m.freehand){
       const points=propOutline(m);
       points.forEach((v,i)=>emit("terrain",[...v,...points[(i+1)%points.length]]));
     }else{

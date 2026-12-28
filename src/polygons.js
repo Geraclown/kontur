@@ -30,7 +30,12 @@ function simplePolygon(points){
   }
   return points.length>=3&&canLink(points,points[0],true);
 }
-function validPropPoints(points,w,h){
+function validPropPoints(points,w,h,freehand=false){
+  if(freehand){
+    if(!Array.isArray(points)||points.length<3||points.length>256)return false;
+    return points.every(p=>Array.isArray(p)&&p.length===2&&p.every(Number.isFinite)&&
+      p[0]>=0&&p[0]<=w&&p[1]>=0&&p[1]<=h)&&ringSize(points)>0&&simplePolygon(points);
+  }
   if(!Array.isArray(points)||points.length<3||points.length>(w+1)*(h+1))return false;
   const coord=(n,max)=>Number.isInteger(n)&&n>=0&&n<=max;
   if(!points.every(v=>Array.isArray(v)&&v.length===2&&coord(v[0],w)&&coord(v[1],h)))return false;
@@ -59,8 +64,14 @@ function polygonData(m){
   if(cached)return cached;
   const cells=new Set();
   let best=-Infinity,label;
-  for(let row=0;row<m.h;row++){
-    const y=row+.5,cuts=[];
+  const heights=Array.from({length:m.h},(_,i)=>i+.5);
+  // Hand-drawn shapes may fit entirely between two cell centres.
+  if(m.freehand){
+    const ys=points.map(p=>p[1]),lo=Math.min(...ys),hi=Math.max(...ys);
+    for(let j=1;j<12;j++)heights.push(lo+(hi-lo)*j/12);
+  }
+  for(const [row,y] of heights.entries()){
+    const cuts=[];
     for(let i=0,j=points.length-1;i<points.length;j=i++){
       const [a,b]=points[j],[u,v]=points[i];
       if((b>y)!==(v>y))cuts.push(a+(u-a)*(y-b)/(v-b));
@@ -68,7 +79,7 @@ function polygonData(m){
     cuts.sort((a,b)=>a-b);
     for(let i=1;i<cuts.length;i+=2){
       const left=cuts[i-1],right=cuts[i],x=(left+right)/2;
-      for(let col=Math.ceil(left-.5000001);col+.5<=right+1e-7;col++)cells.add(keyOf(col,row));
+      if(row<m.h)for(let col=Math.ceil(left-.5000001);col+.5<=right+1e-7;col++)cells.add(keyOf(col,row));
       let clearance=(right-left)/2;
       for(let j=0,k=points.length-1;j<points.length;k=j++){
         const [a,b]=points[k],[u,v]=points[j],dx=u-a,dy=v-b;
@@ -80,6 +91,7 @@ function polygonData(m){
     }
   }
   // A thin triangle can pass between all cell centres.
+  if(!label)label=points[0];
   if(!cells.size)cells.add(keyOf(Math.floor(label[0]),Math.floor(label[1])));
   const result={cells,label};
   polygonCache.set(points,result);
@@ -126,7 +138,7 @@ function propVertexAt(p){
   if(!p||!pointTool()||draftPoints.length)return null;
   let best=null,dist=Math.min(.34,9/layout.cell);
   layer().marks.forEach((m,index)=>{
-    if(!m.points)return;
+    if(!m.points||m.freehand)return;
     m.points.forEach(([x,y],vertex)=>{
       const d=Math.hypot(m.x+x-p.x,m.y+y-p.y);
       if(d<dist){dist=d;best={index,vertex}}
@@ -161,7 +173,7 @@ function drawPointTool(c,l,p){
   if(!first){
     l.marks.forEach((m,i)=>{
       if(i===active?.index)m=active.next||m;
-      if(!m.points)return;
+      if(!m.points||m.freehand)return;
       propOutline(m).forEach((v,j)=>dot(v,i===hit?.index&&j===hit.vertex?"#7660eb":isTerrain(m)?"#526411":"#ae4904"));
     });
     if(node&&!hit)dot(node,active?.invalid?"#d32842":"#7660eb");

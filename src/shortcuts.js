@@ -2,7 +2,7 @@
 const shortcutStore="kontur-shortcuts-v1";
 const defaultKeys={
   wall:"1",invisible:"0",door:"2",window:"3",secret:"7",rect:"4",round:"5",semi:"9",select:"8",erase:"6",
-  room:"N",prop:"P",free:"B",surface:"M",light:"L",note:"J",rub:"E",
+  room:"N",prop:"P",free:"B",surface:"M",light:"L",note:"J",ink:"D",rub:"E",
   fit:"F",toggleGrid:"G",showHex:"H"
 };
 const viewActions={fit:"Вписать в окно",toggleGrid:"Показать или скрыть сетку",showHex:"Квадраты и гексы"};
@@ -15,6 +15,10 @@ function shortcutKey(code){
 function readShortcuts(){
   try{
     const saved=JSON.parse(localStorage.getItem(shortcutStore));
+    // Older profiles may already have D assigned to a different tool.
+    if(saved&&saved.ink===undefined&&Object.values(saved).includes(defaultKeys.ink)){
+      saved.ink=[..."ABCDEFGHIJKLMNOPQRSTUVWXYZ"].find(k=>!Object.values(saved).includes(k));
+    }
     const keys={...defaultKeys},used=new Set();
     for(const id of shortcutIds){
       const key=saved?.[id]??defaultKeys[id];

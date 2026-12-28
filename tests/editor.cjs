@@ -373,6 +373,33 @@ async function check(browser){
   assert.equal(await keyFor("select").textContent(),"8");
   assert.equal(await keyFor("surface").textContent(),"M");
   assert.equal(await page.getAttribute("#fit","aria-keyshortcuts"),"F");
+
+  // Join water painted across multiple strokes into a single described shape.
+  await click("new");await click("accept");await press("d");
+  await page.click('#materials [data-material="water"]');
+  await draw(3.35,5.25,8.2,5.25);await draw(8,5.25,10.8,7.2);
+  const paintedWater=await snapshot();
+  assert.equal(paintedWater.levels[0].ink.length,2);
+  assert.equal((await plan()).walls.length,0);
+  await draw(5,4,5,6,"right");await press("Control+z");
+  assert.deepEqual(await snapshot(),paintedWater);
+  await click("paintObject");await draw(4,5.25);
+  assert.equal(await page.inputValue("#coating"),"base");
+  await page.fill("#markText","Озеро с камышом");await click("applyMark");
+  const pond=(await snapshot()).levels[0].marks[0];
+  assert.ok(pond.freehand&&pond.x+pond.w>10&&pond.points.some(([x])=>!Number.isInteger(x)));
+  await click("export");
+  const brushPrompt=await page.inputValue("#prompt");
+  assert.match(brushPrompt,/Озеро с камышом/);assert.match(brushPrompt,/вода/);
+  await click("inkMarks");assert.doesNotMatch(await page.inputValue("#prompt"),/Озеро с камышом/);
+  await click("inkMarks");await press("Escape");
+  await page.mouse.move(...await point(14.3,4.1));await page.mouse.down();
+  for(const v of [[17.6,3.8],[17,5.4],[15,6.5]])await page.mouse.move(...await point(...v));
+  await page.mouse.up();await page.fill("#markText","Скала");await click("terrainMark");await click("applyMark");
+  const brushPlan=await snapshot(),cliffWalls=(await plan()).walls;
+  assert.equal(cliffWalls.length,brushPlan.levels[0].marks[1].points.length);
+  assert.ok(cliffWalls.every(w=>w.sight===10&&w.move===20));
+  await page.reload();assert.deepEqual(await snapshot(),brushPlan);
   assert.deepEqual(errors,[]);
 }
 (async()=>{

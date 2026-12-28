@@ -105,7 +105,8 @@ function drawTerrainProps(c,l,p,alpha=1,interactive=false){
     const points=propOutline(m);
     c.beginPath();c.moveTo(...points[0]);
     for(const v of points.slice(1))c.lineTo(...v);
-    c.closePath();c.fillStyle="#b7cd484f";c.fill();
+    c.closePath();
+    if(!m.coating){c.fillStyle="#b7cd484f";c.fill()}
     c.lineJoin="round";c.lineWidth=Math.max(1/p,.07);c.strokeStyle="#526411";c.stroke();
     if(interactive&&tool==="prop"&&p>=16&&!m.points){
       c.lineWidth=.04;c.fillStyle="#d9f36a";
@@ -123,6 +124,16 @@ function drawCells(c,l,p,alpha=1,interactive=false){
     c.fillStyle=col;c.fillRect(k%200,Math.floor(k/200),1.004,1.004);
   }
   drawTerrain(c,l,stroke);
+  drawInk(c,l.ink);
+  const moving=interactive&&drag?.mode==="markup"&&drag.next?drag:null;
+  function coating(m){
+    if(!m.coating||m.coating==="base")return;
+    c.fillStyle=materialFor(m.coating).color;
+    paintArea(c,{rings:[propOutline(m)]});
+  }
+  l.marks.forEach((m,i)=>{if(i!==moving?.index)coating(m)});
+  if(moving&&!moving.erase)coating(moving.next);
+  if(interactive&&drag?.ink)drawInkPreview(c,drag);
   c.lineWidth=.055;c.strokeStyle="#008799";c.beginPath();
   function stripes(k){
     const x=k%200,y=Math.floor(k/200);
@@ -149,7 +160,7 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
   if(active&&!active.erase)marks.push(active.next);
   const cell=interactive&&hover&&!hand&&!aligning?cellAt(hover):null;
   c.save();c.scale(p,p);
-  if(interactive&&cell&&!drag&&planning.includes(tool)&&!pointTool()){
+  if(interactive&&cell&&!drag&&planning.includes(tool)&&tool!=="ink"&&!pointTool()){
     const {x,y}=cell;
     const r=["surface","free","rub"].includes(tool)&&brushMode==="paint"?(+$("brushSize").value-1)/2:0;
     c.strokeStyle="#6851d9";c.lineWidth=1.7/p;c.strokeRect(x-r,y-r,1+r*2,1+r*2);
@@ -168,7 +179,8 @@ function drawMarks(c,l,p,alpha=1,interactive=false){
       c.moveTo(...points[0]);for(const v of points.slice(1))c.lineTo(...v);c.closePath();
     }else if(m.oval)c.ellipse(m.x+m.w/2,m.y+m.h/2,m.w/2-.09,m.h/2-.09,0,0,TAU);
     else c.rect(m.x+.09,m.y+.09,m.w-.18,m.h-.18);
-    c.fillStyle="#ff9a364d";c.fill();c.lineWidth=.06;c.strokeStyle="#a74804";c.setLineDash([.17,.09]);c.stroke();
+    if(!m.coating){c.fillStyle="#ff9a364d";c.fill()}
+    c.lineWidth=.06;c.strokeStyle="#a74804";c.setLineDash([.17,.09]);c.stroke();
   }
   c.restore();c.textAlign="center";c.textBaseline="middle";
   const counts=new Map();

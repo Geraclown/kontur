@@ -64,7 +64,7 @@ function openMaterial(id=null){
   $("deleteMaterial").hidden=!source;
   $("materialName").value=source?.name||"";$("materialName").setCustomValidity("");
   $("materialDescription").value=source?.description||"";
-  $("materialScope").textContent=source?"Изменения затронут все клетки с этим материалом на всех этажах.":"Материал сохранится в проекте и будет доступен на всех этажах.";
+  $("materialScope").textContent=source?"Изменения затронут все области с этим материалом на всех этажах.":"Материал сохранится в проекте и будет доступен на всех этажах.";
   const used=new Set(Object.entries({...palette,...doc.customMaterials}).filter(([key])=>key!==id).map(([,m])=>m.color));
   const options=$("materialSuggestions");
   options.replaceChildren();
@@ -102,16 +102,16 @@ $("materialForm").onsubmit=e=>{
 };
 $("deleteMaterial").onclick=()=>{
   const id=editingMaterial,m=doc.customMaterials[id];
-  let count=0;
-  for(const l of doc.levels)for(const value of l.materials.values())if(value===id)count++;
-  const detail=count?"Клеток с этой заливкой на всех этажах — "+count+". Заливка исчезнет, остальная разметка сохранится.":"На плане этот материал не используется.";
+  const used=doc.levels.some(l=>[...l.materials.values()].includes(id)||l.ink.some(area=>area.material===id)||l.marks.some(m=>m.coating===id));
+  const detail=used?"Заливка этого материала исчезнет на всех этажах, остальная разметка сохранится.":"На плане этот материал не используется.";
   $("materialBox").close();
   ask("Удалить материал «"+m.name+"»?",detail+" Действие можно отменить.","Удалить",()=>{
     const customMaterials={...doc.customMaterials};delete customMaterials[id];
     const levels=doc.levels.map(l=>{
       const materials=new Map(l.materials);
       for(const [k,value] of materials)if(value===id)materials.delete(k);
-      return {...l,materials};
+      const marks=l.marks.map(m=>m.coating===id?{...m,coating:""}:m);
+      return {...l,materials,marks,ink:l.ink.filter(area=>area.material!==id)};
     });
     commit({...doc,levels,customMaterials});
   });

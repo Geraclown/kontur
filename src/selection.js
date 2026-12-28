@@ -31,8 +31,12 @@ function getSelection(b){
     let ok=true;eachCell(m,k=>{if(!cells.has(k))ok=false});return ok;
   }));
   const round=[...edges.values()].some(e=>e.s.length===5);
-  if(!edges.size&&!marks.size&&![...cells].some(k=>l.free.has(k)||l.materials.has(k)))return null;
-  return {...b,edges,marks,cells,round,shape};
+  const ink=new Set(l.ink.filter(area=>area.rings.every(ring=>ring.every(([x,y])=>{
+    if(!inBox(b,x,y))return false;
+    return !b.mask||cells.has(keyOf(Math.min(b.x+b.w-1,Math.floor(x)),Math.min(b.y+b.h-1,Math.floor(y))));
+  }))));
+  if(!edges.size&&!marks.size&&!ink.size&&![...cells].some(k=>l.free.has(k)||l.materials.has(k)))return null;
+  return {...b,edges,marks,cells,ink,round,shape};
 }
 function beginSelection(d,p){
   d.mode="selection";
@@ -78,8 +82,15 @@ function transformSelection(s,b){
   const marks=l.marks.filter(m=>!s.marks.has(m));
   for(const k of s.edges.keys())edges.delete(k);
   for(const k of s.cells){free.delete(k);materials.delete(k)}
-  if(!b)return {edges,free,materials,marks};
+  if(!b)return {edges,free,materials,marks,ink:l.ink.filter(stroke=>!s.ink.has(stroke))};
   const sx=b.w/s.w,sy=b.h/s.h;
+  const movedInk=new Set();
+  const ink=l.ink.map(stroke=>{
+    if(!s.ink.has(stroke))return stroke;
+    const rings=stroke.rings.map(ring=>ring.map(([x,y])=>[inkCoord(b.x+(x-s.x)*sx),inkCoord(b.y+(y-s.y)*sy)]));
+    const next={...stroke,rings};
+    movedInk.add(next);return next;
+  });
   const X=x=>b.x+Math.round((x-s.x)*sx),Y=y=>b.y+Math.round((y-s.y)*sy);
   const moved=new Map(),circles=new Map();
   let nextShape=null;
@@ -136,8 +147,8 @@ function transformSelection(s,b){
     const y=clamp(point?Math.floor(b.y+(m.y-s.y+.5)*sy):Y(m.y),b.y,b.y+b.h-1);
     const next={...m,x,y,w:point?1:Math.max(1,X(m.x+m.w)-x),h:point?1:Math.max(1,Y(m.y+m.h)-y)};
     if(m.points&&(sx!==1||sy!==1)){
-      const vertices=m.points.map(([u,v])=>[X(m.x+u)-x,Y(m.y+v)-y]);
-      if(!validPropPoints(vertices,next.w,next.h)){
+      const vertices=m.points.map(([u,v])=>m.freehand?[inkCoord(u*next.w/m.w),inkCoord(v*next.h/m.h)]:[X(m.x+u)-x,Y(m.y+v)-y]);
+      if(!validPropPoints(vertices,next.w,next.h,m.freehand)){
         conflict="При таком размере вершины совпадают или стороны пересекаются.";
         marks.push(m);continue;
       }
@@ -154,7 +165,7 @@ function transformSelection(s,b){
     }
     used[m.kind].add(k);
   });
-  return {edges,free,materials,marks,mask,moved,movedMarks,conflict,nextShape};
+  return {edges,free,materials,marks,ink,mask,moved,movedMarks,movedInk,conflict,nextShape};
 }
 function finishSelection(d){
   if(d.action==="box"){
@@ -167,11 +178,11 @@ function finishSelection(d){
     selection=getSelection(b);
     if(!selection)notify("В этой области нет целых стен или разметки.");
   }else if(d.changed){
-    const {mask,moved,movedMarks,conflict,nextShape,...patch}=d.ghost;
+    const {mask,moved,movedMarks,movedInk,conflict,nextShape,...patch}=d.ghost;
     if(conflict){notify(conflict+" Выберите другое место или размер.");return}
     const round=selection.round,masked=!!selection.mask;
     editLayer(patch);
-    selection={...d.box,mask:masked?mask:null,cells:mask,marks:movedMarks,edges:moved,round,shape:nextShape};
+    selection={...d.box,mask:masked?mask:null,cells:mask,marks:movedMarks,ink:movedInk,edges:moved,round,shape:nextShape};
   }
   render();
 }
