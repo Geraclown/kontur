@@ -118,6 +118,7 @@ function renderScenePreview(){
   $("sceneInfo").append(document.createElement("br"),dimensions()+" · Поля 0% · Сдвиг 0, 0",document.createElement("br"),"Уровней — "+doc.levels.length+" · Источников света — "+count);
   const terrain=doc.levels.reduce((n,l)=>n+l.marks.filter(isTerrain).length,0);
   if(terrain)$("sceneInfo").append(document.createElement("br"),"Ландшафтных объектов со стенами — "+terrain);
+  if(doc.levels.some(f=>hasInvisible(f.edges)))$("sceneInfo").append(document.createElement("br"),"Невидимые стены блокируют только движение.");
 }
 for(const id of ["gridType","sceneGridType"]){
   const menu=$(id);

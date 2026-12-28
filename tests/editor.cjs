@@ -310,6 +310,35 @@ async function check(browser){
   assert.ok(shapesPrompt.includes("оливковый контур, многоугольник"));
   assert.ok(shapesPrompt.includes("оранжевая область, многоугольник"));
   assert.ok(shapesPrompt.includes("(400, 400) → (1200, 400)"));
+  await page.keyboard.press("Escape");
+
+  await click("new");await click("accept");
+  await page.keyboard.press("0");
+  assert.equal(await page.getAttribute('[data-tool="invisible"]',"aria-pressed"),"true");
+  await draw(3,4,10,4);await draw(10,4,15,7);
+  const barriers=await snapshot();
+  assert.ok(barriers.levels[0].edges.every(e=>e[0]==="invisible"));
+  const invisible=(await plan()).walls;
+  assert.deepEqual(invisible.map(w=>w.c),[[300,400,1000,400],[1000,400,1500,700]]);
+  for(const w of invisible)assert.deepEqual([w.move,w.sight,w.light,w.sound,w.door],[20,0,0,0,0]);
+  await draw(5.5,4,5.5,4,"right");
+  assert.equal((await plan()).walls.length,3);
+  await click("undo");assert.deepEqual(await snapshot(),barriers);
+  await page.reload();assert.deepEqual(await snapshot(),barriers);
+  await click("export");
+  assert.doesNotMatch(await page.inputValue("#prompt"),/невидим/i);
+  assert.ok(await page.evaluate(()=>{
+    const c=outputCanvas("plan");
+    return c.getContext("2d").getImageData(295,390,1210,320).data.every(v=>v===255);
+  }));
+  await page.keyboard.press("Escape");
+  await tool("wall");await draw(4.5,4);
+  assert.ok((await plan()).walls.some(w=>w.c.join()==="400,400,500,400"&&w.sight===20));
+  await tool("invisible");await draw(4.5,4);
+  assert.deepEqual((await plan()).walls,invisible);
+  await click("addLevel");await click("duplicateLevel");await click("applyLevel");
+  const copied=await plan();
+  for(const l of copied.levels)assert.equal(copied.walls.filter(w=>w.levels[0]===l._id&&w.sound===0).length,2);
   assert.deepEqual(errors,[]);
 }
 (async()=>{

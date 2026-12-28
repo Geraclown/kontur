@@ -2,7 +2,7 @@
 const $=id=>document.getElementById(id);
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const TAU=Math.PI*2;
-const colors={wall:"#000000",door:"#00b95a",window:"#9041ed",secret:"#e44169"};
+const colors={wall:"#000000",invisible:"#0087c6",door:"#00b95a",window:"#9041ed",secret:"#e44169"};
 const toolData=[
   ["wall","Стена","Соедините любые два узла сетки · Shift для направлений через 45°"],
   ["door","Дверь","Щёлкните по стене или протяните вдоль неё"],
@@ -13,6 +13,7 @@ const toolData=[
   ["secret","Тайная дверь","Поставьте дверь на стену · На PNG она скрыта"],
   ["select","Выделить","Щёлкните в комнате или обведите область · Тяните за углы для изменения размера"],
   ["semi","Полукруглая","Протяните прямую стену и сместите курсор в сторону дуги · Shift отражает дугу"],
+  ["invisible","Невидимая стена","Соедините узлы или щёлкните по стене · Блокирует только движение в Foundry · На PNG не видна"],
   ["room","Номер комнаты","Щёлкните внутри помещения · Повторите номер для одинаковых комнат"],
   ["prop","Объект","Протяните область в клетках и опишите объект"],
   ["free","Свободно","Красьте клетки без препятствий · ПКМ стирает только проходы"],
@@ -59,9 +60,16 @@ const symbols={
   reset:"M3 11a9 9 0 1 1 2 7M3 4v7h7"
 };
 symbols.rub=symbols.erase;
+symbols.invisible=symbols.off;
 const icon=name=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+symbols[name]+'"/></svg>';
 document.querySelectorAll("[data-icon]").forEach(el=>el.outerHTML=icon(el.dataset.icon));
-const architecture=["wall","door","window","secret","rect","round","semi","select","erase"];
+const architecture=["wall","invisible","door","window","secret","rect","round","semi","select","erase"];
+const toolDigits="1234567890";
+const isWall=t=>t==="wall"||t==="invisible";
+function hasInvisible(edges){
+  for(const e of edges.values())if(e.t==="invisible")return true;
+  return false;
+}
 const isRoom=t=>["rect","round","semi"].includes(t);
 const planning=["room","prop","free","surface","light","note","rub"];
 const markKeys=["N","P","B","M","L","J","E"];
@@ -77,7 +85,7 @@ for(const type of [...architecture,...planning]){
   button.className="tool";button.dataset.tool=type;
   const curved=type==="round"||type==="semi";
   const txt=curved?title+" комната":title;
-  const hot=i<architecture.length?i+1:markKeys[i-architecture.length];
+  const hot=i<architecture.length?toolDigits[i]:markKeys[i-architecture.length];
   button.title=txt+" ("+hot+")";button.setAttribute("aria-label",txt);
   const dot=colors[type]?'<span class="swatch '+type+'" style="background:'+colors[type]+'"></span>':"";
   const desc=curved?'<span class="moreTitle"> комната</span>':"";

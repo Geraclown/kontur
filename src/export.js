@@ -193,6 +193,7 @@ function chooseFloors(index){
   $("pngSize").textContent=(allFloors()?"Каждый PNG · ":"")+dimensions();
   $("promptLabel").textContent=allFloors()?"Общий промпт":"Промпт для генерации";
   $("exportTip").textContent=allFloors()?"Распакуйте ZIP и приложите все PNG по порядку к тексту из prompt.txt. Для экспорта одного этажа нажмите на его план.":"Приложите PNG к промпту. После генерации проверьте расположение стен через «Сверить с картой».";
+  if(floors.some(f=>hasInvisible(f.edges)))$("exportTip").append(" Невидимые стены попадут в сцену Foundry, но не в PNG.");
   setSaveLabel();renderExportPreviews();refreshPrompt();
 }
 $("exportScope").onchange=e=>chooseFloors(e.target.value==="all"?null:Number(e.target.value));
@@ -282,10 +283,11 @@ function sceneData(){
     const emit=(t,v)=>{
       const c=v.map(n=>Math.round(n*p));
       if((c[0]===c[2])&&(c[1]===c[3]))return;
-      // Foundry 14 Terrain Wall preset: LIMITED for senses, NORMAL for movement.
-      const terrain=t==="terrain",sense=terrain?10:t==="window"?0:20;
+      // Foundry 14: NONE (0), LIMITED (10), NORMAL (20). Windows still stop sound.
+      const sense=t==="invisible"?0:t==="terrain"?10:20;
+      const visual=t==="window"?0:sense;
       walls.push({_id:id("K",walls.length),c,levels:[level],
-        light:sense,sight:sense,move:20,sound:terrain?10:20,door:t==="door"?1:t==="secret"?2:0,ds:0,dir:0});
+        light:visual,sight:visual,move:20,sound:sense,door:t==="door"?1:t==="secret"?2:0,ds:0,dir:0});
     };
     for(const {s,t} of runs(f.edges)){
       if(s.length===4||t==="door"||t==="secret"){emit(t,endpoints(s));continue}

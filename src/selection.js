@@ -97,23 +97,23 @@ function transformSelection(s,b){
     const circleParts=circle(center.cx,center.cy,center.r);
     for(const edge of group.arcs)circles.set(edge.s,circleParts);
   }
-  for(const {s:segment,t} of runs(s.edges).sort((a,b)=>(a.t!=="wall")-(b.t!=="wall"))){
+  for(const {s:segment,t} of runs(s.edges).sort((a,b)=>isWall(b.t)-isWall(a.t))){
     const [x,y,u,v,n]=segment;
     if(n){
       const seg=circles.get(segment),i=Math.round(v*seg.length/n),j=Math.round((v+1)*seg.length/n);
       const parts=seg.slice(i,j);
-      if(!parts.length&&t!=="wall")parts.push(seg[Math.floor((v+.5)*seg.length/n)]);
+      if(!parts.length&&!isWall(t))parts.push(seg[Math.floor((v+.5)*seg.length/n)]);
       paint(moved,parts,t);
     }else{
       let a=X(x),c=Y(y),z=X(u),f=Y(v);
-      if(t!=="wall"&&z===a&&c===f){
+      if(!isWall(t)&&z===a&&c===f){
         if(x!==u)z+=a===b.x+b.w?-1:1;
         else f+=c===b.y+b.h?-1:1;
       }
       paint(moved,line(a,c,z,f),t);
     }
   }
-  for(const {s:seg,t} of moved.values())paint(edges,[seg],t,t==="wall");
+  for(const {s:seg,t} of moved.values())paint(edges,[seg],t,isWall(t));
   const mask=new Set(),roundRoom=s.mask&&nextShape;
   const movedMarks=new Set();
   eachCell(b,(k,x,y)=>{

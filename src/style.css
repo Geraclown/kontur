@@ -119,7 +119,7 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
  #toolList{gap:2px}.tools h2{margin-bottom:10px}.grid{padding:13px 18px}.cell{margin-top:10px}.grid .row{margin-bottom:8px}#reference{padding:16px 17px 4px}
  .bar{padding-top:12px}.dims{margin-top:10px}#help{margin:6px 7px}
 }
-@media(max-width:1080px){
+@media(max-width:1100px){
  :root{--side:218px}header{padding:0 15px}.brand{font-size:20px}.brand+.sep,header .sep{margin:0 9px}
  .tool{gap:9px}.bar{padding-left:15px;padding-right:15px}.grid,#reference{padding-left:15px;padding-right:15px}
  .moreTitle{display:none}

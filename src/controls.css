@@ -90,6 +90,15 @@
 #brushSizeRow input{min-width:0;flex:1;margin:5px 0}
 #brushLabel{white-space:nowrap}
 #toolList .tool[data-tool="secret"] .ico{color:#ff829c}
+#toolList .tool[data-tool="invisible"] .ico{color:#65caff}
+@media(min-width:701px){
+  #toolList .tool[data-tool="invisible"]{gap:0}
+  #toolList .tool[data-tool="invisible"] :is(.ico,.swatch){margin-right:12px}
+}
+@media(min-width:701px) and (max-width:1100px){
+  #toolList .tool[data-tool="invisible"]{font-size:13px}
+  #toolList .tool[data-tool="invisible"] :is(.ico,.swatch){margin-right:7px}
+}
 #markTools .tool[data-tool="room"] .ico{color:#92baff}
 #markTools .tool[data-tool="prop"] .ico{color:#ffa973}
 #markTools .tool[data-tool="free"] .ico{color:#66dbea}
@@ -217,7 +226,9 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   .levelGroup .icon{height:26px}
   .tools{padding:4px 3px}
   #toolList,#markTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
-  #toolList{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #toolList{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #toolList .tool{grid-column:span 2}
+  #toolList :is([data-tool="wall"],[data-tool="invisible"],[data-tool="select"],[data-tool="erase"]){grid-column:span 3}
   #semiOptions{margin:4px 6px 0}
   #semiSides button{height:25px}
   #semiHelp{margin:3px 0;font-size:11px;text-align:center}

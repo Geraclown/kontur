@@ -127,7 +127,7 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
  #toolList{gap:2px}.tools h2{margin-bottom:10px}.grid{padding:13px 18px}.cell{margin-top:10px}.grid .row{margin-bottom:8px}#reference{padding:16px 17px 4px}
  .bar{padding-top:12px}.dims{margin-top:10px}#help{margin:6px 7px}
 }
-@media(max-width:1080px){
+@media(max-width:1100px){
  :root{--side:218px}header{padding:0 15px}.brand{font-size:20px}.brand+.sep,header .sep{margin:0 9px}
  .tool{gap:9px}.bar{padding-left:15px;padding-right:15px}.grid,#reference{padding-left:15px;padding-right:15px}
  .moreTitle{display:none}
@@ -247,6 +247,15 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
 #brushSizeRow input{min-width:0;flex:1;margin:5px 0}
 #brushLabel{white-space:nowrap}
 #toolList .tool[data-tool="secret"] .ico{color:#ff829c}
+#toolList .tool[data-tool="invisible"] .ico{color:#65caff}
+@media(min-width:701px){
+  #toolList .tool[data-tool="invisible"]{gap:0}
+  #toolList .tool[data-tool="invisible"] :is(.ico,.swatch){margin-right:12px}
+}
+@media(min-width:701px) and (max-width:1100px){
+  #toolList .tool[data-tool="invisible"]{font-size:13px}
+  #toolList .tool[data-tool="invisible"] :is(.ico,.swatch){margin-right:7px}
+}
 #markTools .tool[data-tool="room"] .ico{color:#92baff}
 #markTools .tool[data-tool="prop"] .ico{color:#ffa973}
 #markTools .tool[data-tool="free"] .ico{color:#66dbea}
@@ -374,7 +383,9 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   .levelGroup .icon{height:26px}
   .tools{padding:4px 3px}
   #toolList,#markTools{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px}
-  #toolList{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #toolList{grid-template-columns:repeat(6,minmax(0,1fr))}
+  #toolList .tool{grid-column:span 2}
+  #toolList :is([data-tool="wall"],[data-tool="invisible"],[data-tool="select"],[data-tool="erase"]){grid-column:span 3}
   #semiOptions{margin:4px 6px 0}
   #semiSides button{height:25px}
   #semiHelp{margin:3px 0;font-size:11px;text-align:center}
@@ -705,7 +716,8 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
   <h3>2. Нарисуйте план</h3>
   <p>«Сетка Foundry» задаёт сетку для игры. При выборе гексов переключайте вид клавишей H. Вы по-прежнему рисуете по квадратным узлам. Размер клетки задаёт расстояние между центрами соседних гексов. На краях возможны неполные гексы. Проверьте, куда попали центры гексов в дверях и узких проходах.</p>
   <p>В «Экспорт → Foundry VTT» оранжевый круг отмечает дверь на текущем этаже, через которую не проходит прямой отрезок между соседними центрами гексов. Попробуйте поменять смещение сетки. Проверьте движение токенов в Foundry.</p>
-  <p>Выберите инструмент мышью или клавишами 1–9. «Стена» соединяет любые два узла, включая диагонали. С Shift можно вести стену по горизонтали, вертикали или под углом 45°. Круг вписывается в квадрат от угла до угла.</p>
+  <p>Выберите инструмент мышью или цифровыми клавишами. «Стена» соединяет любые два узла, включая диагонали. С Shift можно вести стену по горизонтали, вертикали или под углом 45°. Круг вписывается в квадрат от угла до угла.</p>
+  <p>«Невидимая стена» (0) обозначена голубым пунктиром. Соедините два узла или щёлкните по готовому участку стены, чтобы заменить его. В Foundry она блокирует движение и пропускает свет, взгляд и звук. В PNG и промпте её нет.</p>
   <p>«Полукруглая комната» (9) строится от прямой стены. Потяните вдоль неё и слегка сместите курсор в сторону дуги. Можно заранее выбрать направление под инструментами. Shift отражает дугу. Поверх готовой стены сохраняются двери и окна.</p>
   <p>Щёлкните по стене, чтобы поставить дверь или окно. Протяните по прямой для широкого проёма. Ластик или правая кнопка стирают участки. Инструмент «Стена» вернёт обычную стену на месте проёма. Тайная дверь видна розовым в редакторе и скрыта под обычной стеной на шаблоне PNG.</p>
   <p>Колесо меняет масштаб. Чтобы переместить лист, выберите руку или удерживайте пробел. F вписывает план в окно, G скрывает сетку. Ctrl+Z отменяет последнее действие, Ctrl+Y повторяет.</p>
@@ -741,7 +753,7 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
 const $=id=>document.getElementById(id);
 const clamp=(n,a,b)=>Math.max(a,Math.min(n,b));
 const TAU=Math.PI*2;
-const colors={wall:"#000000",door:"#00b95a",window:"#9041ed",secret:"#e44169"};
+const colors={wall:"#000000",invisible:"#0087c6",door:"#00b95a",window:"#9041ed",secret:"#e44169"};
 const toolData=[
   ["wall","Стена","Соедините любые два узла сетки · Shift для направлений через 45°"],
   ["door","Дверь","Щёлкните по стене или протяните вдоль неё"],
@@ -752,6 +764,7 @@ const toolData=[
   ["secret","Тайная дверь","Поставьте дверь на стену · На PNG она скрыта"],
   ["select","Выделить","Щёлкните в комнате или обведите область · Тяните за углы для изменения размера"],
   ["semi","Полукруглая","Протяните прямую стену и сместите курсор в сторону дуги · Shift отражает дугу"],
+  ["invisible","Невидимая стена","Соедините узлы или щёлкните по стене · Блокирует только движение в Foundry · На PNG не видна"],
   ["room","Номер комнаты","Щёлкните внутри помещения · Повторите номер для одинаковых комнат"],
   ["prop","Объект","Протяните область в клетках и опишите объект"],
   ["free","Свободно","Красьте клетки без препятствий · ПКМ стирает только проходы"],
@@ -798,9 +811,16 @@ const symbols={
   reset:"M3 11a9 9 0 1 1 2 7M3 4v7h7"
 };
 symbols.rub=symbols.erase;
+symbols.invisible=symbols.off;
 const icon=name=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+symbols[name]+'"/></svg>';
 document.querySelectorAll("[data-icon]").forEach(el=>el.outerHTML=icon(el.dataset.icon));
-const architecture=["wall","door","window","secret","rect","round","semi","select","erase"];
+const architecture=["wall","invisible","door","window","secret","rect","round","semi","select","erase"];
+const toolDigits="1234567890";
+const isWall=t=>t==="wall"||t==="invisible";
+function hasInvisible(edges){
+  for(const e of edges.values())if(e.t==="invisible")return true;
+  return false;
+}
 const isRoom=t=>["rect","round","semi"].includes(t);
 const planning=["room","prop","free","surface","light","note","rub"];
 const markKeys=["N","P","B","M","L","J","E"];
@@ -816,7 +836,7 @@ for(const type of [...architecture,...planning]){
   button.className="tool";button.dataset.tool=type;
   const curved=type==="round"||type==="semi";
   const txt=curved?title+" комната":title;
-  const hot=i<architecture.length?i+1:markKeys[i-architecture.length];
+  const hot=i<architecture.length?toolDigits[i]:markKeys[i-architecture.length];
   button.title=txt+" ("+hot+")";button.setAttribute("aria-label",txt);
   const dot=colors[type]?'<span class="swatch '+type+'" style="background:'+colors[type]+'"></span>':"";
   const desc=curved?'<span class="moreTitle"> комната</span>':"";
@@ -2074,23 +2094,23 @@ function transformSelection(s,b){
     const circleParts=circle(center.cx,center.cy,center.r);
     for(const edge of group.arcs)circles.set(edge.s,circleParts);
   }
-  for(const {s:segment,t} of runs(s.edges).sort((a,b)=>(a.t!=="wall")-(b.t!=="wall"))){
+  for(const {s:segment,t} of runs(s.edges).sort((a,b)=>isWall(b.t)-isWall(a.t))){
     const [x,y,u,v,n]=segment;
     if(n){
       const seg=circles.get(segment),i=Math.round(v*seg.length/n),j=Math.round((v+1)*seg.length/n);
       const parts=seg.slice(i,j);
-      if(!parts.length&&t!=="wall")parts.push(seg[Math.floor((v+.5)*seg.length/n)]);
+      if(!parts.length&&!isWall(t))parts.push(seg[Math.floor((v+.5)*seg.length/n)]);
       paint(moved,parts,t);
     }else{
       let a=X(x),c=Y(y),z=X(u),f=Y(v);
-      if(t!=="wall"&&z===a&&c===f){
+      if(!isWall(t)&&z===a&&c===f){
         if(x!==u)z+=a===b.x+b.w?-1:1;
         else f+=c===b.y+b.h?-1:1;
       }
       paint(moved,line(a,c,z,f),t);
     }
   }
-  for(const {s:seg,t} of moved.values())paint(edges,[seg],t,t==="wall");
+  for(const {s:seg,t} of moved.values())paint(edges,[seg],t,isWall(t));
   const mask=new Set(),roundRoom=s.mask&&nextShape;
   const movedMarks=new Set();
   eachCell(b,(k,x,y)=>{
@@ -2253,7 +2273,9 @@ function drawTerrain(c,l,stroke){
   if(!l.materials.size&&!painting)return;
   const data=painting?new Map(l.materials):l.materials;
   if(painting)for(const k of stroke.cells)stroke.erase?data.delete(k):data.set(k,material);
-  const bounds=materialBorders(l.edges),cuts=diagonalBorders(l.edges);
+  // Movement barriers must not cut seams into the artwork.
+  const edges=hasInvisible(l.edges)?new Map([...l.edges].filter(([,e])=>e.t!=="invisible")):l.edges;
+  const bounds=materialBorders(edges),cuts=diagonalBorders(edges);
   for(const [k,v] of data){
     if(bounds.has(k)||cuts.has(k))continue;
     c.fillStyle=materialFor(v).color;
@@ -2398,14 +2420,15 @@ function gridLayer(c,p,alpha=1,output=false){
   for(let j=1;j<doc.rows;j++){const y=pos(j*p);c.moveTo(0,y);c.lineTo(w,y)}
   c.stroke();c.restore();
 }
-function drawWalls(c,edges,p,alpha=1,preview=false,hideSecret=false){
+function drawWalls(c,edges,p,alpha=1,preview=false,template=false){
   c.save();c.scale(p,p);c.globalAlpha=alpha;
-  for(const t of ["wall","door","window","secret","erase"]){
+  for(const t of ["invisible","wall","door","window","secret","erase"]){
+    if(t==="invisible"&&template)continue;
     c.beginPath();c.lineWidth=Math.max(1/p,t==="wall"?.176:.255);
     c.lineCap=t==="wall"?"square":"butt";
     c.strokeStyle=preview&&t==="wall"?"#6150d3":t==="erase"?"#fd4b52":colors[t];
     for(const edge of edges.values()){
-      if((hideSecret&&edge.t==="secret"?"wall":edge.t)!==t)continue;
+      if((template&&edge.t==="secret"?"wall":edge.t)!==t)continue;
       const s=edge.s;
       if(s.length===5&&t!=="door"&&t!=="secret"){
         const [x,y,r,i,n]=s;
@@ -2414,7 +2437,14 @@ function drawWalls(c,edges,p,alpha=1,preview=false,hideSecret=false){
         const [x,y,u,v]=endpoints(s);c.moveTo(x,y);c.lineTo(u,v);
       }
     }
-    c.stroke();
+    if(t==="invisible"){
+      c.save();
+      c.setLineDash([.32,.18]);
+      const width=Math.max(1.5/p,.135);
+      c.strokeStyle="#e0f6ff";c.lineWidth=width+2/p;c.stroke();
+      c.strokeStyle=colors.invisible;c.lineWidth=width;c.stroke();
+      c.restore();
+    }else c.stroke();
   }
   c.restore();
 }
@@ -2493,7 +2523,8 @@ function drawBoard(){
     if(hit)drawWalls(c,[{s:hit,t:tool}],p,.68,true);
   }
   c.restore();
-  if(hover&&(!drag||drag.mode==="draw")&&!aligning&&!space&&!hand&&["wall","rect","round","semi"].includes(drag?.type||tool)){
+  const drawing=drag?.type||tool;
+  if(hover&&(!drag||drag.mode==="draw")&&!aligning&&!space&&!hand&&(isWall(drawing)||isRoom(drawing))){
     const [x,y]=drag?.end||nodeOf(hover);
     c.beginPath();c.arc(left+x*p,top+y*p,4.5,0,TAU);c.fillStyle="#7660eb";c.fill();c.lineWidth=1.5;c.strokeStyle="white";c.stroke();
   }
@@ -2665,6 +2696,7 @@ function renderScenePreview(){
   $("sceneInfo").append(document.createElement("br"),dimensions()+" · Поля 0% · Сдвиг 0, 0",document.createElement("br"),"Уровней — "+doc.levels.length+" · Источников света — "+count);
   const terrain=doc.levels.reduce((n,l)=>n+l.marks.filter(isTerrain).length,0);
   if(terrain)$("sceneInfo").append(document.createElement("br"),"Ландшафтных объектов со стенами — "+terrain);
+  if(doc.levels.some(f=>hasInvisible(f.edges)))$("sceneInfo").append(document.createElement("br"),"Невидимые стены блокируют только движение.");
 }
 for(const id of ["gridType","sceneGridType"]){
   const menu=$(id);
@@ -2764,7 +2796,7 @@ function moveStroke(p,shift){
     if(half.r)label="Ø "+half.r*2+" · R "+half.r;
     else if(dx||dy)label="Нет места для дуги";
   }else{
-    if(d.type==="wall"){
+    if(isWall(d.type)){
       if(shift){
         const threshold=Math.SQRT2-1;
         if(dy<=dx*threshold)v=y;
@@ -2923,7 +2955,7 @@ window.addEventListener("keydown",e=>{
   if(selection&&e.code==="Delete")$("delSel").click();
   const hot=markKeys.indexOf(e.code.replace(/^Key/,""));
   if(hot>=0)selectTool(planning[hot]);
-  if(/^Digit[1-9]$/.test(e.code))selectTool(toolData[Number(e.code.at(-1))-1][0]);
+  if(/^Digit[0-9]$/.test(e.code))selectTool(toolData[toolDigits.indexOf(e.code.at(-1))][0]);
   if(aligning==="align"&&e.code.startsWith("Arrow")){
     e.preventDefault();const n=(e.shiftKey?10:1)/doc.px;
     if(!e.repeat)recordAdjustment(currentTransform());
@@ -3274,6 +3306,7 @@ function chooseFloors(index){
   $("pngSize").textContent=(allFloors()?"Каждый PNG · ":"")+dimensions();
   $("promptLabel").textContent=allFloors()?"Общий промпт":"Промпт для генерации";
   $("exportTip").textContent=allFloors()?"Распакуйте ZIP и приложите все PNG по порядку к тексту из prompt.txt. Для экспорта одного этажа нажмите на его план.":"Приложите PNG к промпту. После генерации проверьте расположение стен через «Сверить с картой».";
+  if(floors.some(f=>hasInvisible(f.edges)))$("exportTip").append(" Невидимые стены попадут в сцену Foundry, но не в PNG.");
   setSaveLabel();renderExportPreviews();refreshPrompt();
 }
 $("exportScope").onchange=e=>chooseFloors(e.target.value==="all"?null:Number(e.target.value));
@@ -3363,10 +3396,11 @@ function sceneData(){
     const emit=(t,v)=>{
       const c=v.map(n=>Math.round(n*p));
       if((c[0]===c[2])&&(c[1]===c[3]))return;
-      // Foundry 14 Terrain Wall preset: LIMITED for senses, NORMAL for movement.
-      const terrain=t==="terrain",sense=terrain?10:t==="window"?0:20;
+      // Foundry 14: NONE (0), LIMITED (10), NORMAL (20). Windows still stop sound.
+      const sense=t==="invisible"?0:t==="terrain"?10:20;
+      const visual=t==="window"?0:sense;
       walls.push({_id:id("K",walls.length),c,levels:[level],
-        light:sense,sight:sense,move:20,sound:terrain?10:20,door:t==="door"?1:t==="secret"?2:0,ds:0,dir:0});
+        light:visual,sight:visual,move:20,sound:sense,door:t==="door"?1:t==="secret"?2:0,ds:0,dir:0});
     };
     for(const {s,t} of runs(f.edges)){
       if(s.length===4||t==="door"||t==="secret"){emit(t,endpoints(s));continue}

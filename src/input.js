@@ -81,7 +81,7 @@ function moveStroke(p,shift){
     if(half.r)label="Ø "+half.r*2+" · R "+half.r;
     else if(dx||dy)label="Нет места для дуги";
   }else{
-    if(d.type==="wall"){
+    if(isWall(d.type)){
       if(shift){
         const threshold=Math.SQRT2-1;
         if(dy<=dx*threshold)v=y;
@@ -240,7 +240,7 @@ window.addEventListener("keydown",e=>{
   if(selection&&e.code==="Delete")$("delSel").click();
   const hot=markKeys.indexOf(e.code.replace(/^Key/,""));
   if(hot>=0)selectTool(planning[hot]);
-  if(/^Digit[1-9]$/.test(e.code))selectTool(toolData[Number(e.code.at(-1))-1][0]);
+  if(/^Digit[0-9]$/.test(e.code))selectTool(toolData[toolDigits.indexOf(e.code.at(-1))][0]);
   if(aligning==="align"&&e.code.startsWith("Arrow")){
     e.preventDefault();const n=(e.shiftKey?10:1)/doc.px;
     if(!e.repeat)recordAdjustment(currentTransform());

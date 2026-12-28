@@ -77,7 +77,9 @@ function drawTerrain(c,l,stroke){
   if(!l.materials.size&&!painting)return;
   const data=painting?new Map(l.materials):l.materials;
   if(painting)for(const k of stroke.cells)stroke.erase?data.delete(k):data.set(k,material);
-  const bounds=materialBorders(l.edges),cuts=diagonalBorders(l.edges);
+  // Movement barriers must not cut seams into the artwork.
+  const edges=hasInvisible(l.edges)?new Map([...l.edges].filter(([,e])=>e.t!=="invisible")):l.edges;
+  const bounds=materialBorders(edges),cuts=diagonalBorders(edges);
   for(const [k,v] of data){
     if(bounds.has(k)||cuts.has(k))continue;
     c.fillStyle=materialFor(v).color;

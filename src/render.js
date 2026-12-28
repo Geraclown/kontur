@@ -21,14 +21,15 @@ function gridLayer(c,p,alpha=1,output=false){
   for(let j=1;j<doc.rows;j++){const y=pos(j*p);c.moveTo(0,y);c.lineTo(w,y)}
   c.stroke();c.restore();
 }
-function drawWalls(c,edges,p,alpha=1,preview=false,hideSecret=false){
+function drawWalls(c,edges,p,alpha=1,preview=false,template=false){
   c.save();c.scale(p,p);c.globalAlpha=alpha;
-  for(const t of ["wall","door","window","secret","erase"]){
+  for(const t of ["invisible","wall","door","window","secret","erase"]){
+    if(t==="invisible"&&template)continue;
     c.beginPath();c.lineWidth=Math.max(1/p,t==="wall"?.176:.255);
     c.lineCap=t==="wall"?"square":"butt";
     c.strokeStyle=preview&&t==="wall"?"#6150d3":t==="erase"?"#fd4b52":colors[t];
     for(const edge of edges.values()){
-      if((hideSecret&&edge.t==="secret"?"wall":edge.t)!==t)continue;
+      if((template&&edge.t==="secret"?"wall":edge.t)!==t)continue;
       const s=edge.s;
       if(s.length===5&&t!=="door"&&t!=="secret"){
         const [x,y,r,i,n]=s;
@@ -37,7 +38,14 @@ function drawWalls(c,edges,p,alpha=1,preview=false,hideSecret=false){
         const [x,y,u,v]=endpoints(s);c.moveTo(x,y);c.lineTo(u,v);
       }
     }
-    c.stroke();
+    if(t==="invisible"){
+      c.save();
+      c.setLineDash([.32,.18]);
+      const width=Math.max(1.5/p,.135);
+      c.strokeStyle="#e0f6ff";c.lineWidth=width+2/p;c.stroke();
+      c.strokeStyle=colors.invisible;c.lineWidth=width;c.stroke();
+      c.restore();
+    }else c.stroke();
   }
   c.restore();
 }
@@ -116,7 +124,8 @@ function drawBoard(){
     if(hit)drawWalls(c,[{s:hit,t:tool}],p,.68,true);
   }
   c.restore();
-  if(hover&&(!drag||drag.mode==="draw")&&!aligning&&!space&&!hand&&["wall","rect","round","semi"].includes(drag?.type||tool)){
+  const drawing=drag?.type||tool;
+  if(hover&&(!drag||drag.mode==="draw")&&!aligning&&!space&&!hand&&(isWall(drawing)||isRoom(drawing))){
     const [x,y]=drag?.end||nodeOf(hover);
     c.beginPath();c.arc(left+x*p,top+y*p,4.5,0,TAU);c.fillStyle="#7660eb";c.fill();c.lineWidth=1.5;c.strokeStyle="white";c.stroke();
   }
