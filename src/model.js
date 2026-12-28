@@ -23,6 +23,7 @@ const toolData=[
   ["rub","Ластик","Стирает разметку, сохраняя стены. Чтобы стереть один слой, используйте ПКМ его инструментом"]
 ];
 const symbols={
+  keyboard:"M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M6 12h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M8 15.5h8",
   note:"M5 3h14v18l-7-4-7 4zM9 7h6M9 11h4",
   layers:"M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
   select:"M3 8V3h5m8 0h5v5M3 16v5h5m13-5v5h-5M8 12h8m-4-4v8",
@@ -64,7 +65,6 @@ symbols.invisible=symbols.off;
 const icon=name=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+symbols[name]+'"/></svg>';
 document.querySelectorAll("[data-icon]").forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const architecture=["wall","invisible","door","window","secret","rect","round","semi","select","erase"];
-const toolDigits="1234567890";
 const isWall=t=>t==="wall"||t==="invisible";
 function hasInvisible(edges){
   for(const e of edges.values())if(e.t==="invisible")return true;
@@ -72,25 +72,23 @@ function hasInvisible(edges){
 }
 const isRoom=t=>["rect","round","semi"].includes(t);
 const planning=["room","prop","free","surface","light","note","rub"];
-const markKeys=["N","P","B","M","L","J","E"];
 const noteIcons={book:"Книга",chest:"Сундук",trap:"Ловушка",skull:"Опасность","mystery-man":"Персонаж",castle:"Место"};
 function noteId(){
   return Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,"0")).join("");
 }
 for(const type of [...architecture,...planning]){
-  const i=toolData.findIndex(t=>t[0]===type),title=toolData[i][1];
+  const title=toolData.find(t=>t[0]===type)[1];
   const list=$(planning.includes(type)?"markTools":"toolList");
   if(["rect","select"].includes(type))list.insertAdjacentHTML("beforeend",'<div class="rule"></div>');
   const button=document.createElement("button");
   button.className="tool";button.dataset.tool=type;
   const curved=type==="round"||type==="semi";
   const txt=curved?title+" комната":title;
-  const hot=i<architecture.length?toolDigits[i]:markKeys[i-architecture.length];
-  button.title=txt+" ("+hot+")";button.setAttribute("aria-label",txt);
+  button.setAttribute("aria-label",txt);
   const dot=colors[type]?'<span class="swatch '+type+'" style="background:'+colors[type]+'"></span>':"";
   const desc=curved?'<span class="moreTitle"> комната</span>':"";
-  button.innerHTML=icon(type)+'<span>'+title+desc+'</span><span class="grow"></span>'+dot+'<kbd>'+hot+'</kbd>';
-  button.onclick=()=>selectTool(type);
+  button.innerHTML=icon(type)+'<span>'+title+desc+'</span><span class="grow"></span>'+dot+'<kbd title="Изменить горячую клавишу"></kbd>';
+  button.onclick=e=>e.target.tagName==="KBD"?openShortcuts(type):selectTool(type);
   list.append(button);
 }
 

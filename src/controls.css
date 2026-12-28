@@ -1,8 +1,43 @@
 :root{--side:254px}
 #annotated{margin-bottom:10px}
 .tools{padding:15px 12px 12px}
-.tooltabs{margin:0 3px 12px}
+.tooltabs{margin:0 3px 12px;gap:4px}
+.tooltabs .tabs{flex:1;margin:0}
 .tooltabs button{padding:0 7px}
+#editKeys{flex:none;width:31px;color:var(--sub);padding:0}
+#editKeys:hover{color:var(--accent)}
+#editKeys .ico{width:21px;height:21px}
+.tool kbd:hover{color:var(--ink);background:#534775;border-color:var(--accent);box-shadow:0 0 0 3px #bdaaff18}
+#keyBox{width:min(646px,94vw)}
+#keyBox[open]{display:flex;flex-direction:column;overflow:hidden}
+#keyBox .dialogHeader{margin-bottom:12px}
+#keyNotice{gap:10px;padding:10px 12px;background:#17181f;border-radius:9px;font-size:13px;min-height:44px;flex:none}
+#keyNotice .ico{color:var(--accent);width:21px;height:21px}
+#keyLists{display:grid;grid-template-columns:1fr 1fr;gap:24px;overflow:auto;scrollbar-width:thin;scrollbar-color:#4f505e transparent}
+#keyLists h2{margin:16px 10px 6px}
+#keyLists button{width:100%;height:37px;padding:0 10px;text-align:left;font-size:13px;gap:10px;outline-offset:-2px}
+#keyLists .ico{width:17px;height:17px;color:var(--sub)}
+#keyLists kbd{border:1px solid #494a57;border-radius:5px;background:#191a21;font:600 13px/22px "Segoe UI",system-ui;text-align:center;width:28px}
+#keyLists .changed kbd{border-color:#836fae;color:var(--accent)}
+#keyLists [aria-pressed=true] kbd{color:#201a34;background:var(--accent);border-color:var(--accent)}
+#keyLists [aria-pressed=true] .ico{color:var(--accent)}
+#keyBox p{font-size:12px;margin:12px 0 0}
+#keyBox .end{margin-top:15px;gap:8px}
+#resetKeys{padding:0 5px;color:var(--sub);gap:6px}
+#resetKeys .ico{width:16px}
+@media(max-width:1100px){
+  .tooltabs .tabs button{padding:0 4px}
+}
+@media(max-width:700px){
+  #editKeys{height:27px}
+}
+@media(max-width:600px){
+  #keyLists{grid-template-columns:1fr;gap:0}
+  #keyBox .end{gap:4px}
+  #keyBox .end button{padding:0 7px;font-size:12px}
+  #keyBox #resetKeys{padding:0}
+  #resetKeys .ico{display:none}
+}
 #toolList,#markTools{display:flex;flex-direction:column;gap:2px}
 .tool{height:38px}
 #toolList .rule{margin:4px 8px}

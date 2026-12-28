@@ -158,8 +158,43 @@ textarea{display:block;padding:10px;resize:vertical;font-size:13px;height:95px;l
 :root{--side:254px}
 #annotated{margin-bottom:10px}
 .tools{padding:15px 12px 12px}
-.tooltabs{margin:0 3px 12px}
+.tooltabs{margin:0 3px 12px;gap:4px}
+.tooltabs .tabs{flex:1;margin:0}
 .tooltabs button{padding:0 7px}
+#editKeys{flex:none;width:31px;color:var(--sub);padding:0}
+#editKeys:hover{color:var(--accent)}
+#editKeys .ico{width:21px;height:21px}
+.tool kbd:hover{color:var(--ink);background:#534775;border-color:var(--accent);box-shadow:0 0 0 3px #bdaaff18}
+#keyBox{width:min(646px,94vw)}
+#keyBox[open]{display:flex;flex-direction:column;overflow:hidden}
+#keyBox .dialogHeader{margin-bottom:12px}
+#keyNotice{gap:10px;padding:10px 12px;background:#17181f;border-radius:9px;font-size:13px;min-height:44px;flex:none}
+#keyNotice .ico{color:var(--accent);width:21px;height:21px}
+#keyLists{display:grid;grid-template-columns:1fr 1fr;gap:24px;overflow:auto;scrollbar-width:thin;scrollbar-color:#4f505e transparent}
+#keyLists h2{margin:16px 10px 6px}
+#keyLists button{width:100%;height:37px;padding:0 10px;text-align:left;font-size:13px;gap:10px;outline-offset:-2px}
+#keyLists .ico{width:17px;height:17px;color:var(--sub)}
+#keyLists kbd{border:1px solid #494a57;border-radius:5px;background:#191a21;font:600 13px/22px "Segoe UI",system-ui;text-align:center;width:28px}
+#keyLists .changed kbd{border-color:#836fae;color:var(--accent)}
+#keyLists [aria-pressed=true] kbd{color:#201a34;background:var(--accent);border-color:var(--accent)}
+#keyLists [aria-pressed=true] .ico{color:var(--accent)}
+#keyBox p{font-size:12px;margin:12px 0 0}
+#keyBox .end{margin-top:15px;gap:8px}
+#resetKeys{padding:0 5px;color:var(--sub);gap:6px}
+#resetKeys .ico{width:16px}
+@media(max-width:1100px){
+  .tooltabs .tabs button{padding:0 4px}
+}
+@media(max-width:700px){
+  #editKeys{height:27px}
+}
+@media(max-width:600px){
+  #keyLists{grid-template-columns:1fr;gap:0}
+  #keyBox .end{gap:4px}
+  #keyBox .end button{padding:0 7px;font-size:12px}
+  #keyBox #resetKeys{padding:0}
+  #resetKeys .ico{display:none}
+}
 #toolList,#markTools{display:flex;flex-direction:column;gap:2px}
 .tool{height:38px}
 #toolList .rule{margin:4px 8px}
@@ -455,7 +490,10 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
 <main>
   <aside>
     <section class="tools">
-      <div class="tabs tooltabs"><button id="planTab" aria-pressed="true">Чертёж</button><button id="markTab" aria-pressed="false">Разметка</button></div>
+      <div class="row tooltabs">
+        <div class="tabs"><button id="planTab" aria-pressed="true">Чертёж</button><button id="markTab" aria-pressed="false">Разметка</button></div>
+        <button class="icon" id="editKeys" title="Горячие клавиши" aria-label="Горячие клавиши" aria-haspopup="dialog"><i data-icon="keyboard"></i></button>
+      </div>
       <div id="toolList"></div>
       <div id="semiOptions" hidden>
         <div class="tabs" id="semiSides" role="group" aria-label="Сторона дуги">
@@ -507,7 +545,7 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
     </section>
     <section class="grid">
       <div class="row"><h2>Сетка</h2><div class="grow"></div>
-        <button class="icon" id="toggleGrid" title="Показать или скрыть сетку (G)" aria-label="Сетка" aria-pressed="true"><i data-icon="eye"></i></button>
+        <button class="icon" id="toggleGrid" aria-label="Сетка" aria-pressed="true"><i data-icon="eye"></i></button>
       </div>
       <div class="fields">
         <label>Столбцы<input id="cols" type="number" min="2" max="200" step="1"></label>
@@ -523,8 +561,8 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
     <section id="gameGridTools">
       <label>Сетка Foundry<select id="gridType"></select></label>
       <div id="hexTools" hidden>
-        <div class="tabs"><button id="showDraft">Квадраты</button><button id="showHex" title="Переключить сетку (H)">Гексы</button></div>
-        <p>Привязка к квадратным узлам. H переключает вид сетки.</p>
+        <div class="tabs"><button id="showDraft">Квадраты</button><button id="showHex">Гексы</button></div>
+        <p>Привязка к квадратным узлам. <span data-key="showHex"></span> переключает вид сетки.</p>
       </div>
     </section>
     <section id="reference">
@@ -575,7 +613,7 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
         <button id="zoom" title="Вернуть исходный масштаб">100%</button>
         <button class="icon" id="plus" title="Увеличить" aria-label="Увеличить"><i data-icon="plus"></i></button>
         <span class="sep"></span>
-        <button class="icon" id="fit" title="Вписать в окно (F)" aria-label="Вписать в окно"><i data-icon="fit"></i></button>
+        <button class="icon" id="fit" aria-label="Вписать в окно"><i data-icon="fit"></i></button>
       </div>
     </div>
     <div id="stage">
@@ -709,26 +747,42 @@ select{font:inherit;color:var(--ink);background:#23242c;border:none;border-radiu
     </section>
   </div>
 </dialog>
+<dialog id="keyBox" aria-labelledby="keyTitle" aria-describedby="keyHint">
+  <div class="dialogHeader"><h1 id="keyTitle">Горячие клавиши</h1><button class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
+  <div id="keyNotice" class="row"><i data-icon="keyboard"></i><span id="keyHint" role="status"></span></div>
+  <div id="keyLists">
+    <div><h2>Чертёж</h2><div id="planKeys"></div></div>
+    <div><h2>Разметка</h2><div id="markKeys"></div><h2>Вид</h2><div id="viewKeys"></div></div>
+  </div>
+  <p>Клавиши работают в любой раскладке. Настройки сохраняются в этом браузере.</p>
+  <div class="row end">
+    <button id="resetKeys" title="Вернуть все стандартные клавиши"><i data-icon="reset"></i>По умолчанию</button>
+    <div class="grow"></div>
+    <button class="outline close">Отмена</button>
+    <button id="saveKeys" class="primary">Сохранить</button>
+  </div>
+</dialog>
 <dialog id="helpBox">
   <div class="dialogHeader"><h1>Как пользоваться</h1><button class="icon close" aria-label="Закрыть"><i data-icon="x"></i></button></div>
   <h3>1. Задайте сетку</h3>
   <p>«Новый лист» убирает пример, сохраняя размер листа. Числа слева задают ширину и высоту в клетках. Например, 32 × 20 при 100 px дают файл 3200 × 2000 px. Начало сетки в левом верхнем углу.</p>
   <h3>2. Нарисуйте план</h3>
-  <p>«Сетка Foundry» задаёт сетку для игры. При выборе гексов переключайте вид клавишей H. Вы по-прежнему рисуете по квадратным узлам. Размер клетки задаёт расстояние между центрами соседних гексов. На краях возможны неполные гексы. Проверьте, куда попали центры гексов в дверях и узких проходах.</p>
+  <p>«Сетка Foundry» задаёт сетку для игры. При выборе гексов переключайте вид клавишей <span data-key="showHex"></span>. Вы по-прежнему рисуете по квадратным узлам. Размер клетки задаёт расстояние между центрами соседних гексов. На краях возможны неполные гексы. Проверьте, куда попали центры гексов в дверях и узких проходах.</p>
   <p>В «Экспорт → Foundry VTT» оранжевый круг отмечает дверь на текущем этаже, через которую не проходит прямой отрезок между соседними центрами гексов. Попробуйте поменять смещение сетки. Проверьте движение токенов в Foundry.</p>
-  <p>Выберите инструмент мышью или цифровыми клавишами. «Стена» соединяет любые два узла, включая диагонали. С Shift можно вести стену по горизонтали, вертикали или под углом 45°. Круг вписывается в квадрат от угла до угла.</p>
-  <p>«Невидимая стена» (0) обозначена голубым пунктиром. Соедините два узла или щёлкните по готовому участку стены, чтобы заменить его. В Foundry она блокирует движение и пропускает свет, взгляд и звук. В PNG и промпте её нет.</p>
-  <p>«Полукруглая комната» (9) строится от прямой стены. Потяните вдоль неё и слегка сместите курсор в сторону дуги. Можно заранее выбрать направление под инструментами. Shift отражает дугу. Поверх готовой стены сохраняются двери и окна.</p>
+  <p>Чтобы изменить горячую клавишу, нажмите на букву или цифру справа от инструмента. Нажмите новую клавишу и выберите «Сохранить». Если она занята, действия обменяются клавишами. Значок клавиатуры рядом с вкладками открывает список всех назначений.</p>
+  <p>«Стена» (<span data-key="wall"></span>) соединяет любые два узла, включая диагонали. С Shift можно вести стену по горизонтали, вертикали или под углом 45°. Круг вписывается в квадрат от угла до угла.</p>
+  <p>«Невидимая стена» (<span data-key="invisible"></span>) обозначена голубым пунктиром. Соедините два узла или щёлкните по готовому участку стены, чтобы заменить его. В Foundry она блокирует движение и пропускает свет, взгляд и звук. В PNG и промпте её нет.</p>
+  <p>«Полукруглая комната» (<span data-key="semi"></span>) строится от прямой стены. Потяните вдоль неё и слегка сместите курсор в сторону дуги. Можно заранее выбрать направление под инструментами. Shift отражает дугу. Поверх готовой стены сохраняются двери и окна.</p>
   <p>Щёлкните по стене, чтобы поставить дверь или окно. Протяните по прямой для широкого проёма. Ластик или правая кнопка стирают участки. Инструмент «Стена» вернёт обычную стену на месте проёма. Тайная дверь видна розовым в редакторе и скрыта под обычной стеной на шаблоне PNG.</p>
-  <p>Колесо меняет масштаб. Чтобы переместить лист, выберите руку или удерживайте пробел. F вписывает план в окно, G скрывает сетку. Ctrl+Z отменяет последнее действие, Ctrl+Y повторяет.</p>
-  <p>«Выделить» распознаёт замкнутую комнату по щелчку. Для сложного участка протяните рамку. Тяните за середину для переноса, за углы для изменения размера. Клавиша Esc снимает выделение.</p>
+  <p>Колесо меняет масштаб. Чтобы переместить лист, выберите руку или удерживайте пробел. <span data-key="fit"></span> вписывает план в окно, <span data-key="toggleGrid"></span> скрывает сетку. Ctrl+Z отменяет последнее действие, Ctrl+Y повторяет.</p>
+  <p>«Выделить» (<span data-key="select"></span>) распознаёт замкнутую комнату по щелчку. Для сложного участка протяните рамку. Тяните за середину для переноса, за углы для изменения размера. Клавиша Esc снимает выделение.</p>
   <h3>3. Разметьте карту</h3>
   <p>На вкладке «Разметка» поставьте номер помещения, протяните рамку объекта или укажите источник света. Щелчок по метке открывает описание, перетаскивание сдвигает её. Выберите образец в списке «Повторить», чтобы расставить копии. Один номер можно дать нескольким комнатам.</p>
   <p>«Объект → Ландшафтный» подходит для палаток, скал и других препятствий. В Foundry по оливковому контуру появятся ландшафтные стены. Сам объект виден, за ним обзор перекрыт. Внутрь войти нельзя. Чтобы изменить тип, щёлкните по объекту инструментом «Объект».</p>
   <p>«Объект → По точкам» позволяет обвести скалу или завал. Поставьте минимум три точки на узлах сетки. Замкните контур щелчком по первой точке, кнопкой «Замкнуть» или Enter. ПКМ или Backspace убирает последнюю точку, Esc отменяет контур. Чтобы изменить форму, потяните за вершину. Чтобы переместить объект, потяните внутри него.</p>
   <p>«Свободно» оставляет клетки для игроков. Объект снимает штриховку «Свободно» только под собой, сохраняя материал. Кисть, «Зона» и «Залить» пропускают клетки с объектами при разметке проходов. Правая кнопка стирает только выбранный тип разметки.</p>
   <p>В «Материал» → «Свой материал» задайте название, цвет для разметки и по желанию описание фактуры. Карандаш меняет материал сразу на всех этажах. В описании каждого этажа перечисляются только нанесённые на него покрытия.</p>
-  <p>«Записка» (J) создаёт заметку ведущего. Щёлкните по клетке, заполните заголовок и текст, выберите значок. Переносите записку мышью. Для правки нажмите на неё или выберите название в списке. Проект .plan.json содержит все записки. В разделе Foundry VTT найдёте макрос для создания записей журнала со ссылками на карте.</p>
+  <p>«Записка» (<span data-key="note"></span>) создаёт заметку ведущего. Щёлкните по клетке, заполните заголовок и текст, выберите значок. Переносите записку мышью. Для правки нажмите на неё или выберите название в списке. Проект .plan.json содержит все записки. В разделе Foundry VTT найдёте макрос для создания записей журнала со ссылками на карте.</p>
   <h3>4. Добавьте этажи</h3>
   <p>Нажмите плюс рядом с названием этажа. Кнопка слева от названия открывает его настройки. Глаз рядом с этажом показывает нижний план для совмещения лестниц. В Foundry 14 все уровни входят в одну сцену.</p>
   <p>В «Экспорт → Для нейросети» опишите обстановку для всех этажей. Описание сохраняется в проекте. «Все этажи» собирает ZIP с отдельными PNG и общим промптом. Распакуйте его и передайте генератору все PNG вместе с текстом. Можно выбрать один этаж в списке и получить его шаблон и промпт.</p>
@@ -774,6 +828,7 @@ const toolData=[
   ["rub","Ластик","Стирает разметку, сохраняя стены. Чтобы стереть один слой, используйте ПКМ его инструментом"]
 ];
 const symbols={
+  keyboard:"M4 5h16q2 0 2 2v10q0 2-2 2H4q-2 0-2-2V7q0-2 2-2ZM6 9h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M6 12h.2m3.8 0h.2m3.8 0h.2m3.8 0h.2M8 15.5h8",
   note:"M5 3h14v18l-7-4-7 4zM9 7h6M9 11h4",
   layers:"M2 7l10-5 10 5-10 5zM2 12l10 5 10-5M2 17l10 5 10-5",
   select:"M3 8V3h5m8 0h5v5M3 16v5h5m13-5v5h-5M8 12h8m-4-4v8",
@@ -815,7 +870,6 @@ symbols.invisible=symbols.off;
 const icon=name=>'<svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="'+symbols[name]+'"/></svg>';
 document.querySelectorAll("[data-icon]").forEach(el=>el.outerHTML=icon(el.dataset.icon));
 const architecture=["wall","invisible","door","window","secret","rect","round","semi","select","erase"];
-const toolDigits="1234567890";
 const isWall=t=>t==="wall"||t==="invisible";
 function hasInvisible(edges){
   for(const e of edges.values())if(e.t==="invisible")return true;
@@ -823,25 +877,23 @@ function hasInvisible(edges){
 }
 const isRoom=t=>["rect","round","semi"].includes(t);
 const planning=["room","prop","free","surface","light","note","rub"];
-const markKeys=["N","P","B","M","L","J","E"];
 const noteIcons={book:"Книга",chest:"Сундук",trap:"Ловушка",skull:"Опасность","mystery-man":"Персонаж",castle:"Место"};
 function noteId(){
   return Array.from(crypto.getRandomValues(new Uint8Array(12)),v=>v.toString(16).padStart(2,"0")).join("");
 }
 for(const type of [...architecture,...planning]){
-  const i=toolData.findIndex(t=>t[0]===type),title=toolData[i][1];
+  const title=toolData.find(t=>t[0]===type)[1];
   const list=$(planning.includes(type)?"markTools":"toolList");
   if(["rect","select"].includes(type))list.insertAdjacentHTML("beforeend",'<div class="rule"></div>');
   const button=document.createElement("button");
   button.className="tool";button.dataset.tool=type;
   const curved=type==="round"||type==="semi";
   const txt=curved?title+" комната":title;
-  const hot=i<architecture.length?toolDigits[i]:markKeys[i-architecture.length];
-  button.title=txt+" ("+hot+")";button.setAttribute("aria-label",txt);
+  button.setAttribute("aria-label",txt);
   const dot=colors[type]?'<span class="swatch '+type+'" style="background:'+colors[type]+'"></span>':"";
   const desc=curved?'<span class="moreTitle"> комната</span>':"";
-  button.innerHTML=icon(type)+'<span>'+title+desc+'</span><span class="grow"></span>'+dot+'<kbd>'+hot+'</kbd>';
-  button.onclick=()=>selectTool(type);
+  button.innerHTML=icon(type)+'<span>'+title+desc+'</span><span class="grow"></span>'+dot+'<kbd title="Изменить горячую клавишу"></kbd>';
+  button.onclick=e=>e.target.tagName==="KBD"?openShortcuts(type):selectTool(type);
   list.append(button);
 }
 
@@ -2713,6 +2765,110 @@ for(const id of ["gridType","sceneGridType"]){
 $("showDraft").onclick=()=>showGameGrid(false);
 $("showHex").onclick=()=>showGameGrid(true);
 
+// A shortcut belongs to the browser profile, independent of the current plan.
+const shortcutStore="kontur-shortcuts-v1";
+const defaultKeys={
+  wall:"1",invisible:"0",door:"2",window:"3",secret:"7",rect:"4",round:"5",semi:"9",select:"8",erase:"6",
+  room:"N",prop:"P",free:"B",surface:"M",light:"L",note:"J",rub:"E",
+  fit:"F",toggleGrid:"G",showHex:"H"
+};
+const viewActions={fit:"Вписать в окно",toggleGrid:"Показать или скрыть сетку",showHex:"Квадраты и гексы"};
+const shortcutIds=Object.keys(defaultKeys);
+const shortcutAction=(keys,key)=>shortcutIds.find(id=>keys[id]===key);
+// Use physical keys, so the same bindings work on Russian and English layouts.
+function shortcutKey(code){
+  return /^(Key[A-Z]|Digit[0-9])$/.test(code)?code.at(-1):null;
+}
+function readShortcuts(){
+  try{
+    const saved=JSON.parse(localStorage.getItem(shortcutStore));
+    const keys={...defaultKeys},used=new Set();
+    for(const id of shortcutIds){
+      const key=saved?.[id]??defaultKeys[id];
+      if(typeof key!=="string"||!/^[A-Z0-9]$/.test(key)||used.has(key))return {...defaultKeys};
+      keys[id]=key;used.add(key);
+    }
+    return keys;
+  }catch{}
+  return {...defaultKeys};
+}
+let shortcuts=readShortcuts(),keyDraft,editingKey;
+const keyNames={...viewActions,erase:"Ластик чертежа",rub:"Ластик разметки"};
+const keyRows=new Map();
+for(const button of document.querySelectorAll(".tool")){
+  const id=button.dataset.tool;
+  keyNames[id]??=button.getAttribute("aria-label");
+}
+function syncShortcuts(){
+  for(const id of shortcutIds){
+    const button=viewActions[id]?$(id):document.querySelector('[data-tool="'+id+'"]');
+    const key=shortcuts[id];
+    button.title=keyNames[id]+" ("+key+")";
+    button.setAttribute("aria-keyshortcuts",key);
+    if(!viewActions[id])button.querySelector("kbd").textContent=key;
+  }
+  for(const el of document.querySelectorAll("[data-key]"))el.textContent=shortcuts[el.dataset.key];
+}
+function showKeyDraft(active,message){
+  editingKey=active;
+  for(const [id,row] of keyRows){
+    row.setAttribute("aria-pressed",id===active);
+    row.classList.toggle("changed",keyDraft[id]!==shortcuts[id]);
+    row.querySelector("kbd").textContent=keyDraft[id];
+  }
+  $("keyHint").textContent=active?"Нажмите букву или цифру для «"+keyNames[active]+"»":message;
+  $("saveKeys").disabled=shortcutIds.every(id=>keyDraft[id]===shortcuts[id]);
+  $("resetKeys").disabled=shortcutIds.every(id=>keyDraft[id]===defaultKeys[id]);
+}
+function openShortcuts(id=null){
+  keyDraft={...shortcuts};
+  showKeyDraft(id,"Выберите действие и нажмите букву A–Z или цифру 0–9.");
+  $("keyBox").showModal();
+  $("keyLists").scrollTop=0;
+  if(id)keyRows.get(id).focus();
+}
+for(const [group,ids] of [["planKeys",architecture],["markKeys",planning],["viewKeys",Object.keys(viewActions)]]){
+  for(const id of ids){
+    const row=document.createElement("button");
+    row.dataset.action=id;
+    row.innerHTML=icon(({toggleGrid:"eye",showHex:"grid"})[id]||id)+'<span class="grow"></span><kbd></kbd>';
+    row.querySelector("span").textContent=keyNames[id];
+    row.onclick=()=>showKeyDraft(id);
+    $(group).append(row);keyRows.set(id,row);
+  }
+}
+$("editKeys").onclick=()=>openShortcuts();
+$("keyBox").onkeydown=e=>{
+  if(!editingKey||e.repeat||e.isComposing||["Escape","Tab","Enter","Space","NumpadEnter"].includes(e.code))return;
+  const key=shortcutKey(e.code);
+  if(!key||e.ctrlKey||e.altKey||e.metaKey||e.shiftKey){
+    if(key)e.preventDefault();
+    $("keyHint").textContent="Нажмите одну букву A–Z или цифру 0–9 без Ctrl, Alt и Shift.";
+    return;
+  }
+  e.preventDefault();
+  const id=editingKey,old=keyDraft[id],other=shortcutAction(keyDraft,key);
+  if(old===key){$("keyHint").textContent="Эта клавиша уже назначена. Нажмите другую.";return}
+  if(other)keyDraft[other]=old;
+  keyDraft[id]=key;
+  const change="«"+keyNames[id]+"» получит "+key;
+  showKeyDraft(null,other?change+", а «"+keyNames[other]+"» — "+old+".":change+".");
+  if(!$("saveKeys").disabled)$("saveKeys").focus();
+};
+$("resetKeys").onclick=()=>{
+  keyDraft={...defaultKeys};
+  showKeyDraft(null,"Выбраны стандартные клавиши.");
+};
+$("saveKeys").onclick=()=>{
+  shortcuts=keyDraft;
+  syncShortcuts();$("keyBox").close();
+  try{
+    localStorage.setItem(shortcutStore,JSON.stringify(shortcuts));
+    notify("Горячие клавиши сохранены");
+  }catch{notify("Не удалось сохранить настройки. Клавиши изменены до перезагрузки страницы.")}
+};
+syncShortcuts();
+
 function locate(e,bound=false){
   const r=board.getBoundingClientRect();
   const mx=e.clientX-r.left,my=e.clientY-r.top;
@@ -2949,13 +3105,15 @@ window.addEventListener("keydown",e=>{
   }
   if(e.altKey)return;
   if(e.code==="Space"){space=true;e.preventDefault();render()}
-  if(e.code==="KeyG")$("toggleGrid").click();
-  if(e.code==="KeyH"&&doc.gridType!==1)showGameGrid(!hexVisible||!gridVisible);
-  if(e.code==="KeyF")fit();
+  const action=shortcutAction(shortcuts,shortcutKey(e.code));
+  if(action&&!e.repeat&&!e.isComposing){
+    if(action==="fit")fit();
+    else if(action==="toggleGrid")$("toggleGrid").click();
+    else if(action==="showHex"){
+      if(doc.gridType!==1)showGameGrid(!hexVisible||!gridVisible);
+    }else selectTool(action);
+  }
   if(selection&&e.code==="Delete")$("delSel").click();
-  const hot=markKeys.indexOf(e.code.replace(/^Key/,""));
-  if(hot>=0)selectTool(planning[hot]);
-  if(/^Digit[0-9]$/.test(e.code))selectTool(toolData[toolDigits.indexOf(e.code.at(-1))][0]);
   if(aligning==="align"&&e.code.startsWith("Arrow")){
     e.preventDefault();const n=(e.shiftKey?10:1)/doc.px;
     if(!e.repeat)recordAdjustment(currentTransform());

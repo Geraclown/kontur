@@ -5,7 +5,7 @@ from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 ROOT = Path(__file__).resolve().parent
 SRC = ROOT / "src"
 DOCS = ROOT / "docs"
-SCRIPTS = ("model.js", "curves.js", "floors.js", "materials.js", "notes.js", "markup.js", "polygons.js", "selection.js", "overlays.js", "render.js", "hex.js", "input.js", "transform.js", "archive.js", "export.js")
+SCRIPTS = ("model.js", "curves.js", "floors.js", "materials.js", "notes.js", "markup.js", "polygons.js", "selection.js", "overlays.js", "render.js", "hex.js", "shortcuts.js", "input.js", "transform.js", "archive.js", "export.js")
 
 
 def read(path):

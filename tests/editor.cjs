@@ -339,6 +339,40 @@ async function check(browser){
   await click("addLevel");await click("duplicateLevel");await click("applyLevel");
   const copied=await plan();
   for(const l of copied.levels)assert.equal(copied.walls.filter(w=>w.levels[0]===l._id&&w.sound===0).length,2);
+
+  // Reassign F directly from the toolbar. The two actions swap on save only.
+  const keyPlan=await snapshot();
+  const keyFor=t=>page.locator('[data-tool="'+t+'"] kbd');
+  const press=k=>page.keyboard.press(k);
+  await keyFor("select").click();
+  assert.equal(await page.getAttribute('[data-action="select"]',"aria-pressed"),"true");
+  await press("f");
+  assert.match(await page.textContent("#keyHint"),/Вписать в окно/);
+  assert.equal(await keyFor("select").textContent(),"8");
+  await click("saveKeys");
+  assert.equal(await keyFor("select").textContent(),"F");
+  assert.equal(await page.getAttribute("#fit","aria-keyshortcuts"),"8");
+  const zoomIs=value=>page.waitForFunction(v=>document.getElementById("zoom").textContent===v,value);
+  await click("plus");await zoomIs("125%");await press("f");
+  assert.equal(await page.getAttribute('[data-tool="select"]',"aria-pressed"),"true");
+  await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>resolve())));
+  assert.equal(await page.textContent("#zoom"),"125%");
+  await press("8");await zoomIs("100%");
+  await page.reload();
+  assert.deepEqual(await snapshot(),keyPlan);
+  assert.equal(await keyFor("select").textContent(),"F");
+  await page.focus("#name");await press("f");
+  assert.equal(await page.getAttribute('[data-tool="wall"]',"aria-pressed"),"true");
+  await press("Escape");
+  await page.keyboard.press("m");await keyFor("surface").click();await press("q");await press("Escape");
+  assert.equal(await keyFor("surface").textContent(),"M");
+  await click("editKeys");await page.click('[data-action="surface"]');await press("q");await click("saveKeys");
+  await press("1");await press("q");
+  assert.equal(await page.getAttribute('[data-tool="surface"]',"aria-pressed"),"true");
+  await click("editKeys");await click("resetKeys");await click("saveKeys");
+  assert.equal(await keyFor("select").textContent(),"8");
+  assert.equal(await keyFor("surface").textContent(),"M");
+  assert.equal(await page.getAttribute("#fit","aria-keyshortcuts"),"F");
   assert.deepEqual(errors,[]);
 }
 (async()=>{

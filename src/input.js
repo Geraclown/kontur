@@ -234,13 +234,15 @@ window.addEventListener("keydown",e=>{
   }
   if(e.altKey)return;
   if(e.code==="Space"){space=true;e.preventDefault();render()}
-  if(e.code==="KeyG")$("toggleGrid").click();
-  if(e.code==="KeyH"&&doc.gridType!==1)showGameGrid(!hexVisible||!gridVisible);
-  if(e.code==="KeyF")fit();
+  const action=shortcutAction(shortcuts,shortcutKey(e.code));
+  if(action&&!e.repeat&&!e.isComposing){
+    if(action==="fit")fit();
+    else if(action==="toggleGrid")$("toggleGrid").click();
+    else if(action==="showHex"){
+      if(doc.gridType!==1)showGameGrid(!hexVisible||!gridVisible);
+    }else selectTool(action);
+  }
   if(selection&&e.code==="Delete")$("delSel").click();
-  const hot=markKeys.indexOf(e.code.replace(/^Key/,""));
-  if(hot>=0)selectTool(planning[hot]);
-  if(/^Digit[0-9]$/.test(e.code))selectTool(toolData[toolDigits.indexOf(e.code.at(-1))][0]);
   if(aligning==="align"&&e.code.startsWith("Arrow")){
     e.preventDefault();const n=(e.shiftKey?10:1)/doc.px;
     if(!e.repeat)recordAdjustment(currentTransform());
